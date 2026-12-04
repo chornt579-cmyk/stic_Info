@@ -383,6 +383,11 @@
                     កាលវិភាគសិក្សាពេញមួយសប្ដាហ៍សម្រាប់ថ្នាក់ <strong>{{ $user->schoolClass->name_kh ?? $user->schoolClass->name ?? '' }}</strong>
                 </p>
             </div>
+            <div>
+                <a href="{{ route('schedules.print') }}" target="_blank" class="btn btn-secondary btn-sm">
+                    {{ __('messages.print_schedule') }}
+                </a>
+            </div>
             <!-- Day Filter Pills -->
             <div class="day-pills">
                 <button type="button" class="day-pill active" data-student-day-filter="all">{{ __('messages.all_days') }}</button>

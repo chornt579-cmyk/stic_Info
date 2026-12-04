@@ -248,5 +248,20 @@ return [
     'location_address' => 'ភូមិព្រៃធំ សង្កាត់ស្រង៉ែ ក្រុងសៀមរាប ខេត្តសៀមរាប',
     'contact_title' => 'ព័ត៌មានទំនាក់ទំនង',
     'all_rights_reserved' => 'រក្សាសិទ្ធិគ្រប់យ៉ាង',
+
+    // Phase 6 Enhancements: Edit Schedule, Print & Export, Locale
+    'edit_schedule' => 'កែសម្រួលកាលវិភាគ',
+    'update_schedule' => 'រក្សាទុកការកែសម្រួល',
+    'schedule_updated_success' => 'បានកែសម្រួលកាលវិភាគដោយជោគជ័យ!',
+    'notify_telegram_schedule_change' => 'ផ្ញើដំណឹងប្តូរកាលវិភាគទៅកាន់ Telegram',
+    'notify_telegram_schedule_hint' => 'ប្រព័ន្ធនឹងផ្ញើសារជូនដំណឹងអំពីការប្តូរម៉ោង/បន្ទប់ទៅក្រុម Telegram ដោយស្វ័យប្រវត្តិ (គ្មានព័ត៌មានឯកជន)។',
+    'print_schedule' => 'បោះពុម្ព / រក្សាទុក PDF',
+    'export_csv' => 'ទាញយក CSV (Excel)',
+    'printable_timetable_title' => 'កាលវិភាគសិក្សាប្រចាំសប្តាហ៍',
+    'printed_at' => 'កាលបរិច្ឆេទបោះពុម្ព',
+    'back_to_dashboard' => 'ត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង',
+    'day' => 'ថ្ងៃ',
+    'time' => 'ម៉ោង',
+    'schedule_change_alert_title' => 'ការកែសម្រួលកាលវិភាគសិក្សា',
 ];
 

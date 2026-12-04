@@ -155,10 +155,10 @@
                         </button>
 
                         <!-- Bilingual Language Capsule Switcher -->
-                        <div class="language-capsule">
-                            <a href="{{ request()->fullUrlWithQuery(['lang' => 'km']) }}" class="language-btn {{ app()->getLocale() === 'km' ? 'active' : '' }}">ខ្មែរ</a>
+                        <div class="language-capsule" aria-label="Language Selector">
+                            <a href="{{ route('locale.switch', ['locale' => 'km']) }}" class="language-btn {{ app()->getLocale() === 'km' ? 'active' : '' }}">ខ្មែរ</a>
                             <span style="color: #bdc1c6;">|</span>
-                            <a href="{{ request()->fullUrlWithQuery(['lang' => 'en']) }}" class="language-btn {{ app()->getLocale() === 'en' ? 'active' : '' }}">EN</a>
+                            <a href="{{ route('locale.switch', ['locale' => 'en']) }}" class="language-btn {{ app()->getLocale() === 'en' ? 'active' : '' }}">EN</a>
                         </div>
 
                         <!-- Role Badge Indicator -->
@@ -244,9 +244,9 @@
                     <div class="public-nav-actions">
                         <!-- Desktop Language Capsule -->
                         <div class="language-capsule" aria-label="Language Selector">
-                            <a href="{{ request()->fullUrlWithQuery(['lang' => 'km']) }}" class="language-btn {{ app()->getLocale() === 'km' ? 'active' : '' }}">ខ្មែរ</a>
+                            <a href="{{ route('locale.switch', ['locale' => 'km']) }}" class="language-btn {{ app()->getLocale() === 'km' ? 'active' : '' }}">ខ្មែរ</a>
                             <span style="color: #bdc1c6;">|</span>
-                            <a href="{{ request()->fullUrlWithQuery(['lang' => 'en']) }}" class="language-btn {{ app()->getLocale() === 'en' ? 'active' : '' }}">EN</a>
+                            <a href="{{ route('locale.switch', ['locale' => 'en']) }}" class="language-btn {{ app()->getLocale() === 'en' ? 'active' : '' }}">EN</a>
                         </div>
 
                         <a href="{{ route('login') }}" class="btn btn-outline btn-sm">{{ __('messages.login') }}</a>
@@ -257,9 +257,9 @@
                 <!-- Mobile Header Right: Language Switcher + Hamburger Toggle (Hidden on desktop) -->
                 <div class="public-mobile-bar flex md:hidden">
                     <div class="language-capsule mobile-language-capsule" aria-label="Language Selector">
-                        <a href="{{ request()->fullUrlWithQuery(['lang' => 'km']) }}" class="language-btn {{ app()->getLocale() === 'km' ? 'active' : '' }}">ខ្មែរ</a>
+                        <a href="{{ route('locale.switch', ['locale' => 'km']) }}" class="language-btn {{ app()->getLocale() === 'km' ? 'active' : '' }}">ខ្មែរ</a>
                         <span style="color: #bdc1c6;">|</span>
-                        <a href="{{ request()->fullUrlWithQuery(['lang' => 'en']) }}" class="language-btn {{ app()->getLocale() === 'en' ? 'active' : '' }}">EN</a>
+                        <a href="{{ route('locale.switch', ['locale' => 'en']) }}" class="language-btn {{ app()->getLocale() === 'en' ? 'active' : '' }}">EN</a>
                     </div>
 
                     <button type="button" class="public-mobile-toggle" id="public-nav-toggle" aria-label="Toggle Public Menu" aria-expanded="false">

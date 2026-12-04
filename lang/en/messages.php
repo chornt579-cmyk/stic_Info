@@ -248,5 +248,20 @@ return [
     'location_address' => 'Prey Thom Village, Sangkat Srange, Siem Reap City, Siem Reap Province, Cambodia',
     'contact_title' => 'Contact Information',
     'all_rights_reserved' => 'All Rights Reserved',
+
+    // Phase 6 Enhancements: Edit Schedule, Print & Export, Locale
+    'edit_schedule' => 'Edit Schedule',
+    'update_schedule' => 'Save Changes',
+    'schedule_updated_success' => 'Schedule updated successfully!',
+    'notify_telegram_schedule_change' => 'Send schedule update alert to Telegram',
+    'notify_telegram_schedule_hint' => 'The system will queue a sanitized timetable change notice to the configured Telegram group.',
+    'print_schedule' => 'Print / Save PDF',
+    'export_csv' => 'Export CSV (Excel)',
+    'printable_timetable_title' => 'Weekly Timetable',
+    'printed_at' => 'Printed at',
+    'back_to_dashboard' => 'Back to Dashboard',
+    'day' => 'Day',
+    'time' => 'Time',
+    'schedule_change_alert_title' => 'Timetable Update Notice',
 ];
 

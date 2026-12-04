@@ -5,13 +5,26 @@ use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ScheduleExportController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TeacherController;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Session;
 
 // Public Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/announcements/latest', [AnnouncementController::class, 'latest'])->name('announcements.latest');
+
+// Bilingual Language Switcher (KM / EN)
+Route::get('/lang/{locale}', function (string $locale) {
+    if (in_array($locale, ['km', 'en'], true)) {
+        Session::put('locale', $locale);
+        App::setLocale($locale);
+    }
+
+    return back();
+})->name('locale.switch');
 
 // Auth Guest Routes
 Route::middleware('guest')->group(function () {
@@ -34,6 +47,7 @@ Route::middleware('auth')->group(function () {
 
     // Route to proper role dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/schedules/print', [ScheduleExportController::class, 'print'])->name('schedules.print');
 
     // Student Routes
     Route::middleware('role:student')->prefix('student')->name('student.')->group(function () {
@@ -72,7 +86,9 @@ Route::middleware('auth')->group(function () {
 
         // Schedules
         Route::post('/schedules', [AdminController::class, 'storeSchedule'])->name('schedules.store');
+        Route::put('/schedules/{schedule}', [AdminController::class, 'updateSchedule'])->name('schedules.update');
         Route::delete('/schedules/{schedule}', [AdminController::class, 'deleteSchedule'])->name('schedules.destroy');
+        Route::get('/schedules/export', [ScheduleExportController::class, 'exportCsv'])->name('schedules.export');
 
         // Rooms
         Route::post('/rooms', [AdminController::class, 'storeRoom'])->name('rooms.store');

@@ -336,6 +336,11 @@
                     គ្របដណ្ដប់ទាំង ៧ ថ្ងៃក្នុងសប្ដាហ៍ ទាំងថ្នាក់ធម្មតា និងវគ្គបច្ចេកទេសចុងសប្ដាហ៍
                 </p>
             </div>
+            <div>
+                <a href="{{ route('schedules.print') }}" target="_blank" class="btn btn-secondary btn-sm">
+                    {{ __('messages.print_schedule') }}
+                </a>
+            </div>
             <!-- Day Filter Pills -->
             <div class="day-pills">
                 <button type="button" class="day-pill active" data-day-filter="all">{{ __('messages.all_days') }}</button>
