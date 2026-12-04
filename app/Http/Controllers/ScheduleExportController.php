@@ -37,7 +37,7 @@ class ScheduleExportController extends Controller
             abort(403, __('messages.account_not_active') ?? 'Account is not active.');
         }
 
-        $query = Schedule::with(['schoolClass.department', 'teacher', 'roomEntity']);
+        $query = Schedule::with(['schoolClass.department', 'teacher', 'roomRelation']);
         $subtitle = '';
 
         if ($user->isStudent()) {
@@ -90,7 +90,7 @@ class ScheduleExportController extends Controller
      */
     public function exportCsv(Request $request): StreamedResponse
     {
-        $query = Schedule::with(['schoolClass.department', 'teacher', 'roomEntity']);
+        $query = Schedule::with(['schoolClass.department', 'teacher', 'roomRelation']);
 
         $filters = [];
         if ($request->filled('schedule_class_id')) {

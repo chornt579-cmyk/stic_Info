@@ -446,7 +446,7 @@ class AdminController extends Controller
 
         $updatePayload = collect($validated)->except('notify_telegram')->all();
         $updated = $conflictService->updateScheduleSafely($schedule, $updatePayload);
-        $updated->load(['schoolClass', 'teacher', 'roomEntity']);
+        $updated->load(['schoolClass', 'teacher', 'roomRelation']);
 
         $after = [
             'class_id' => $updated->class_id,
