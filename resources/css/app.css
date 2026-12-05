@@ -1196,7 +1196,7 @@ tr:hover td {
 
 .public-main-content {
     flex: 1;
-    padding: 2.25rem 1.5rem;
+    padding: 7.5rem 1.5rem 3rem;
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
@@ -1204,7 +1204,7 @@ tr:hover td {
 
 @media (max-width: 640px) {
     .public-main-content {
-        padding: 1.25rem 0.85rem;
+        padding: 5.5rem 0.85rem 2.5rem;
     }
 }
 
