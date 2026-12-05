@@ -178,32 +178,35 @@
 @endsection
 
 @section('content')
-<!-- Modern Teacher Hero Banner (replaces Admin-style KPI grid & duplicate tabs) -->
-<section class="portal-hero portal-hero-teacher" aria-label="Teacher Summary">
-    <div>
-        <h1 class="portal-hero-title">
-            {{ __('messages.teacher_greeting') }}, {{ $user->name }}
-        </h1>
-        <p class="portal-hero-meta">
-            {{ $user->department->name_kh ?? $user->department->name ?? 'STIC' }}
-            @if($user->phone)
-                · {{ $user->phone }}
-            @endif
-        </p>
+<!-- Clean Institutional White Welcome Card (STIC Royal Blue & Khmer Gold) -->
+<section class="portal-welcome-card is-teacher" aria-label="Teacher Summary">
+    <div class="portal-welcome-left">
+        <div class="portal-welcome-avatar" aria-hidden="true">
+            {{ mb_substr($user->name, 0, 1) }}
+        </div>
+        <div>
+            <h1 class="portal-welcome-title">{{ __('messages.teacher_greeting') }}, {{ $user->name }}</h1>
+            <p class="portal-welcome-meta">
+                <span>{{ $user->department->name_kh ?? $user->department->name ?? 'STIC' }}</span>
+                @if($user->phone)
+                    <span class="portal-welcome-chip">{{ $user->phone }}</span>
+                @endif
+            </p>
+        </div>
     </div>
 
-    <div class="portal-hero-stats">
-        <div class="portal-stat-pill">
-            <span class="portal-stat-pill-val">{{ $todaySchedules->count() }}</span>
-            <span class="portal-stat-pill-lbl">{{ __('messages.today') }}</span>
+    <div class="portal-welcome-metrics">
+        <div class="portal-metric-item">
+            <span class="portal-metric-val">{{ $todaySchedules->count() }}</span>
+            <span class="portal-metric-lbl">{{ __('messages.today') }}</span>
         </div>
-        <div class="portal-stat-pill">
-            <span class="portal-stat-pill-val">{{ $schedules->count() }}</span>
-            <span class="portal-stat-pill-lbl">{{ __('messages.schedules') }}</span>
+        <div class="portal-metric-item">
+            <span class="portal-metric-val">{{ $schedules->count() }}</span>
+            <span class="portal-metric-lbl">{{ __('messages.schedules') }}</span>
         </div>
-        <div class="portal-stat-pill">
-            <span class="portal-stat-pill-val">{{ $classes->count() }}</span>
-            <span class="portal-stat-pill-lbl">{{ __('messages.assigned_classes') }}</span>
+        <div class="portal-metric-item">
+            <span class="portal-metric-val">{{ $classes->count() }}</span>
+            <span class="portal-metric-lbl">{{ __('messages.assigned_classes') }}</span>
         </div>
     </div>
 </section>
@@ -229,6 +232,12 @@
                     <div class="schedule-card-list" style="padding: 0.25rem 0;">
                         @foreach ($todaySchedules as $sch)
                             <div class="schedule-item-card is-teacher">
+                                <div class="schedule-item-timecol">
+                                    @if($sch->start_time && $sch->end_time)
+                                        <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
+                                    @endif
+                                    <span class="schedule-shift-pill">{{ ucfirst($sch->shift) }}</span>
+                                </div>
                                 <div class="schedule-item-main">
                                     <div class="schedule-item-subject">{{ $sch->subject }}</div>
                                     <div class="schedule-item-sub">
@@ -236,11 +245,7 @@
                                         <span>· {{ $sch->schoolClass->department->name_kh ?? $sch->schoolClass->department->name }}</span>
                                     </div>
                                 </div>
-                                <div class="schedule-item-badges">
-                                    @if($sch->start_time && $sch->end_time)
-                                        <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
-                                    @endif
-                                    <span class="schedule-shift-pill">{{ ucfirst($sch->shift) }}</span>
+                                <div class="schedule-item-roomcol">
                                     <span class="schedule-room-pill">{{ $sch->display_room }}</span>
                                 </div>
                             </div>
@@ -344,6 +349,12 @@
                         <div class="schedule-card-list">
                             @foreach ($dayItems as $sch)
                                 <div class="schedule-item-card is-teacher">
+                                    <div class="schedule-item-timecol">
+                                        @if($sch->start_time && $sch->end_time)
+                                            <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
+                                        @endif
+                                        <span class="schedule-shift-pill">{{ ucfirst($sch->shift) }}</span>
+                                    </div>
                                     <div class="schedule-item-main">
                                         <div class="schedule-item-subject">{{ $sch->subject }}</div>
                                         <div class="schedule-item-sub">
@@ -351,11 +362,7 @@
                                             <span>· {{ $sch->schoolClass->department->name_kh ?? $sch->schoolClass->department->name }}</span>
                                         </div>
                                     </div>
-                                    <div class="schedule-item-badges">
-                                        @if($sch->start_time && $sch->end_time)
-                                            <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
-                                        @endif
-                                        <span class="schedule-shift-pill">{{ ucfirst($sch->shift) }}</span>
+                                    <div class="schedule-item-roomcol">
                                         <span class="schedule-room-pill">{{ $sch->display_room }}</span>
                                     </div>
                                 </div>
