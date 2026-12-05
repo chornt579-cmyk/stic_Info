@@ -314,7 +314,7 @@ h1, h2, h3, h4, h5, h6, p, span, a, button, input, label {
     transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* --- TOP NAVIGATION BAR --- */
+/* --- TOP NAVIGATION BAR (Admin Fixed on Scroll) --- */
 .app-topbar {
     height: var(--topbar-height);
     background: var(--stic-surface);
@@ -323,10 +323,16 @@ h1, h2, h3, h4, h5, h6, p, span, a, button, input, label {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: var(--sidebar-width);
+    right: 0;
     z-index: 100;
     box-shadow: var(--shadow-xs);
+}
+
+.app-main {
+    padding-top: var(--topbar-height);
 }
 
 .topbar-left {
@@ -976,14 +982,21 @@ tr:hover td {
    Zero Decorative Emojis · Clean Typography · Strict Brand Palette
    ========================================================================== */
 
-/* --- Public Header & Navigation --- */
+/* --- Public Header & Navigation (Fixed on Scroll) --- */
 .public-header {
     background: #ffffff;
     border-bottom: 1px solid var(--stic-border);
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
     z-index: 1000;
     box-shadow: var(--shadow-xs);
+}
+
+.public-home-wrapper,
+.public-main-content {
+    padding-top: 80px;
 }
 
 .public-header-container {
@@ -2490,6 +2503,21 @@ nav[role="navigation"] svg {
     color: var(--stic-primary);
 }
 
+/* Official STIC Gold Warning / Action Button (e.g., Change Password) */
+.btn-warning {
+    background: var(--stic-gold);
+    color: var(--stic-primary-dark);
+    border: 1px solid var(--stic-gold-dark);
+    font-weight: 700;
+    box-shadow: var(--shadow-xs);
+}
+
+.btn-warning:hover {
+    background: var(--stic-gold-dark);
+    color: #ffffff;
+    border-color: var(--stic-gold-dark);
+}
+
 .portal-topbar-actions {
     display: flex;
     align-items: center;
@@ -2798,6 +2826,16 @@ nav[role="navigation"] svg {
     }
     .portal-footer {
         display: none;
+    }
+    .portal-shell .institutional-footer {
+        padding-bottom: 4.5rem;
+    }
+    .app-topbar {
+        left: 0;
+    }
+    .public-home-wrapper,
+    .public-main-content {
+        padding-top: 68px;
     }
     .portal-logout-label {
         display: none;

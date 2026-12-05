@@ -262,10 +262,12 @@
                 </div>
 
                 @if ($todaySchedules->isEmpty())
-                    <div style="text-align: center; color: var(--text-muted); padding: 2.5rem 1rem;">
-                        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;"></div>
-                        <p style="font-size: 1rem; font-weight: 500;">{{ __('messages.no_classes_today') }}</p>
-                        <p style="font-size: 0.85rem; margin-top: 0.3rem;">មិនមានកាលវិភាគសិក្សាសម្រាប់ថ្ងៃនេះឡើយ។</p>
+                    <div style="text-align: center; color: var(--text-muted); padding: 1.75rem 1rem;">
+                        <p style="font-size: 1rem; font-weight: 600; color: var(--stic-text); margin-bottom: 0.25rem;">{{ __('messages.no_classes_today') }}</p>
+                        <p style="font-size: 0.85rem; margin-bottom: 1rem;">មិនមានកាលវិភាគសិក្សាសម្រាប់ថ្ងៃនេះឡើយ។</p>
+                        <button type="button" class="btn btn-outline btn-sm" data-student-tab="tab-weekly">
+                            {{ __('messages.tab_weekly_schedule') }} →
+                        </button>
                     </div>
                 @else
                     <div class="schedule-card-list" style="padding: 0.25rem 0;">
@@ -291,6 +293,39 @@
                     </div>
                 @endif
             </div>
+
+            <!-- Upcoming / Weekly Schedule Preview (keeps left column balanced & useful on days off) -->
+            @if ($schedules->isNotEmpty())
+                <div class="card" style="margin-top: 1.25rem;">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                        <h2 class="card-title">{{ __('messages.weekly_schedule') }}</h2>
+                        <button type="button" class="btn btn-sm btn-outline" data-student-tab="tab-weekly">
+                            {{ __('messages.all_days') }} →
+                        </button>
+                    </div>
+                    <div class="schedule-card-list" style="padding: 0.25rem 0;">
+                        @foreach ($schedules->take(4) as $sch)
+                            <div class="schedule-item-card">
+                                <div class="schedule-item-timecol">
+                                    <span class="schedule-shift-pill" style="background: var(--stic-primary-soft); color: var(--stic-primary);">{{ __('messages.' . $sch->day_of_week) }}</span>
+                                    @if($sch->start_time && $sch->end_time)
+                                        <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
+                                    @endif
+                                </div>
+                                <div class="schedule-item-main">
+                                    <div class="schedule-item-subject">{{ $sch->subject }}</div>
+                                    <div class="schedule-item-sub">
+                                        <span>{{ __('messages.teacher_name') }}: <strong>{{ $sch->teacher->name ?? 'N/A' }}</strong></span>
+                                    </div>
+                                </div>
+                                <div class="schedule-item-roomcol">
+                                    <span class="schedule-room-pill">{{ $sch->display_room }}</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         </div>
 
         <!-- Right Column: Latest Announcements Preview -->

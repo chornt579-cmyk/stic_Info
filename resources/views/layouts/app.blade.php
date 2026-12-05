@@ -239,16 +239,30 @@
                     </a>
 
                     <!-- Desktop Inline Portal Nav (replaces Admin sidebar & duplicate tabs) -->
+                    @php $onPortalHome = request()->routeIs('home'); @endphp
                     <nav class="portal-nav-desktop" aria-label="Portal Navigation">
-                        <button type="button" class="portal-nav-btn active" {{ $tabAttr }}="tab-overview">{{ __('messages.tab_overview') }}</button>
-                        <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-weekly">{{ __('messages.tab_weekly_schedule') }}</button>
-                        <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-announcements">{{ __('messages.announcements') }}</button>
-                        @if ($isTeacherPortal)
-                            <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-classes">{{ __('messages.tab_classes') }}</button>
+                        <a href="{{ route('home') }}" class="portal-nav-btn {{ $onPortalHome ? 'active' : '' }}" style="text-decoration: none;">{{ __('messages.home') }}</a>
+                        @if ($onPortalHome)
+                            <a href="{{ route('dashboard') }}#tab-overview" class="portal-nav-btn" style="text-decoration: none;">{{ __('messages.tab_overview') }}</a>
+                            <a href="{{ route('dashboard') }}#tab-weekly" class="portal-nav-btn" style="text-decoration: none;">{{ __('messages.tab_weekly_schedule') }}</a>
+                            <a href="{{ route('dashboard') }}#tab-announcements" class="portal-nav-btn" style="text-decoration: none;">{{ __('messages.announcements') }}</a>
+                            @if ($isTeacherPortal)
+                                <a href="{{ route('dashboard') }}#tab-classes" class="portal-nav-btn" style="text-decoration: none;">{{ __('messages.tab_classes') }}</a>
+                            @else
+                                <a href="{{ route('dashboard') }}#tab-classmates" class="portal-nav-btn" style="text-decoration: none;">{{ __('messages.tab_my_class') }}</a>
+                            @endif
+                            <a href="{{ route('dashboard') }}#tab-profile" class="portal-nav-btn" style="text-decoration: none;">{{ __('messages.profile') }}</a>
                         @else
-                            <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-classmates">{{ __('messages.tab_my_class') }}</button>
+                            <button type="button" class="portal-nav-btn active" {{ $tabAttr }}="tab-overview">{{ __('messages.tab_overview') }}</button>
+                            <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-weekly">{{ __('messages.tab_weekly_schedule') }}</button>
+                            <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-announcements">{{ __('messages.announcements') }}</button>
+                            @if ($isTeacherPortal)
+                                <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-classes">{{ __('messages.tab_classes') }}</button>
+                            @else
+                                <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-classmates">{{ __('messages.tab_my_class') }}</button>
+                            @endif
+                            <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-profile">{{ __('messages.profile') }}</button>
                         @endif
-                        <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-profile">{{ __('messages.profile') }}</button>
                     </nav>
 
                     <div class="portal-topbar-actions">
@@ -309,9 +323,7 @@
                 @yield('content')
             </main>
 
-            <footer class="portal-footer">
-                &copy; {{ date('Y') }} {{ __('messages.institute_name') }} (STIC Siem Reap) · STIC Info
-            </footer>
+            @include('layouts.partials.footer')
 
             <!-- Mobile Bottom Navigation Bar (App-like PWA Nav) -->
             <nav class="portal-bottom-nav" aria-label="Mobile Bottom Navigation">
@@ -349,7 +361,7 @@
         <!-- ========================================== -->
         <!-- GUEST & PUBLIC INSTITUTIONAL HEADER        -->
         <!-- ========================================== -->
-        <header class="public-header" role="banner" style="position: relative;">
+        <header class="public-header" role="banner">
             <div class="public-header-container">
                 <a href="{{ route('home') }}" class="public-brand" aria-label="{{ __('messages.institute_name') }}">
                     <img src="{{ asset('images/stic-logo.png') }}" alt="STIC Logo" class="public-brand-logo">
@@ -474,72 +486,7 @@
             </main>
         @endif
 
-        <!-- ========================================== -->
-        <!-- INSTITUTIONAL FULL-WIDTH FOOTER            -->
-        <!-- ========================================== -->
-        <footer class="institutional-footer" role="contentinfo">
-            <div class="footer-container">
-                <div class="footer-grid">
-                    <!-- Brand Column -->
-                    <div class="footer-brand-block">
-                        <img src="{{ asset('images/stic-logo.png') }}" alt="STIC Logo" class="footer-brand-logo">
-                        <h2 class="footer-title">{{ __('messages.institute_name') }}</h2>
-                        <div class="footer-subtitle">{{ __('messages.hero_subtitle') }}</div>
-                        <p class="footer-desc">
-                            {{ __('messages.hero_desc') }}
-                        </p>
-                    </div>
-
-                    <!-- Quick Navigation Links -->
-                    <div>
-                        <h3 class="footer-heading">{{ __('messages.quick_links') }}</h3>
-                        <ul class="footer-nav-list">
-                            <li><a href="{{ route('home') }}" class="footer-nav-link">{{ __('messages.home') }}</a></li>
-                            <li><a href="{{ route('home') }}#departments" class="footer-nav-link">{{ __('messages.academic_departments') }}</a></li>
-                            <li><a href="{{ route('home') }}#announcements" class="footer-nav-link">{{ __('messages.official_announcements') }}</a></li>
-                            <li><a href="{{ route('home') }}#about" class="footer-nav-link">{{ __('messages.about_institute') }}</a></li>
-                            @guest
-                                <li><a href="{{ route('login') }}" class="footer-nav-link">{{ __('messages.login') }}</a></li>
-                                <li><a href="{{ route('login') }}#register" class="footer-nav-link">{{ __('messages.register') }}</a></li>
-                            @else
-                                <li><a href="{{ route('dashboard') }}" class="footer-nav-link">{{ __('messages.dashboard') }}</a></li>
-                            @endguest
-                        </ul>
-                    </div>
-
-                    <!-- Campus Information & Location -->
-                    <div>
-                        <h3 class="footer-heading">{{ __('messages.contact_title') }}</h3>
-                        <div class="footer-info-block">
-                            <div>
-                                <span class="footer-info-label">{{ __('messages.location_title') }}</span>
-                                <span>{{ __('messages.location_address') }}</span>
-                            </div>
-                            <div>
-                                <span class="footer-info-label">{{ __('messages.contact_title') }}</span>
-                                <span>info@stic.edu.kh · (+855) 63 760 000</span>
-                            </div>
-                            <div>
-                                <span class="footer-info-label">{{ __('messages.official_platform') }}</span>
-                                <span>STIC Information & Timetable Management System</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Bottom Copyright Bar -->
-            <div class="footer-bottom-bar">
-                <div class="footer-bottom-container">
-                    <div>
-                        &copy; {{ date('Y') }} <span class="footer-bottom-brand">{{ __('messages.institute_name') }}</span> (STIC Siem Reap). {{ __('messages.all_rights_reserved') }}.
-                    </div>
-                    <div>
-                        <span>{{ __('messages.institution_values') }}</span>
-                    </div>
-                </div>
-            </div>
-        </footer>
+        @include('layouts.partials.footer')
     @endauth
 
     <!-- PWA Institutional Mobile Install Banner (A2HS) -->
