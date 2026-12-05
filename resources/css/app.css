@@ -2533,6 +2533,11 @@ nav[role="navigation"] svg {
     padding: calc(var(--topbar-height) + 1.5rem) 1.25rem 2.5rem;
 }
 
+.portal-main.portal-main-full {
+    max-width: none;
+    padding: var(--topbar-height) 0 0 0;
+}
+
 .portal-footer {
     text-align: center;
     padding: 1rem;
@@ -2823,6 +2828,9 @@ nav[role="navigation"] svg {
     }
     .portal-main {
         padding: calc(58px + 0.85rem) 0.85rem 5.25rem;
+    }
+    .portal-main.portal-main-full {
+        padding: 58px 0 0 0;
     }
     .portal-footer {
         display: none;

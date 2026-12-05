@@ -288,7 +288,7 @@
                 </div>
             </header>
 
-            <main class="portal-main" role="main">
+            <main class="portal-main {{ $onPortalHome ? 'portal-main-full' : '' }}" role="main">
                 @if (session('success'))
                     <div class="alert alert-success" role="alert">
                         <span class="alert-icon" aria-hidden="true">
