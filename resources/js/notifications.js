@@ -289,5 +289,70 @@ document.addEventListener('DOMContentLoaded', function () {
     setInterval(function () {
         checkForLatestAnnouncement(false);
     }, 40000);
+
+    // =========================================================================
+    // Per-User Announcement Dismiss & Restore (Student & Teacher Portals)
+    // =========================================================================
+    const portalShell = document.querySelector('.portal-shell[data-user-id]');
+    if (portalShell) {
+        const userId = portalShell.getAttribute('data-user-id') || 'guest';
+        const HIDDEN_ANN_KEY = 'stic_hidden_announcements_' + userId;
+
+        function getHiddenIds() {
+            try {
+                const raw = localStorage.getItem(HIDDEN_ANN_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed.map(String) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveHiddenIds(ids) {
+            try {
+                localStorage.setItem(HIDDEN_ANN_KEY, JSON.stringify(ids));
+            } catch (e) {}
+        }
+
+        function applyHiddenAnnouncements() {
+            const hiddenIds = getHiddenIds();
+            let hiddenCount = 0;
+
+            document.querySelectorAll('[data-dismissible-announcement]').forEach(function (el) {
+                const id = String(el.getAttribute('data-dismissible-announcement'));
+                if (hiddenIds.includes(id)) {
+                    el.style.display = 'none';
+                    hiddenCount++;
+                } else {
+                    el.style.display = '';
+                }
+            });
+
+            document.querySelectorAll('[data-restore-hidden-ann]').forEach(function (btn) {
+                btn.style.display = hiddenCount > 0 ? 'inline-flex' : 'none';
+            });
+        }
+
+        document.querySelectorAll('[data-dismiss-ann]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const id = String(this.getAttribute('data-dismiss-ann'));
+                const hiddenIds = getHiddenIds();
+                if (!hiddenIds.includes(id)) {
+                    hiddenIds.push(id);
+                    saveHiddenIds(hiddenIds);
+                }
+                applyHiddenAnnouncements();
+            });
+        });
+
+        document.querySelectorAll('[data-restore-hidden-ann]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                saveHiddenIds([]);
+                applyHiddenAnnouncements();
+            });
+        });
+
+        applyHiddenAnnouncements();
+    }
 });
 

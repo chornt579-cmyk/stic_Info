@@ -331,8 +331,11 @@
         <!-- Right Column: Latest Announcements Preview -->
         <div>
             <div class="card" style="border-top: 4px solid var(--secondary);">
-                <div class="card-header">
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
                     <h2 class="card-title"> {{ __('messages.announcements') }}</h2>
+                    <button type="button" class="btn btn-outline btn-sm" data-restore-hidden-ann style="display: none; font-size: 0.74rem; padding: 0.2rem 0.55rem;">
+                        {{ __('messages.restore_hidden_announcements') }}
+                    </button>
                 </div>
                 @if ($announcements->isEmpty())
                     <p style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
@@ -341,18 +344,23 @@
                 @else
                     <div style="display: flex; flex-direction: column; gap: 0.8rem;">
                         @foreach ($announcements->take(5) as $ann)
-                            <div style="border-left: 3px solid var(--secondary); padding: 0.8rem; background: #f8f9fa; border-radius: 4px;">
+                            <div data-dismissible-announcement="{{ $ann->id }}" style="border-left: 3px solid var(--secondary); padding: 0.8rem; background: #f8f9fa; border-radius: 4px;">
                                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.3rem;">
                                     <h4 style="font-size: 0.95rem; font-weight: 600; color: var(--dark);">{{ $ann->title }}</h4>
-                                    @if($ann->target_type === 'class')
-                                        <span class="announcement-badge badge-target-class">{{ __('messages.announcement_type_class') }}</span>
-                                    @elseif($ann->target_type === 'dept_students')
-                                        <span class="announcement-badge badge-target-dept">{{ __('messages.announcement_type_dept_students') }}</span>
-                                    @elseif($ann->target_type === 'all_students')
-                                        <span class="announcement-badge badge-target-all">{{ __('messages.announcement_type_all_students') }}</span>
-                                    @else
-                                        <span class="announcement-badge badge-target-public">{{ __('messages.announcement_type_public') }}</span>
-                                    @endif
+                                    <div style="display: inline-flex; align-items: center; gap: 0.35rem; flex-shrink: 0;">
+                                        @if($ann->target_type === 'class')
+                                            <span class="announcement-badge badge-target-class">{{ __('messages.announcement_type_class') }}</span>
+                                        @elseif($ann->target_type === 'dept_students')
+                                            <span class="announcement-badge badge-target-dept">{{ __('messages.announcement_type_dept_students') }}</span>
+                                        @elseif($ann->target_type === 'all_students')
+                                            <span class="announcement-badge badge-target-all">{{ __('messages.announcement_type_all_students') }}</span>
+                                        @else
+                                            <span class="announcement-badge badge-target-public">{{ __('messages.announcement_type_public') }}</span>
+                                        @endif
+                                        <button type="button" data-dismiss-ann="{{ $ann->id }}" title="{{ __('messages.dismiss_announcement') }}" aria-label="{{ __('messages.dismiss_announcement') }}" style="background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 2px 4px; border-radius: 4px; display: inline-flex; align-items: center;">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                        </button>
+                                    </div>
                                 </div>
                                 <p style="font-size: 0.85rem; color: var(--text-main); margin-bottom: 0.4rem; white-space: pre-line;">{{ $ann->content }}</p>
                                 <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">
@@ -457,8 +465,11 @@
 <!-- TAB 3: ANNOUNCEMENTS FEED -->
 <div id="tab-announcements" class="student-tab-content hidden" style="display: none;">
     <div class="card">
-        <div class="card-header">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
             <h2 class="card-title"> {{ __('messages.announcements') }}</h2>
+            <button type="button" class="btn btn-outline btn-sm" data-restore-hidden-ann style="display: none; font-size: 0.78rem;">
+                {{ __('messages.restore_hidden_announcements') }}
+            </button>
         </div>
 
         @if ($announcements->isEmpty())
@@ -469,12 +480,12 @@
         @else
             <div>
                 @foreach ($announcements as $ann)
-                    <div class="announcement-card" style="border-left: 4px solid {{ $ann->target_type === 'class' ? 'var(--secondary)' : ($ann->target_type === 'dept_students' ? 'var(--warning)' : 'var(--primary)') }};">
+                    <div class="announcement-card" data-dismissible-announcement="{{ $ann->id }}" style="border-left: 4px solid {{ $ann->target_type === 'class' ? 'var(--secondary)' : ($ann->target_type === 'dept_students' ? 'var(--warning)' : 'var(--primary)') }};">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
                             <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--dark);">
                                 {{ $ann->title }}
                             </h3>
-                            <div>
+                            <div style="display: inline-flex; align-items: center; gap: 0.5rem;">
                                 @if($ann->target_type === 'class')
                                     <span class="announcement-badge badge-target-class"> {{ __('messages.announcement_type_class') }}</span>
                                 @elseif($ann->target_type === 'dept_students')
@@ -484,6 +495,10 @@
                                 @else
                                     <span class="announcement-badge badge-target-public"> {{ __('messages.announcement_type_public') }}</span>
                                 @endif
+                                <button type="button" class="btn btn-sm btn-outline" data-dismiss-ann="{{ $ann->id }}" style="display: inline-flex; align-items: center; gap: 4px; padding: 0.22rem 0.55rem; font-size: 0.76rem; color: var(--stic-danger); border-color: #fecaca;">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                    <span>{{ __('messages.dismiss_announcement') }}</span>
+                                </button>
                             </div>
                         </div>
 

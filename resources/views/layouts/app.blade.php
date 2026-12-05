@@ -210,7 +210,7 @@
             $isTeacherPortal = Auth::user()->isTeacher();
             $tabAttr = $isTeacherPortal ? 'data-teacher-tab' : 'data-student-tab';
         @endphp
-        <div class="portal-shell">
+        <div class="portal-shell" data-user-id="{{ Auth::id() }}">
             <header class="portal-topbar" role="banner">
                 <div class="portal-topbar-inner">
                     <a href="{{ route('home') }}" class="portal-brand" title="{{ __('messages.home') }}">

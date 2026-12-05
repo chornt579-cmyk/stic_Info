@@ -264,5 +264,7 @@ return [
     'time' => 'Time',
     'schedule_change_alert_title' => 'Timetable Update Notice',
     'quick_links' => 'Quick Links',
+    'dismiss_announcement' => 'Dismiss',
+    'restore_hidden_announcements' => 'Restore Hidden',
 ];
 

@@ -264,5 +264,7 @@ return [
     'time' => 'ម៉ោង',
     'schedule_change_alert_title' => 'ការកែសម្រួលកាលវិភាគសិក្សា',
     'quick_links' => 'តំណភ្ជាប់រហ័ស',
+    'dismiss_announcement' => 'លុបចេញ',
+    'restore_hidden_announcements' => 'បង្ហាញដំណឹងដែលបានលុបវិញ',
 ];
 

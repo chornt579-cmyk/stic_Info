@@ -293,8 +293,11 @@
         <!-- Right Column: Internal Announcements for Teachers -->
         <div>
             <div class="card" style="border-top: 4px solid var(--secondary);">
-                <div class="card-header">
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
                     <h2 class="card-title"> {{ __('messages.internal_announcements') }}</h2>
+                    <button type="button" class="btn btn-outline btn-sm" data-restore-hidden-ann style="display: none; font-size: 0.74rem; padding: 0.2rem 0.55rem;">
+                        {{ __('messages.restore_hidden_announcements') }}
+                    </button>
                 </div>
                 @if ($internalAnnouncements->isEmpty())
                     <p style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
@@ -303,10 +306,15 @@
                 @else
                     <div style="display: flex; flex-direction: column; gap: 0.8rem;">
                         @foreach ($internalAnnouncements as $ann)
-                            <div class="announcement-item">
-                                <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--dark);">
-                                    {{ $ann->title }}
-                                </h4>
+                            <div class="announcement-item" data-dismissible-announcement="{{ $ann->id }}">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
+                                    <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--dark);">
+                                        {{ $ann->title }}
+                                    </h4>
+                                    <button type="button" data-dismiss-ann="{{ $ann->id }}" title="{{ __('messages.dismiss_announcement') }}" aria-label="{{ __('messages.dismiss_announcement') }}" style="background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 2px 4px; border-radius: 4px; display: inline-flex; align-items: center; flex-shrink: 0;">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                    </button>
+                                </div>
                                 <p style="font-size: 0.85rem; color: var(--text-main); margin-bottom: 0.4rem; white-space: pre-line;">
                                     {{ $ann->content }}
                                 </p>
