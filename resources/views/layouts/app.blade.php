@@ -47,70 +47,53 @@
                 <nav class="sidebar-nav">
                     <span class="sidebar-nav-header">ផ្ទាំងចម្បង (Main Menu)</span>
                     <a href="{{ Auth::user()->isAdmin() ? route('admin.dashboard') . '#overview' : (Auth::user()->isTeacher() ? route('teacher.dashboard') . '#tab-overview' : route('student.dashboard') . '#tab-overview') }}" class="sidebar-link {{ request()->routeIs('dashboard', 'admin.dashboard', 'teacher.dashboard', 'student.dashboard') ? 'active' : '' }}" data-sidebar-tab="{{ Auth::user()->isAdmin() ? 'overview' : 'tab-overview' }}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                         <span>{{ __('messages.dashboard') }}</span>
                     </a>
 
                     @if(Auth::user()->isAdmin())
                         <span class="sidebar-nav-header">ការគ្រប់គ្រងស្ថាប័ន (Administration)</span>
                         <a href="{{ route('admin.dashboard') }}#approvals" class="sidebar-link" data-sidebar-tab="approvals">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>
                             <span>{{ __('messages.pending_approvals') }}</span>
                         </a>
                         <a href="{{ route('admin.dashboard') }}#departments" class="sidebar-link" data-sidebar-tab="departments">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path></svg>
                             <span>{{ __('messages.departments') }}</span>
                         </a>
                         <a href="{{ route('admin.dashboard') }}#classes" class="sidebar-link" data-sidebar-tab="classes">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
                             <span>{{ __('messages.classes') }}</span>
                         </a>
                         <a href="{{ route('admin.dashboard') }}#teachers" class="sidebar-link" data-sidebar-tab="teachers">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                             <span>{{ __('messages.teachers') }}</span>
                         </a>
                         <a href="{{ route('admin.dashboard') }}#students" class="sidebar-link" data-sidebar-tab="students">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                             <span>{{ __('messages.students') }}</span>
                         </a>
                         <a href="{{ route('admin.dashboard') }}#schedules" class="sidebar-link" data-sidebar-tab="schedules">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                             <span>{{ __('messages.schedules') }}</span>
                         </a>
                         <a href="{{ route('admin.dashboard') }}#rooms" class="sidebar-link" data-sidebar-tab="rooms">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h3a2 2 0 0 1 2 2v14"></path><path d="M2 20h3"></path><path d="M13 20h9"></path><path d="M10 12v.01"></path><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"></path></svg>
                             <span>{{ __('messages.rooms') }}</span>
                         </a>
                         <a href="{{ route('admin.dashboard') }}#announcements" class="sidebar-link" data-sidebar-tab="announcements">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                             <span>{{ __('messages.announcements') }}</span>
                         </a>
                         <a href="{{ route('admin.dashboard') }}#audit-logs" class="sidebar-link" data-sidebar-tab="audit-logs">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                             <span>{{ __('messages.audit_logs') }}</span>
-                        </a>
-                    @elseif(Auth::user()->isTeacher())
-                        <span class="sidebar-nav-header">ភារកិច្ចបង្រៀន (Teaching)</span>
-                        <a href="{{ route('teacher.dashboard') }}#tab-weekly" class="sidebar-link" data-sidebar-tab="tab-weekly">
-                            <span>{{ __('messages.weekly_schedule') }}</span>
-                        </a>
-                        <a href="{{ route('teacher.dashboard') }}#tab-classes" class="sidebar-link" data-sidebar-tab="tab-classes">
-                            <span>{{ __('messages.assigned_classes') }}</span>
-                        </a>
-                        <a href="{{ route('teacher.dashboard') }}#tab-announcements" class="sidebar-link" data-sidebar-tab="tab-announcements">
-                            <span>{{ __('messages.announcements') }}</span>
-                        </a>
-                        <a href="{{ route('teacher.dashboard') }}#tab-profile" class="sidebar-link" data-sidebar-tab="tab-profile">
-                            <span>{{ __('messages.profile') }}</span>
-                        </a>
-                    @elseif(Auth::user()->isStudent())
-                        <span class="sidebar-nav-header">ការសិក្សា (Academic)</span>
-                        <a href="{{ route('student.dashboard') }}#tab-weekly" class="sidebar-link" data-sidebar-tab="tab-weekly">
-                            <span>{{ __('messages.weekly_schedule') }}</span>
-                        </a>
-                        <a href="{{ route('student.dashboard') }}#tab-announcements" class="sidebar-link" data-sidebar-tab="tab-announcements">
-                            <span>{{ __('messages.announcements') }}</span>
-                        </a>
-                        <a href="{{ route('student.dashboard') }}#tab-classmates" class="sidebar-link" data-sidebar-tab="tab-classmates">
-                            <span>{{ __('messages.tab_my_class') }}</span>
-                        </a>
-                        <a href="{{ route('student.dashboard') }}#tab-profile" class="sidebar-link" data-sidebar-tab="tab-profile">
-                            <span>{{ __('messages.profile') }}</span>
                         </a>
                     @endif
 
                     <span class="sidebar-nav-header">ព័ត៌មានទូទៅ (General)</span>
                     <a href="{{ route('home') }}" class="sidebar-link {{ request()->routeIs('home') ? 'active' : '' }}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                         <span>{{ __('messages.home') }}</span>
                     </a>
                 </nav>
@@ -230,7 +213,7 @@
         <div class="portal-shell">
             <header class="portal-topbar" role="banner">
                 <div class="portal-topbar-inner">
-                    <a href="{{ route('dashboard') }}" class="portal-brand">
+                    <a href="{{ route('home') }}" class="portal-brand" title="{{ __('messages.home') }}">
                         <img src="{{ asset('images/stic-logo.png') }}" alt="STIC Logo">
                         <div>
                             <span class="portal-brand-name">STIC Info</span>
@@ -238,30 +221,65 @@
                         </div>
                     </a>
 
-                    <!-- Desktop Inline Portal Nav (replaces Admin sidebar & duplicate tabs) -->
+                    <!-- Desktop Inline Portal Nav with crisp icons (click Logo to visit Home) -->
                     @php $onPortalHome = request()->routeIs('home'); @endphp
                     <nav class="portal-nav-desktop" aria-label="Portal Navigation">
-                        <a href="{{ route('home') }}" class="portal-nav-btn {{ $onPortalHome ? 'active' : '' }}" style="text-decoration: none;">{{ __('messages.home') }}</a>
                         @if ($onPortalHome)
-                            <a href="{{ route('dashboard') }}#tab-overview" class="portal-nav-btn" style="text-decoration: none;">{{ __('messages.tab_overview') }}</a>
-                            <a href="{{ route('dashboard') }}#tab-weekly" class="portal-nav-btn" style="text-decoration: none;">{{ __('messages.tab_weekly_schedule') }}</a>
-                            <a href="{{ route('dashboard') }}#tab-announcements" class="portal-nav-btn" style="text-decoration: none;">{{ __('messages.announcements') }}</a>
+                            <a href="{{ route('dashboard') }}#tab-overview" class="portal-nav-btn" style="text-decoration: none;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                                <span>{{ __('messages.tab_overview') }}</span>
+                            </a>
+                            <a href="{{ route('dashboard') }}#tab-weekly" class="portal-nav-btn" style="text-decoration: none;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                <span>{{ __('messages.tab_weekly_schedule') }}</span>
+                            </a>
+                            <a href="{{ route('dashboard') }}#tab-announcements" class="portal-nav-btn" style="text-decoration: none;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                                <span>{{ __('messages.announcements') }}</span>
+                            </a>
                             @if ($isTeacherPortal)
-                                <a href="{{ route('dashboard') }}#tab-classes" class="portal-nav-btn" style="text-decoration: none;">{{ __('messages.tab_classes') }}</a>
+                                <a href="{{ route('dashboard') }}#tab-classes" class="portal-nav-btn" style="text-decoration: none;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                                    <span>{{ __('messages.tab_classes') }}</span>
+                                </a>
                             @else
-                                <a href="{{ route('dashboard') }}#tab-classmates" class="portal-nav-btn" style="text-decoration: none;">{{ __('messages.tab_my_class') }}</a>
+                                <a href="{{ route('dashboard') }}#tab-classmates" class="portal-nav-btn" style="text-decoration: none;">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                                    <span>{{ __('messages.tab_my_class') }}</span>
+                                </a>
                             @endif
-                            <a href="{{ route('dashboard') }}#tab-profile" class="portal-nav-btn" style="text-decoration: none;">{{ __('messages.profile') }}</a>
+                            <a href="{{ route('dashboard') }}#tab-profile" class="portal-nav-btn" style="text-decoration: none;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                <span>{{ __('messages.profile') }}</span>
+                            </a>
                         @else
-                            <button type="button" class="portal-nav-btn active" {{ $tabAttr }}="tab-overview">{{ __('messages.tab_overview') }}</button>
-                            <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-weekly">{{ __('messages.tab_weekly_schedule') }}</button>
-                            <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-announcements">{{ __('messages.announcements') }}</button>
+                            <button type="button" class="portal-nav-btn active" {{ $tabAttr }}="tab-overview">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                                <span>{{ __('messages.tab_overview') }}</span>
+                            </button>
+                            <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-weekly">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                <span>{{ __('messages.tab_weekly_schedule') }}</span>
+                            </button>
+                            <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-announcements">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                                <span>{{ __('messages.announcements') }}</span>
+                            </button>
                             @if ($isTeacherPortal)
-                                <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-classes">{{ __('messages.tab_classes') }}</button>
+                                <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-classes">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                                    <span>{{ __('messages.tab_classes') }}</span>
+                                </button>
                             @else
-                                <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-classmates">{{ __('messages.tab_my_class') }}</button>
+                                <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-classmates">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                                    <span>{{ __('messages.tab_my_class') }}</span>
+                                </button>
                             @endif
-                            <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-profile">{{ __('messages.profile') }}</button>
+                            <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-profile">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                <span>{{ __('messages.profile') }}</span>
+                            </button>
                         @endif
                     </nav>
 
@@ -388,7 +406,7 @@
                             <a href="{{ route('locale.switch', ['locale' => 'en']) }}" class="language-btn {{ app()->getLocale() === 'en' ? 'active' : '' }}">EN</a>
                         </div>
 
-                        <a href="{{ route('login') }}" class="btn btn-outline btn-sm">{{ __('messages.login') }}</a>
+                        <a href="{{ route('login') }}#login" class="btn btn-outline btn-sm">{{ __('messages.login') }}</a>
                         <a href="{{ route('login') }}#register" class="btn btn-primary btn-sm">{{ __('messages.register') }}</a>
                     </div>
                 </nav>
