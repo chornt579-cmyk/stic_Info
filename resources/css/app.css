@@ -994,9 +994,13 @@ tr:hover td {
     box-shadow: var(--shadow-xs);
 }
 
-.public-home-wrapper,
-.public-main-content {
+.public-home-wrapper {
     padding-top: 80px;
+}
+
+.public-main-content {
+    padding-top: 116px;
+    padding-bottom: 3rem;
 }
 
 .public-header-container {
@@ -2867,9 +2871,12 @@ nav[role="navigation"] svg {
     .app-topbar form {
         display: none !important;
     }
-    .public-home-wrapper,
-    .public-main-content {
+    .public-home-wrapper {
         padding-top: 68px;
+    }
+    .public-main-content {
+        padding-top: 92px;
+        padding-bottom: 2.5rem;
     }
     .portal-logout-label {
         display: none;

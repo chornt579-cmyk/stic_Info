@@ -263,5 +263,6 @@ return [
     'day' => 'Day',
     'time' => 'Time',
     'schedule_change_alert_title' => 'Timetable Update Notice',
+    'quick_links' => 'Quick Links',
 ];
 

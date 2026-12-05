@@ -392,10 +392,30 @@
                 <!-- Desktop Navigation (Completely hidden on screens <= 1024px) -->
                 <nav class="public-desktop-nav hidden md:flex" aria-label="Desktop Navigation">
                     <ul class="public-nav-links" role="navigation">
-                        <li><a href="{{ route('home') }}" class="public-nav-link">{{ __('messages.home') }}</a></li>
-                        <li><a href="{{ route('home') }}#departments" class="public-nav-link">{{ __('messages.academic_departments') }}</a></li>
-                        <li><a href="{{ route('home') }}#announcements" class="public-nav-link">{{ __('messages.official_announcements') }}</a></li>
-                        <li><a href="{{ route('home') }}#about" class="public-nav-link">{{ __('messages.about_institute') }}</a></li>
+                        <li>
+                            <a href="{{ route('home') }}" class="public-nav-link" style="display: inline-flex; align-items: center; gap: 6px;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                                <span>{{ __('messages.home') }}</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('home') }}#departments" class="public-nav-link" style="display: inline-flex; align-items: center; gap: 6px;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path></svg>
+                                <span>{{ __('messages.academic_departments') }}</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('home') }}#announcements" class="public-nav-link" style="display: inline-flex; align-items: center; gap: 6px;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                                <span>{{ __('messages.official_announcements') }}</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('home') }}#about" class="public-nav-link" style="display: inline-flex; align-items: center; gap: 6px;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                                <span>{{ __('messages.about_institute') }}</span>
+                            </a>
+                        </li>
                     </ul>
 
                     <div class="public-nav-actions">
