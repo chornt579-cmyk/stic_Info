@@ -211,6 +211,7 @@ h1, h2, h3, h4, h5, h6, p, span, a, button, input, label {
 .sidebar-link {
     display: flex;
     align-items: center;
+    gap: 0.7rem;
     padding: 0.58rem 0.95rem;
     color: rgba(255, 255, 255, 0.85);
     text-decoration: none;
@@ -219,6 +220,13 @@ h1, h2, h3, h4, h5, h6, p, span, a, button, input, label {
     border-radius: 8px;
     transition: all 0.18s ease-in-out;
     position: relative;
+}
+
+.sidebar-link svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    opacity: 0.9;
 }
 
 .sidebar-link:hover {
