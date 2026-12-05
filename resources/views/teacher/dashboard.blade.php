@@ -178,63 +178,35 @@
 @endsection
 
 @section('content')
-<!-- Header Greeting -->
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+<!-- Modern Teacher Hero Banner (replaces Admin-style KPI grid & duplicate tabs) -->
+<section class="portal-hero portal-hero-teacher" aria-label="Teacher Summary">
     <div>
-        <h1 style="font-size: 1.5rem; color: var(--dark); display: flex; align-items: center; gap: 0.5rem;">
-             {{ __('messages.teacher_greeting') }}, {{ $user->name }}
+        <h1 class="portal-hero-title">
+            {{ __('messages.teacher_greeting') }}, {{ $user->name }}
         </h1>
-        <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.2rem;">
-             {{ __('messages.departments') }}: <strong>{{ $user->department->name_kh ?? $user->department->name ?? 'STIC' }}</strong>
+        <p class="portal-hero-meta">
+            {{ $user->department->name_kh ?? $user->department->name ?? 'STIC' }}
             @if($user->phone)
-                ·  {{ $user->phone }}
+                · {{ $user->phone }}
             @endif
         </p>
     </div>
-    <div style="display: flex; gap: 0.5rem; align-items: center;">
-        <span class="badge badge-teacher" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">{{ __('messages.role_teacher') }}</span>
-        <span class="badge badge-student" style="font-size: 0.85rem; padding: 0.4rem 0.8rem; background-color: #34a853;">{{ __('messages.status_active') }}</span>
-    </div>
-</div>
 
-<!-- Key Workload Stats -->
-<div class="stat-grid">
-    <div class="stat-card">
-        <div class="stat-title"> {{ __('messages.assigned_classes') }}</div>
-        <div class="stat-value">{{ $classes->count() }}</div>
+    <div class="portal-hero-stats">
+        <div class="portal-stat-pill">
+            <span class="portal-stat-pill-val">{{ $todaySchedules->count() }}</span>
+            <span class="portal-stat-pill-lbl">{{ __('messages.today') }}</span>
+        </div>
+        <div class="portal-stat-pill">
+            <span class="portal-stat-pill-val">{{ $schedules->count() }}</span>
+            <span class="portal-stat-pill-lbl">{{ __('messages.schedules') }}</span>
+        </div>
+        <div class="portal-stat-pill">
+            <span class="portal-stat-pill-val">{{ $classes->count() }}</span>
+            <span class="portal-stat-pill-lbl">{{ __('messages.assigned_classes') }}</span>
+        </div>
     </div>
-    <div class="stat-card">
-        <div class="stat-title"> {{ __('messages.weekly_teaching_slots') }}</div>
-        <div class="stat-value">{{ $schedules->count() }}</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-title"> {{ __('messages.today_teaching_slots') }}</div>
-        <div class="stat-value" style="color: var(--primary);">{{ $todaySchedules->count() }}</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-title"> {{ __('messages.total_students_taught') }}</div>
-        <div class="stat-value">{{ $totalStudentsTaught }}</div>
-    </div>
-</div>
-
-<!-- Navigation Tabs -->
-<div class="teacher-tabs" role="tablist" aria-label="Teacher Dashboard Tabs">
-    <button type="button" class="teacher-tab-btn active" data-teacher-tab="tab-overview" role="tab" aria-selected="true">
-         {{ __('messages.tab_overview') }}
-    </button>
-    <button type="button" class="teacher-tab-btn" data-teacher-tab="tab-weekly" role="tab" aria-selected="false">
-         {{ __('messages.tab_weekly_schedule') }}
-    </button>
-    <button type="button" class="teacher-tab-btn" data-teacher-tab="tab-classes" role="tab" aria-selected="false">
-         {{ __('messages.tab_classes') }}
-    </button>
-    <button type="button" class="teacher-tab-btn" data-teacher-tab="tab-announcements" role="tab" aria-selected="false">
-         {{ __('messages.tab_announcements') }}
-    </button>
-    <button type="button" class="teacher-tab-btn" data-teacher-tab="tab-profile" role="tab" aria-selected="false">
-         {{ __('messages.tab_profile') }}
-    </button>
-</div>
+</section>
 
 <!-- TAB 1: OVERVIEW & TODAY -->
 <div id="tab-overview" class="teacher-tab-content">
@@ -254,41 +226,25 @@
                         <p style="font-size: 0.85rem; margin-top: 0.3rem;">លោកគ្រូ/អ្នកគ្រូមិនមានកាលវិភាគបង្រៀនសម្រាប់ថ្ងៃនេះឡើយ។</p>
                     </div>
                 @else
-                    <div class="table-responsive">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>{{ __('messages.time') }} / {{ __('messages.shift') }}</th>
-                                    <th>{{ __('messages.classes') }}</th>
-                                    <th>{{ __('messages.subject') }}</th>
-                                    <th>{{ __('messages.room') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($todaySchedules as $sch)
-                                    <tr>
-                                        <td>
-                                            @if($sch->start_time && $sch->end_time)
-                                                <span class="time-slot">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
-                                            @endif
-                                            <span class="badge badge-teacher">{{ ucfirst($sch->shift) }}</span>
-                                        </td>
-                                        <td>
-                                            <strong>{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</strong>
-                                            <div style="font-size: 0.8rem; color: var(--text-muted);">
-                                                {{ $sch->schoolClass->department->name_kh ?? $sch->schoolClass->department->name }}
-                                            </div>
-                                        </td>
-                                        <td><span style="font-weight: 500; color: var(--dark);">{{ $sch->subject }}</span></td>
-                                        <td>
-                                            <span style="background: #f1f3f4; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">
-                                                 {{ $sch->room ?? ($sch->schoolClass->room ?? 'N/A') }}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                    <div class="schedule-card-list" style="padding: 0.25rem 0;">
+                        @foreach ($todaySchedules as $sch)
+                            <div class="schedule-item-card is-teacher">
+                                <div class="schedule-item-main">
+                                    <div class="schedule-item-subject">{{ $sch->subject }}</div>
+                                    <div class="schedule-item-sub">
+                                        <span><strong>{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</strong></span>
+                                        <span>· {{ $sch->schoolClass->department->name_kh ?? $sch->schoolClass->department->name }}</span>
+                                    </div>
+                                </div>
+                                <div class="schedule-item-badges">
+                                    @if($sch->start_time && $sch->end_time)
+                                        <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
+                                    @endif
+                                    <span class="schedule-shift-pill">{{ ucfirst($sch->shift) }}</span>
+                                    <span class="schedule-room-pill">{{ $sch->display_room }}</span>
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
                 @endif
             </div>
@@ -385,41 +341,25 @@
                             គ្មានម៉ោងបង្រៀនសម្រាប់ {{ __('messages.' . $dayKey) }} ឡើយ។
                         </div>
                     @else
-                        <div class="table-responsive">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th style="width: 25%;">{{ __('messages.time') }} / {{ __('messages.shift') }}</th>
-                                        <th style="width: 30%;">{{ __('messages.classes') }}</th>
-                                        <th style="width: 30%;">{{ __('messages.subject') }}</th>
-                                        <th style="width: 15%;">{{ __('messages.room') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($dayItems as $sch)
-                                        <tr>
-                                            <td>
-                                                @if($sch->start_time && $sch->end_time)
-                                                    <span class="time-slot">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
-                                                @endif
-                                                <span class="badge badge-teacher">{{ ucfirst($sch->shift) }}</span>
-                                            </td>
-                                            <td>
-                                                <strong>{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</strong>
-                                                <div style="font-size: 0.8rem; color: var(--text-muted);">
-                                                    {{ $sch->schoolClass->department->name_kh ?? $sch->schoolClass->department->name }}
-                                                </div>
-                                            </td>
-                                            <td>{{ $sch->subject }}</td>
-                                            <td>
-                                                <span style="background: #f1f3f4; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">
-                                                     {{ $sch->room ?? ($sch->schoolClass->room ?? 'N/A') }}
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
+                        <div class="schedule-card-list">
+                            @foreach ($dayItems as $sch)
+                                <div class="schedule-item-card is-teacher">
+                                    <div class="schedule-item-main">
+                                        <div class="schedule-item-subject">{{ $sch->subject }}</div>
+                                        <div class="schedule-item-sub">
+                                            <span><strong>{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</strong></span>
+                                            <span>· {{ $sch->schoolClass->department->name_kh ?? $sch->schoolClass->department->name }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="schedule-item-badges">
+                                        @if($sch->start_time && $sch->end_time)
+                                            <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
+                                        @endif
+                                        <span class="schedule-shift-pill">{{ ucfirst($sch->shift) }}</span>
+                                        <span class="schedule-room-pill">{{ $sch->display_room }}</span>
+                                    </div>
+                                </div>
+                            @endforeach
                         </div>
                     @endif
                 </div>

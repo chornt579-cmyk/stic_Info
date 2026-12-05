@@ -25,6 +25,7 @@
 </head>
 <body>
     @auth
+        @if (Auth::user()->isAdmin())
         <div class="app-wrapper" id="app-wrapper">
             <!-- Mobile Sidebar Overlay Backdrop -->
             <div class="sidebar-overlay" id="sidebar-overlay"></div>
@@ -218,6 +219,132 @@
                 </footer>
             </div>
         </div>
+        @else
+        <!-- ========================================== -->
+        <!-- MODERN STUDENT & TEACHER PORTAL SHELL      -->
+        <!-- ========================================== -->
+        @php
+            $isTeacherPortal = Auth::user()->isTeacher();
+            $tabAttr = $isTeacherPortal ? 'data-teacher-tab' : 'data-student-tab';
+        @endphp
+        <div class="portal-shell">
+            <header class="portal-topbar" role="banner">
+                <div class="portal-topbar-inner">
+                    <a href="{{ route('dashboard') }}" class="portal-brand">
+                        <img src="{{ asset('images/stic-logo.png') }}" alt="STIC Logo">
+                        <div>
+                            <span class="portal-brand-name">STIC Info</span>
+                            <span class="portal-brand-role">{{ $isTeacherPortal ? __('messages.role_teacher') : __('messages.role_student') }}</span>
+                        </div>
+                    </a>
+
+                    <!-- Desktop Inline Portal Nav (replaces Admin sidebar & duplicate tabs) -->
+                    <nav class="portal-nav-desktop" aria-label="Portal Navigation">
+                        <button type="button" class="portal-nav-btn active" {{ $tabAttr }}="tab-overview">{{ __('messages.tab_overview') }}</button>
+                        <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-weekly">{{ __('messages.tab_weekly_schedule') }}</button>
+                        <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-announcements">{{ __('messages.announcements') }}</button>
+                        @if ($isTeacherPortal)
+                            <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-classes">{{ __('messages.tab_classes') }}</button>
+                        @else
+                            <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-classmates">{{ __('messages.tab_my_class') }}</button>
+                        @endif
+                        <button type="button" class="portal-nav-btn" {{ $tabAttr }}="tab-profile">{{ __('messages.profile') }}</button>
+                    </nav>
+
+                    <div class="portal-topbar-actions">
+                        <button type="button" class="btn btn-outline btn-sm notification-bell-btn" id="stic-notif-btn" title="ការជូនដំណឹង" aria-label="ការជូនដំណឹង" style="padding: 0.32rem 0.55rem;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                            <span class="notif-dot" style="display: none;"></span>
+                        </button>
+
+                        <div class="language-capsule" aria-label="Language Selector">
+                            <a href="{{ route('locale.switch', ['locale' => 'km']) }}" class="language-btn {{ app()->getLocale() === 'km' ? 'active' : '' }}">ខ្មែរ</a>
+                            <span style="color: #bdc1c6;">|</span>
+                            <a href="{{ route('locale.switch', ['locale' => 'en']) }}" class="language-btn {{ app()->getLocale() === 'en' ? 'active' : '' }}">EN</a>
+                        </div>
+
+                        <form action="{{ route('logout') }}" method="POST" style="margin: 0;">
+                            @csrf
+                            <button type="submit" class="btn btn-secondary btn-sm" title="{{ __('messages.logout') }}" aria-label="{{ __('messages.logout') }}" style="display: inline-flex; align-items: center; gap: 4px; padding: 0.35rem 0.65rem;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                                <span class="portal-logout-label">{{ __('messages.logout') }}</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </header>
+
+            <main class="portal-main" role="main">
+                @if (session('success'))
+                    <div class="alert alert-success" role="alert">
+                        <span class="alert-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </span>
+                        <div>{{ session('success') }}</div>
+                    </div>
+                @endif
+
+                @if (session('error'))
+                    <div class="alert alert-danger" role="alert">
+                        <span class="alert-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                        </span>
+                        <div>{{ session('error') }}</div>
+                    </div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="alert alert-danger" role="alert">
+                        <span class="alert-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                        </span>
+                        <ul style="margin-left: 1.25rem;">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                @yield('content')
+            </main>
+
+            <footer class="portal-footer">
+                &copy; {{ date('Y') }} {{ __('messages.institute_name') }} (STIC Siem Reap) · STIC Info
+            </footer>
+
+            <!-- Mobile Bottom Navigation Bar (App-like PWA Nav) -->
+            <nav class="portal-bottom-nav" aria-label="Mobile Bottom Navigation">
+                <button type="button" class="portal-bottom-btn active" {{ $tabAttr }}="tab-overview">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    <span>{{ __('messages.home') }}</span>
+                </button>
+                <button type="button" class="portal-bottom-btn" {{ $tabAttr }}="tab-weekly">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    <span>{{ __('messages.schedules') }}</span>
+                </button>
+                <button type="button" class="portal-bottom-btn" {{ $tabAttr }}="tab-announcements">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    <span>{{ __('messages.announcements') }}</span>
+                </button>
+                @if ($isTeacherPortal)
+                    <button type="button" class="portal-bottom-btn" {{ $tabAttr }}="tab-classes">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        <span>{{ __('messages.classes') }}</span>
+                    </button>
+                @else
+                    <button type="button" class="portal-bottom-btn" {{ $tabAttr }}="tab-classmates">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        <span>{{ __('messages.classes') }}</span>
+                    </button>
+                @endif
+                <button type="button" class="portal-bottom-btn" {{ $tabAttr }}="tab-profile">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    <span>{{ __('messages.profile') }}</span>
+                </button>
+            </nav>
+        </div>
+        @endif
     @else
         <!-- ========================================== -->
         <!-- GUEST & PUBLIC INSTITUTIONAL HEADER        -->

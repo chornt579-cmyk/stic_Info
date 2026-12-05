@@ -32,7 +32,7 @@ class StudentController extends Controller
 
         if ($user->class_id) {
             // Eager load teacher with department to prevent N+1 queries
-            $schedules = Schedule::with(['teacher.department'])
+            $schedules = Schedule::with(['teacher.department', 'roomRelation'])
                 ->where('class_id', $user->class_id)
                 ->orderByRaw("CASE day_of_week
                     WHEN 'monday' THEN 1
