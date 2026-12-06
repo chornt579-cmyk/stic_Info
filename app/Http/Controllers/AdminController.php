@@ -15,6 +15,7 @@ use App\Services\TimetableConflictService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
@@ -369,6 +370,82 @@ class AdminController extends Controller
         ]);
 
         return back()->with('success', 'បានលុបគណនីអ្នកប្រើប្រាស់ដោយជោគជ័យ!');
+    }
+
+    /**
+     * Bulk deactivate, reactivate, or archive (SoftDelete) all students in a graduated/selected class.
+     * Wrapped in DB::transaction with lockForUpdate() and mandatory AuditLog entry.
+     */
+    public function bulkStudentClassAction(Request $request)
+    {
+        $validated = $request->validate([
+            'class_id' => ['required', 'integer', 'exists:classes,id'],
+            'action' => ['required', 'in:suspend,activate,archive'],
+        ]);
+
+        $class = SchoolClass::with('department')->findOrFail($validated['class_id']);
+        $action = $validated['action'];
+
+        $result = DB::transaction(function () use ($class, $action) {
+            $students = User::where('role', 'student')
+                ->where('class_id', $class->id)
+                ->lockForUpdate()
+                ->get();
+
+            if ($students->isEmpty()) {
+                return ['count' => 0, 'ids' => []];
+            }
+
+            $studentIds = $students->pluck('id')->all();
+
+            foreach ($students as $student) {
+                if ($action === 'suspend') {
+                    $student->status = 'suspended';
+                    $student->save();
+                } elseif ($action === 'activate') {
+                    $student->status = 'active';
+                    $student->save();
+                } elseif ($action === 'archive') {
+                    $student->status = 'suspended';
+                    $student->save();
+                    $student->delete(); // SoftDelete — preserves audit/history integrity
+                }
+
+                if ($action !== 'activate' && method_exists($student, 'tokens')) {
+                    $student->tokens()->delete();
+                }
+            }
+
+            // Immediately invalidate active web sessions for suspended/archived students
+            if ($action !== 'activate' && Schema::hasTable('sessions')) {
+                DB::table('sessions')->whereIn('user_id', $studentIds)->delete();
+            }
+
+            AuditLog::record('students.bulk_' . $action, $class, [
+                'class_id' => $class->id,
+                'class_name' => $class->name_kh ?? $class->name,
+                'department_code' => $class->department?->code,
+                'affected_count' => count($studentIds),
+                'student_ids' => $studentIds,
+            ]);
+
+            return ['count' => count($studentIds), 'ids' => $studentIds];
+        });
+
+        if ($result['count'] === 0) {
+            return back()->with('error', __('messages.bulk_students_empty'));
+        }
+
+        $messageKey = match ($action) {
+            'suspend' => 'bulk_students_suspended_success',
+            'activate' => 'bulk_students_activated_success',
+            'archive' => 'bulk_students_archived_success',
+        };
+
+        return back()->with('success', __("messages.{$messageKey}", [
+            'count' => $result['count'],
+            'class' => $class->name_kh ?? $class->name,
+        ]));
     }
 
     // ==========================================

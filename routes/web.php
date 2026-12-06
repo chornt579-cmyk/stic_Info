@@ -83,6 +83,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('/users/{user}/status', [AdminController::class, 'toggleUserStatus'])->name('users.status');
         Route::delete('/users/{user}', [AdminController::class, 'deleteUser'])->name('users.destroy');
         Route::post('/teachers/{user}/classes', [AdminController::class, 'assignTeacherClasses'])->name('teachers.assign-classes');
+        Route::post('/students/bulk-class-action', [AdminController::class, 'bulkStudentClassAction'])->name('students.bulk-class-action');
 
         // Schedules
         Route::post('/schedules', [AdminController::class, 'storeSchedule'])->name('schedules.store');

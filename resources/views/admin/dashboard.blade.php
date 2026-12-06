@@ -833,6 +833,40 @@
                 </form>
             </div>
 
+            <!-- Bulk Graduation / Deactivate / Archive Students by Class -->
+            <div style="background: var(--stic-background); border: 1px solid var(--stic-border); border-left: 4px solid var(--stic-gold); border-radius: 10px; padding: 1rem 1.15rem; margin-bottom: 1.25rem;">
+                <div style="margin-bottom: 0.75rem;">
+                    <h3 style="font-size: 0.96rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
+                        {{ __('messages.bulk_student_graduation_title') }}
+                    </h3>
+                    <p style="font-size: 0.82rem; color: var(--stic-muted); margin: 0.2rem 0 0 0;">
+                        {{ __('messages.bulk_student_graduation_desc') }}
+                    </p>
+                </div>
+
+                <form action="{{ route('admin.students.bulk-class-action') }}" method="POST" onsubmit="return confirm('{{ __('messages.bulk_action_confirm') }}');" style="display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;">
+                    @csrf
+                    <select name="class_id" class="form-control" required style="flex: 1 1 220px; min-width: 180px;">
+                        <option value="">-- {{ __('messages.select_class') }} --</option>
+                        @foreach ($classes as $c)
+                            <option value="{{ $c->id }}">
+                                {{ $c->name_kh ?? $c->name }} ({{ $c->department->code ?? '' }} - ឆ្នាំទី {{ $c->year }})
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <select name="action" class="form-control" required style="flex: 1 1 240px; min-width: 180px;">
+                        <option value="suspend">{{ __('messages.bulk_action_suspend') }}</option>
+                        <option value="archive">{{ __('messages.bulk_action_archive') }}</option>
+                        <option value="activate">{{ __('messages.bulk_action_activate') }}</option>
+                    </select>
+
+                    <button type="submit" class="btn btn-warning btn-sm" style="padding: 0.55rem 1rem; white-space: nowrap;">
+                        {{ __('messages.bulk_action_apply') }}
+                    </button>
+                </form>
+            </div>
+
             <div style="overflow-x: auto; width: 100%;">
                 <table class="table" style="width: 100%; border-collapse: collapse;">
                     <thead>

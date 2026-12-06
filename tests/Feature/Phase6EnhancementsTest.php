@@ -288,4 +288,107 @@ class Phase6EnhancementsTest extends TestCase
             'user_id' => $this->admin->id,
         ]);
     }
+
+    public function test_admin_can_bulk_suspend_and_reactivate_students_by_class(): void
+    {
+        $student2 = User::forceCreate([
+            'name' => 'Student Two Class 1',
+            'email' => 'student2.p6@stic.edu.kh',
+            'password' => Hash::make('password123'),
+            'role' => 'student',
+            'status' => 'active',
+            'department_id' => $this->department->id,
+            'class_id' => $this->class1->id,
+        ]);
+
+        $studentClass2 = User::forceCreate([
+            'name' => 'Student Class 2',
+            'email' => 'student.c2.p6@stic.edu.kh',
+            'password' => Hash::make('password123'),
+            'role' => 'student',
+            'status' => 'active',
+            'department_id' => $this->department->id,
+            'class_id' => $this->class2->id,
+        ]);
+
+        $suspendRes = $this->actingAs($this->admin)->post(route('admin.students.bulk-class-action'), [
+            'class_id' => $this->class1->id,
+            'action' => 'suspend',
+        ]);
+
+        $suspendRes->assertRedirect();
+        $suspendRes->assertSessionHas('success');
+
+        $this->assertDatabaseHas('users', ['id' => $this->student->id, 'status' => 'suspended']);
+        $this->assertDatabaseHas('users', ['id' => $student2->id, 'status' => 'suspended']);
+        $this->assertDatabaseHas('users', ['id' => $studentClass2->id, 'status' => 'active']);
+        $this->assertDatabaseHas('users', ['id' => $this->teacher->id, 'status' => 'active']);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'students.bulk_suspend',
+            'user_id' => $this->admin->id,
+        ]);
+
+        $activateRes = $this->actingAs($this->admin)->post(route('admin.students.bulk-class-action'), [
+            'class_id' => $this->class1->id,
+            'action' => 'activate',
+        ]);
+
+        $activateRes->assertRedirect();
+        $activateRes->assertSessionHas('success');
+
+        $this->assertDatabaseHas('users', ['id' => $this->student->id, 'status' => 'active']);
+        $this->assertDatabaseHas('users', ['id' => $student2->id, 'status' => 'active']);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'students.bulk_activate',
+            'user_id' => $this->admin->id,
+        ]);
+    }
+
+    public function test_admin_can_bulk_archive_graduated_class_and_non_admin_is_blocked(): void
+    {
+        $studentClass2 = User::forceCreate([
+            'name' => 'Student Class 2',
+            'email' => 'student.c2.archive@stic.edu.kh',
+            'password' => Hash::make('password123'),
+            'role' => 'student',
+            'status' => 'active',
+            'department_id' => $this->department->id,
+            'class_id' => $this->class2->id,
+        ]);
+
+        // Non-admins must be blocked
+        $this->actingAs($this->student)->post(route('admin.students.bulk-class-action'), [
+            'class_id' => $this->class1->id,
+            'action' => 'archive',
+        ])->assertForbidden();
+
+        $this->actingAs($this->teacher)->post(route('admin.students.bulk-class-action'), [
+            'class_id' => $this->class1->id,
+            'action' => 'archive',
+        ])->assertForbidden();
+
+        // Admin archives class 1
+        $archiveRes = $this->actingAs($this->admin)->post(route('admin.students.bulk-class-action'), [
+            'class_id' => $this->class1->id,
+            'action' => 'archive',
+        ]);
+
+        $archiveRes->assertRedirect();
+        $archiveRes->assertSessionHas('success');
+
+        $this->assertSoftDeleted('users', ['id' => $this->student->id]);
+        $this->assertDatabaseHas('users', ['id' => $studentClass2->id, 'status' => 'active', 'deleted_at' => null]);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'students.bulk_archive',
+            'user_id' => $this->admin->id,
+        ]);
+
+        // Running again on empty class returns error
+        $emptyRes = $this->actingAs($this->admin)->post(route('admin.students.bulk-class-action'), [
+            'class_id' => $this->class1->id,
+            'action' => 'archive',
+        ]);
+        $emptyRes->assertRedirect();
+        $emptyRes->assertSessionHas('error');
+    }
 }

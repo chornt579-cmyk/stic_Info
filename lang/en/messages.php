@@ -266,5 +266,19 @@ return [
     'quick_links' => 'Quick Links',
     'dismiss_announcement' => 'Dismiss',
     'restore_hidden_announcements' => 'Restore Hidden',
+
+    // Bulk Student Graduation / Archive by Class
+    'bulk_student_graduation_title' => 'Graduated Student Management by Class (Bulk Action)',
+    'bulk_student_graduation_desc' => 'Suspend or safely archive (Soft Delete) all student accounts in a class at once while preserving Audit Logs.',
+    'bulk_action_select' => 'Select Action',
+    'bulk_action_suspend' => 'Suspend All Students in Class',
+    'bulk_action_activate' => 'Reactivate All Students in Class',
+    'bulk_action_archive' => 'Archive / Graduate Class (Soft Delete)',
+    'bulk_action_apply' => 'Apply to Class',
+    'bulk_action_confirm' => 'Are you sure you want to apply this bulk action to all students in the selected class?',
+    'bulk_students_empty' => 'No active student accounts were found in the selected class.',
+    'bulk_students_suspended_success' => 'Successfully suspended :count student(s) in class :class.',
+    'bulk_students_activated_success' => 'Successfully reactivated :count student(s) in class :class.',
+    'bulk_students_archived_success' => 'Successfully archived (Soft Deleted) :count student(s) in class :class.',
 ];
 

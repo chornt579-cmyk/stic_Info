@@ -266,5 +266,19 @@ return [
     'quick_links' => 'តំណភ្ជាប់រហ័ស',
     'dismiss_announcement' => 'លុបចេញ',
     'restore_hidden_announcements' => 'បង្ហាញដំណឹងដែលបានលុបវិញ',
+
+    // Bulk Student Graduation / Archive by Class
+    'bulk_student_graduation_title' => 'គ្រប់គ្រងសិស្សបញ្ចប់ការសិក្សា តាមថ្នាក់រៀន (Bulk Action)',
+    'bulk_student_graduation_desc' => 'ផ្អាកដំណើរការ ឬទុកជាបណ្ណសារ (Soft Delete) គណនីសិស្សទាំងអស់ក្នុងថ្នាក់តែម្តង ដោយមិនប៉ះពាល់ប្រវត្តិ Audit Log។',
+    'bulk_action_select' => 'ជ្រើសរើសសកម្មភាព',
+    'bulk_action_suspend' => 'ផ្អាកគណនីសិស្សទាំងអស់ក្នុងថ្នាក់ (Suspend)',
+    'bulk_action_activate' => 'បើកដំណើរការគណនីសិស្សឡើងវិញ (Reactivate)',
+    'bulk_action_archive' => 'ទុកជាបណ្ណសារ / បញ្ចប់ការសិក្សា (Archive Soft Delete)',
+    'bulk_action_apply' => 'អនុវត្តលើថ្នាក់នេះ',
+    'bulk_action_confirm' => 'តើអ្នកពិតជាចង់អនុវត្តសកម្មភាពនេះលើសិស្សទាំងអស់ក្នុងថ្នាក់ដែលបានជ្រើសរើសមែនទេ?',
+    'bulk_students_empty' => 'មិនមានគណនីសិស្សក្នុងថ្នាក់ដែលបានជ្រើសរើសឡើយ។',
+    'bulk_students_suspended_success' => 'បានផ្អាកគណនីសិស្សចំនួន :count នាក់ ក្នុងថ្នាក់ :class ដោយជោគជ័យ!',
+    'bulk_students_activated_success' => 'បានបើកដំណើរការគណនីសិស្សចំនួន :count នាក់ ក្នុងថ្នាក់ :class ឡើងវិញដោយជោគជ័យ!',
+    'bulk_students_archived_success' => 'បានទុកជាបណ្ណសារ (Soft Delete) សិស្សចំនួន :count នាក់ ក្នុងថ្នាក់ :class ដោយជោគជ័យ!',
 ];
 
