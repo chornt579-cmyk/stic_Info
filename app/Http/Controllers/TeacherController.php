@@ -25,7 +25,7 @@ class TeacherController extends Controller
         $days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
         // Teaching schedules with eager-loaded class and department (N+1 safe)
-        $schedules = Schedule::with(['schoolClass.department'])
+        $schedules = Schedule::with(['schoolClass.department', 'roomRelation'])
             ->where('teacher_id', $user->id)
             ->orderByRaw("CASE day_of_week
                 WHEN 'monday' THEN 1

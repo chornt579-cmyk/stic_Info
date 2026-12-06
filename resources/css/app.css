@@ -211,6 +211,7 @@ h1, h2, h3, h4, h5, h6, p, span, a, button, input, label {
 .sidebar-link {
     display: flex;
     align-items: center;
+    gap: 0.7rem;
     padding: 0.58rem 0.95rem;
     color: rgba(255, 255, 255, 0.85);
     text-decoration: none;
@@ -219,6 +220,13 @@ h1, h2, h3, h4, h5, h6, p, span, a, button, input, label {
     border-radius: 8px;
     transition: all 0.18s ease-in-out;
     position: relative;
+}
+
+.sidebar-link svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    opacity: 0.9;
 }
 
 .sidebar-link:hover {
@@ -314,7 +322,7 @@ h1, h2, h3, h4, h5, h6, p, span, a, button, input, label {
     transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* --- TOP NAVIGATION BAR --- */
+/* --- TOP NAVIGATION BAR (Admin Fixed on Scroll) --- */
 .app-topbar {
     height: var(--topbar-height);
     background: var(--stic-surface);
@@ -323,10 +331,16 @@ h1, h2, h3, h4, h5, h6, p, span, a, button, input, label {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: var(--sidebar-width);
+    right: 0;
     z-index: 100;
     box-shadow: var(--shadow-xs);
+}
+
+.app-main {
+    padding-top: var(--topbar-height);
 }
 
 .topbar-left {
@@ -976,14 +990,25 @@ tr:hover td {
    Zero Decorative Emojis · Clean Typography · Strict Brand Palette
    ========================================================================== */
 
-/* --- Public Header & Navigation --- */
+/* --- Public Header & Navigation (Fixed on Scroll) --- */
 .public-header {
     background: #ffffff;
     border-bottom: 1px solid var(--stic-border);
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
     z-index: 1000;
     box-shadow: var(--shadow-xs);
+}
+
+.public-home-wrapper {
+    padding-top: 80px;
+}
+
+.public-main-content {
+    padding-top: 116px;
+    padding-bottom: 3rem;
 }
 
 .public-header-container {
@@ -1179,7 +1204,7 @@ tr:hover td {
 
 .public-main-content {
     flex: 1;
-    padding: 2.25rem 1.5rem;
+    padding: 7.5rem 1.5rem 3rem;
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
@@ -1187,7 +1212,7 @@ tr:hover td {
 
 @media (max-width: 640px) {
     .public-main-content {
-        padding: 1.25rem 0.85rem;
+        padding: 5.5rem 0.85rem 2.5rem;
     }
 }
 
@@ -2392,6 +2417,542 @@ nav[role="navigation"] svg {
     gap: 0.35rem;
     flex-shrink: 0;
 }
+
+/* ========================================== */
+/* MODERN STUDENT & TEACHER PORTAL SHELL      */
+/* Uses Official STIC Royal Blue & Khmer Gold */
+/* ========================================== */
+.portal-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--stic-background);
+}
+
+.portal-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--topbar-height);
+    z-index: 100;
+    background: var(--stic-surface);
+    border-top: 3px solid var(--stic-primary);
+    border-bottom: 1px solid var(--stic-border);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+}
+
+.portal-topbar-inner {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.portal-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.portal-brand img {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    object-fit: contain;
+}
+
+.portal-brand-name {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--stic-primary-dark);
+    white-space: nowrap;
+    line-height: 1.2;
+}
+
+.portal-brand-role {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--stic-muted);
+}
+
+.portal-nav-desktop {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.portal-nav-btn {
+    background: transparent;
+    border: none;
+    padding: 0.48rem 0.85rem;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--stic-muted);
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.portal-nav-btn:hover {
+    background: var(--stic-surface-muted);
+    color: var(--stic-primary);
+}
+
+.portal-nav-btn.active {
+    background: var(--stic-primary-soft);
+    color: var(--stic-primary);
+}
+
+/* Official STIC Gold Warning / Action Button (e.g., Change Password) */
+.btn-warning {
+    background: var(--stic-gold);
+    color: var(--stic-primary-dark);
+    border: 1px solid var(--stic-gold-dark);
+    font-weight: 700;
+    box-shadow: var(--shadow-xs);
+}
+
+.btn-warning:hover {
+    background: var(--stic-gold-dark);
+    color: #ffffff;
+    border-color: var(--stic-gold-dark);
+}
+
+.portal-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.portal-main {
+    flex: 1;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: calc(var(--topbar-height) + 1.5rem) 1.25rem 2.5rem;
+}
+
+.portal-main.portal-main-full {
+    max-width: none;
+    padding: var(--topbar-height) 0 0 0;
+}
+
+.portal-footer {
+    text-align: center;
+    padding: 1rem;
+    font-size: 0.82rem;
+    color: var(--stic-muted);
+    border-top: 1px solid var(--stic-border);
+    background: var(--stic-surface);
+}
+
+/* Mobile Bottom Navigation Bar (App-like PWA Nav) */
+.portal-bottom-nav {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    background: var(--stic-surface);
+    border-top: 1px solid var(--stic-border);
+    box-shadow: 0 -2px 10px rgba(32, 36, 58, 0.06);
+    padding: 0.35rem 0.25rem calc(0.4rem + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.portal-bottom-btn {
+    background: none;
+    border: none;
+    padding: 0.35rem 0.2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-family: inherit;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--stic-muted);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: color 0.15s ease, background 0.15s ease;
+    min-width: 0;
+}
+
+.portal-bottom-btn span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.portal-bottom-btn.active {
+    color: var(--stic-primary);
+    background: var(--stic-primary-soft);
+}
+
+/* Clean White Institutional Welcome Card (Desktop horizontal, Mobile compact) */
+.portal-welcome-card {
+    background: var(--stic-surface);
+    border: 1px solid var(--stic-border);
+    border-left: 4px solid var(--stic-primary);
+    border-radius: 12px;
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1.35rem;
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+}
+
+.portal-welcome-card.is-teacher {
+    border-left-color: var(--stic-gold);
+}
+
+.portal-welcome-left {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-width: 0;
+}
+
+.portal-welcome-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--stic-primary-soft);
+    color: var(--stic-primary);
+    font-size: 1.2rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.portal-welcome-card.is-teacher .portal-welcome-avatar {
+    background: var(--stic-gold-soft);
+    color: var(--stic-gold-dark);
+}
+
+.portal-welcome-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--stic-text);
+    margin: 0 0 0.2rem 0;
+    line-height: 1.4;
+}
+
+.portal-welcome-meta {
+    font-size: 0.86rem;
+    color: var(--stic-muted);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.portal-welcome-chip {
+    display: inline-flex;
+    align-items: center;
+    background: var(--stic-primary-soft);
+    color: var(--stic-primary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+}
+
+.portal-welcome-metrics {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.portal-metric-item {
+    padding: 0 1.15rem;
+    text-align: center;
+    border-left: 1px solid var(--stic-border);
+}
+
+.portal-metric-item:first-child {
+    border-left: none;
+}
+
+.portal-metric-val {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--stic-primary);
+    line-height: 1.25;
+}
+
+.portal-metric-lbl {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--stic-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+}
+
+/* Schedule Cards (Desktop structured row, Mobile clean vertical card) */
+.schedule-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 0.85rem;
+}
+
+.schedule-item-card {
+    background: var(--stic-surface);
+    border: 1px solid var(--stic-border);
+    border-left: 4px solid var(--stic-primary);
+    border-radius: 10px;
+    padding: 0.9rem 1.05rem;
+    display: grid;
+    grid-template-columns: 165px 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.schedule-item-card:hover {
+    border-color: var(--stic-primary-light);
+    box-shadow: var(--shadow-sm);
+}
+
+.schedule-item-card.is-teacher {
+    border-left-color: var(--stic-gold);
+}
+
+.schedule-item-timecol {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+}
+
+.schedule-item-main {
+    min-width: 0;
+}
+
+.schedule-item-subject {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--stic-text);
+    margin-bottom: 0.2rem;
+    line-height: 1.4;
+}
+
+.schedule-item-sub {
+    font-size: 0.84rem;
+    color: var(--stic-muted);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.schedule-item-roomcol {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.schedule-time-pill {
+    display: inline-flex;
+    align-items: center;
+    background: var(--stic-primary-soft);
+    color: var(--stic-primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.schedule-room-pill {
+    display: inline-flex;
+    align-items: center;
+    background: var(--stic-surface-muted);
+    color: var(--stic-text);
+    border: 1px solid var(--stic-border);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.28rem 0.7rem;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.schedule-shift-pill {
+    display: inline-flex;
+    align-items: center;
+    background: var(--stic-success-soft);
+    color: var(--stic-success);
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+/* ========================================== */
+/* MOBILE LAYOUT (< 900px) — DISTINCT PHONE UI */
+/* ========================================== */
+@media (max-width: 900px) {
+    .portal-topbar {
+        height: 58px;
+    }
+    .portal-topbar-inner {
+        padding: 0 0.85rem;
+    }
+    .portal-brand img {
+        width: 30px;
+        height: 30px;
+    }
+    .portal-brand-name {
+        font-size: 0.92rem;
+    }
+    .portal-brand-role {
+        font-size: 0.66rem;
+    }
+    .portal-nav-desktop {
+        display: none;
+    }
+    .portal-bottom-nav {
+        display: grid;
+    }
+    .portal-main {
+        padding: calc(58px + 0.85rem) 0.85rem 5.25rem;
+    }
+    .portal-main.portal-main-full {
+        padding: 58px 0 0 0;
+    }
+    .portal-footer {
+        display: none;
+    }
+    .portal-shell .institutional-footer {
+        padding-bottom: 4.5rem;
+    }
+    .app-topbar {
+        left: 0;
+        padding: 0 0.85rem;
+        gap: 0.5rem;
+    }
+    .app-topbar .topbar-left {
+        min-width: 0;
+        flex: 1;
+        gap: 0.5rem;
+    }
+    .app-topbar .topbar-title {
+        font-size: 0.92rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.25;
+        margin: 0;
+    }
+    .app-topbar .topbar-right {
+        gap: 0.4rem;
+        flex-shrink: 0;
+    }
+    .app-topbar .badge,
+    .app-topbar form {
+        display: none !important;
+    }
+    .public-home-wrapper {
+        padding-top: 68px;
+    }
+    .public-main-content {
+        padding-top: 92px;
+        padding-bottom: 2.5rem;
+    }
+    .portal-logout-label {
+        display: none;
+    }
+
+    /* Compact Phone Welcome Card */
+    .portal-welcome-card {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0.95rem 1rem;
+        gap: 0.85rem;
+        margin-bottom: 1rem;
+    }
+    .portal-welcome-avatar {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+    }
+    .portal-welcome-title {
+        font-size: 1.02rem;
+    }
+    .portal-welcome-meta {
+        font-size: 0.8rem;
+    }
+    .portal-welcome-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-top: 1px solid var(--stic-border-light);
+        padding-top: 0.7rem;
+    }
+    .portal-metric-item {
+        padding: 0 0.35rem;
+    }
+    .portal-metric-val {
+        font-size: 1.08rem;
+    }
+    .portal-metric-lbl {
+        font-size: 0.7rem;
+    }
+
+    /* Phone Schedule Card Layout (Subject top, Meta row bottom) */
+    .schedule-card-list {
+        padding: 0.65rem;
+        gap: 0.6rem;
+    }
+    .schedule-item-card {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.55rem;
+        padding: 0.85rem 0.9rem;
+    }
+    .schedule-item-main {
+        order: 1;
+    }
+    .schedule-item-timecol {
+        order: 2;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+    .schedule-item-roomcol {
+        order: 3;
+        justify-content: flex-start;
+    }
+}
+
 
 
 

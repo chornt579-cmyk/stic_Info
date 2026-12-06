@@ -178,63 +178,38 @@
 @endsection
 
 @section('content')
-<!-- Header Greeting -->
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-    <div>
-        <h1 style="font-size: 1.5rem; color: var(--dark); display: flex; align-items: center; gap: 0.5rem;">
-             {{ __('messages.teacher_greeting') }}, {{ $user->name }}
-        </h1>
-        <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.2rem;">
-             {{ __('messages.departments') }}: <strong>{{ $user->department->name_kh ?? $user->department->name ?? 'STIC' }}</strong>
-            @if($user->phone)
-                ·  {{ $user->phone }}
-            @endif
-        </p>
+<!-- Clean Institutional White Welcome Card (STIC Royal Blue & Khmer Gold) -->
+<section class="portal-welcome-card is-teacher" aria-label="Teacher Summary">
+    <div class="portal-welcome-left">
+        <div class="portal-welcome-avatar" aria-hidden="true">
+            {{ mb_substr($user->name, 0, 1) }}
+        </div>
+        <div>
+            <h1 class="portal-welcome-title">{{ __('messages.teacher_greeting') }}, {{ $user->name }}</h1>
+            <p class="portal-welcome-meta">
+                <span>{{ $user->department->name_kh ?? $user->department->name ?? 'STIC' }}</span>
+                @if($user->phone)
+                    <span class="portal-welcome-chip">{{ $user->phone }}</span>
+                @endif
+            </p>
+        </div>
     </div>
-    <div style="display: flex; gap: 0.5rem; align-items: center;">
-        <span class="badge badge-teacher" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;">{{ __('messages.role_teacher') }}</span>
-        <span class="badge badge-student" style="font-size: 0.85rem; padding: 0.4rem 0.8rem; background-color: #34a853;">{{ __('messages.status_active') }}</span>
-    </div>
-</div>
 
-<!-- Key Workload Stats -->
-<div class="stat-grid">
-    <div class="stat-card">
-        <div class="stat-title"> {{ __('messages.assigned_classes') }}</div>
-        <div class="stat-value">{{ $classes->count() }}</div>
+    <div class="portal-welcome-metrics">
+        <div class="portal-metric-item">
+            <span class="portal-metric-val">{{ $todaySchedules->count() }}</span>
+            <span class="portal-metric-lbl">{{ __('messages.today') }}</span>
+        </div>
+        <div class="portal-metric-item">
+            <span class="portal-metric-val">{{ $schedules->count() }}</span>
+            <span class="portal-metric-lbl">{{ __('messages.schedules') }}</span>
+        </div>
+        <div class="portal-metric-item">
+            <span class="portal-metric-val">{{ $classes->count() }}</span>
+            <span class="portal-metric-lbl">{{ __('messages.assigned_classes') }}</span>
+        </div>
     </div>
-    <div class="stat-card">
-        <div class="stat-title"> {{ __('messages.weekly_teaching_slots') }}</div>
-        <div class="stat-value">{{ $schedules->count() }}</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-title"> {{ __('messages.today_teaching_slots') }}</div>
-        <div class="stat-value" style="color: var(--primary);">{{ $todaySchedules->count() }}</div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-title"> {{ __('messages.total_students_taught') }}</div>
-        <div class="stat-value">{{ $totalStudentsTaught }}</div>
-    </div>
-</div>
-
-<!-- Navigation Tabs -->
-<div class="teacher-tabs" role="tablist" aria-label="Teacher Dashboard Tabs">
-    <button type="button" class="teacher-tab-btn active" data-teacher-tab="tab-overview" role="tab" aria-selected="true">
-         {{ __('messages.tab_overview') }}
-    </button>
-    <button type="button" class="teacher-tab-btn" data-teacher-tab="tab-weekly" role="tab" aria-selected="false">
-         {{ __('messages.tab_weekly_schedule') }}
-    </button>
-    <button type="button" class="teacher-tab-btn" data-teacher-tab="tab-classes" role="tab" aria-selected="false">
-         {{ __('messages.tab_classes') }}
-    </button>
-    <button type="button" class="teacher-tab-btn" data-teacher-tab="tab-announcements" role="tab" aria-selected="false">
-         {{ __('messages.tab_announcements') }}
-    </button>
-    <button type="button" class="teacher-tab-btn" data-teacher-tab="tab-profile" role="tab" aria-selected="false">
-         {{ __('messages.tab_profile') }}
-    </button>
-</div>
+</section>
 
 <!-- TAB 1: OVERVIEW & TODAY -->
 <div id="tab-overview" class="teacher-tab-content">
@@ -248,57 +223,81 @@
                 </div>
 
                 @if ($todaySchedules->isEmpty())
-                    <div style="text-align: center; color: var(--text-muted); padding: 2.5rem 1rem;">
-                        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;"></div>
-                        <p style="font-size: 1rem; font-weight: 500;">{{ __('messages.no_classes_today') }}</p>
-                        <p style="font-size: 0.85rem; margin-top: 0.3rem;">លោកគ្រូ/អ្នកគ្រូមិនមានកាលវិភាគបង្រៀនសម្រាប់ថ្ងៃនេះឡើយ។</p>
+                    <div style="text-align: center; color: var(--text-muted); padding: 1.75rem 1rem;">
+                        <p style="font-size: 1rem; font-weight: 600; color: var(--stic-text); margin-bottom: 0.25rem;">{{ __('messages.no_classes_today') }}</p>
+                        <p style="font-size: 0.85rem; margin-bottom: 1rem;">លោកគ្រូ/អ្នកគ្រូមិនមានកាលវិភាគបង្រៀនសម្រាប់ថ្ងៃនេះឡើយ។</p>
+                        <button type="button" class="btn btn-outline btn-sm" data-teacher-tab="tab-weekly">
+                            {{ __('messages.tab_weekly_schedule') }} →
+                        </button>
                     </div>
                 @else
-                    <div class="table-responsive">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>{{ __('messages.time') }} / {{ __('messages.shift') }}</th>
-                                    <th>{{ __('messages.classes') }}</th>
-                                    <th>{{ __('messages.subject') }}</th>
-                                    <th>{{ __('messages.room') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($todaySchedules as $sch)
-                                    <tr>
-                                        <td>
-                                            @if($sch->start_time && $sch->end_time)
-                                                <span class="time-slot">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
-                                            @endif
-                                            <span class="badge badge-teacher">{{ ucfirst($sch->shift) }}</span>
-                                        </td>
-                                        <td>
-                                            <strong>{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</strong>
-                                            <div style="font-size: 0.8rem; color: var(--text-muted);">
-                                                {{ $sch->schoolClass->department->name_kh ?? $sch->schoolClass->department->name }}
-                                            </div>
-                                        </td>
-                                        <td><span style="font-weight: 500; color: var(--dark);">{{ $sch->subject }}</span></td>
-                                        <td>
-                                            <span style="background: #f1f3f4; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">
-                                                 {{ $sch->room ?? ($sch->schoolClass->room ?? 'N/A') }}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                    <div class="schedule-card-list" style="padding: 0.25rem 0;">
+                        @foreach ($todaySchedules as $sch)
+                            <div class="schedule-item-card is-teacher">
+                                <div class="schedule-item-timecol">
+                                    @if($sch->start_time && $sch->end_time)
+                                        <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
+                                    @endif
+                                    <span class="schedule-shift-pill">{{ ucfirst($sch->shift) }}</span>
+                                </div>
+                                <div class="schedule-item-main">
+                                    <div class="schedule-item-subject">{{ $sch->subject }}</div>
+                                    <div class="schedule-item-sub">
+                                        <span><strong>{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</strong></span>
+                                        <span>· {{ $sch->schoolClass->department->name_kh ?? $sch->schoolClass->department->name }}</span>
+                                    </div>
+                                </div>
+                                <div class="schedule-item-roomcol">
+                                    <span class="schedule-room-pill">{{ $sch->display_room }}</span>
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
                 @endif
             </div>
+
+            <!-- Upcoming / Weekly Teaching Preview (keeps left column balanced on days off) -->
+            @if ($schedules->isNotEmpty())
+                <div class="card" style="margin-top: 1.25rem;">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                        <h2 class="card-title">{{ __('messages.weekly_schedule') }}</h2>
+                        <button type="button" class="btn btn-sm btn-outline" data-teacher-tab="tab-weekly">
+                            {{ __('messages.all_days') }} →
+                        </button>
+                    </div>
+                    <div class="schedule-card-list" style="padding: 0.25rem 0;">
+                        @foreach ($schedules->take(4) as $sch)
+                            <div class="schedule-item-card is-teacher">
+                                <div class="schedule-item-timecol">
+                                    <span class="schedule-shift-pill" style="background: var(--stic-gold-soft); color: var(--stic-gold-dark);">{{ __('messages.' . $sch->day_of_week) }}</span>
+                                    @if($sch->start_time && $sch->end_time)
+                                        <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
+                                    @endif
+                                </div>
+                                <div class="schedule-item-main">
+                                    <div class="schedule-item-subject">{{ $sch->subject }}</div>
+                                    <div class="schedule-item-sub">
+                                        <span><strong>{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</strong></span>
+                                    </div>
+                                </div>
+                                <div class="schedule-item-roomcol">
+                                    <span class="schedule-room-pill">{{ $sch->display_room }}</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         </div>
 
         <!-- Right Column: Internal Announcements for Teachers -->
         <div>
             <div class="card" style="border-top: 4px solid var(--secondary);">
-                <div class="card-header">
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
                     <h2 class="card-title"> {{ __('messages.internal_announcements') }}</h2>
+                    <button type="button" class="btn btn-outline btn-sm" data-restore-hidden-ann style="display: none; font-size: 0.74rem; padding: 0.2rem 0.55rem;">
+                        {{ __('messages.restore_hidden_announcements') }}
+                    </button>
                 </div>
                 @if ($internalAnnouncements->isEmpty())
                     <p style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
@@ -307,10 +306,15 @@
                 @else
                     <div style="display: flex; flex-direction: column; gap: 0.8rem;">
                         @foreach ($internalAnnouncements as $ann)
-                            <div class="announcement-item">
-                                <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--dark);">
-                                    {{ $ann->title }}
-                                </h4>
+                            <div class="announcement-item" data-dismissible-announcement="{{ $ann->id }}">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
+                                    <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--dark);">
+                                        {{ $ann->title }}
+                                    </h4>
+                                    <button type="button" data-dismiss-ann="{{ $ann->id }}" title="{{ __('messages.dismiss_announcement') }}" aria-label="{{ __('messages.dismiss_announcement') }}" style="background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 2px 4px; border-radius: 4px; display: inline-flex; align-items: center; flex-shrink: 0;">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                    </button>
+                                </div>
                                 <p style="font-size: 0.85rem; color: var(--text-main); margin-bottom: 0.4rem; white-space: pre-line;">
                                     {{ $ann->content }}
                                 </p>
@@ -335,6 +339,11 @@
                 <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">
                     គ្របដណ្ដប់ទាំង ៧ ថ្ងៃក្នុងសប្ដាហ៍ ទាំងថ្នាក់ធម្មតា និងវគ្គបច្ចេកទេសចុងសប្ដាហ៍
                 </p>
+            </div>
+            <div>
+                <a href="{{ route('schedules.print') }}" target="_blank" class="btn btn-secondary btn-sm">
+                    {{ __('messages.print_schedule') }}
+                </a>
             </div>
             <!-- Day Filter Pills -->
             <div class="day-pills">
@@ -380,41 +389,27 @@
                             គ្មានម៉ោងបង្រៀនសម្រាប់ {{ __('messages.' . $dayKey) }} ឡើយ។
                         </div>
                     @else
-                        <div class="table-responsive">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th style="width: 25%;">{{ __('messages.time') }} / {{ __('messages.shift') }}</th>
-                                        <th style="width: 30%;">{{ __('messages.classes') }}</th>
-                                        <th style="width: 30%;">{{ __('messages.subject') }}</th>
-                                        <th style="width: 15%;">{{ __('messages.room') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($dayItems as $sch)
-                                        <tr>
-                                            <td>
-                                                @if($sch->start_time && $sch->end_time)
-                                                    <span class="time-slot">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
-                                                @endif
-                                                <span class="badge badge-teacher">{{ ucfirst($sch->shift) }}</span>
-                                            </td>
-                                            <td>
-                                                <strong>{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</strong>
-                                                <div style="font-size: 0.8rem; color: var(--text-muted);">
-                                                    {{ $sch->schoolClass->department->name_kh ?? $sch->schoolClass->department->name }}
-                                                </div>
-                                            </td>
-                                            <td>{{ $sch->subject }}</td>
-                                            <td>
-                                                <span style="background: #f1f3f4; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">
-                                                     {{ $sch->room ?? ($sch->schoolClass->room ?? 'N/A') }}
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
+                        <div class="schedule-card-list">
+                            @foreach ($dayItems as $sch)
+                                <div class="schedule-item-card is-teacher">
+                                    <div class="schedule-item-timecol">
+                                        @if($sch->start_time && $sch->end_time)
+                                            <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
+                                        @endif
+                                        <span class="schedule-shift-pill">{{ ucfirst($sch->shift) }}</span>
+                                    </div>
+                                    <div class="schedule-item-main">
+                                        <div class="schedule-item-subject">{{ $sch->subject }}</div>
+                                        <div class="schedule-item-sub">
+                                            <span><strong>{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</strong></span>
+                                            <span>· {{ $sch->schoolClass->department->name_kh ?? $sch->schoolClass->department->name }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="schedule-item-roomcol">
+                                        <span class="schedule-room-pill">{{ $sch->display_room }}</span>
+                                    </div>
+                                </div>
+                            @endforeach
                         </div>
                     @endif
                 </div>
@@ -590,9 +585,10 @@
                                         @method('DELETE')
                                         <button type="submit" 
                                                 class="btn btn-danger btn-sm" 
-                                                style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" 
+                                                style="display: inline-flex; align-items: center; gap: 4px; padding: 0.28rem 0.65rem; font-size: 0.78rem; white-space: nowrap;" 
                                                 title="{{ __('messages.delete') }}">
-                                            
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                            <span>{{ __('messages.delete') }}</span>
                                         </button>
                                     </form>
                                 </div>

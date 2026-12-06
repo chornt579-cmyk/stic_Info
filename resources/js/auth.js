@@ -43,8 +43,29 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (loginTabBtn && registerTabBtn) {
-        loginTabBtn.addEventListener('click', function () { switchTab('login'); });
-        registerTabBtn.addEventListener('click', function () { switchTab('register'); });
+        loginTabBtn.addEventListener('click', function () {
+            switchTab('login');
+            if (window.location.hash === '#register') {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+        });
+        registerTabBtn.addEventListener('click', function () {
+            switchTab('register');
+            if (window.location.hash !== '#register') {
+                history.replaceState(null, '', '#register');
+            }
+        });
+
+        // Auto-open Register tab when arriving at /login#register (or switching via header button)
+        function syncTabFromHash() {
+            if (window.location.hash === '#register') {
+                switchTab('register');
+            } else if (window.location.hash === '#login') {
+                switchTab('login');
+            }
+        }
+        syncTabFromHash();
+        window.addEventListener('hashchange', syncTabFromHash);
 
         // Keyboard arrow navigation for tabs
         loginTabBtn.addEventListener('keydown', function (e) {

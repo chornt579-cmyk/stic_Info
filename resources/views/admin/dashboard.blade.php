@@ -833,6 +833,50 @@
                 </form>
             </div>
 
+            <!-- Bulk Graduation / Deactivate / Archive Students by Class -->
+            <div style="background: var(--stic-background); border: 1px solid var(--stic-border); border-left: 4px solid var(--stic-gold); border-radius: 10px; padding: 1rem 1.15rem; margin-bottom: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
+                    <div>
+                        <h3 style="font-size: 0.96rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
+                            {{ __('messages.bulk_student_graduation_title') }}
+                        </h3>
+                        <p style="font-size: 0.82rem; color: var(--stic-muted); margin: 0.2rem 0 0 0;">
+                            {{ __('messages.bulk_student_graduation_desc') }}
+                        </p>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        <a id="btn-print-class-students" href="{{ route('admin.students.print') }}" data-base-url="{{ route('admin.students.print') }}" target="_blank" class="btn btn-secondary btn-sm">
+                            {{ __('messages.print_student_list') }}
+                        </a>
+                        <a id="btn-export-class-students" href="{{ route('admin.students.export') }}" data-base-url="{{ route('admin.students.export') }}" class="btn btn-outline btn-sm">
+                            {{ __('messages.export_students_csv') }}
+                        </a>
+                    </div>
+                </div>
+
+                <form action="{{ route('admin.students.bulk-class-action') }}" method="POST" onsubmit="return confirm('{{ __('messages.bulk_action_confirm') }}');" style="display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;">
+                    @csrf
+                    <select name="class_id" id="bulk_student_class_id" class="form-control" required style="flex: 1 1 220px; min-width: 180px;">
+                        <option value="">-- {{ __('messages.select_class') }} --</option>
+                        @foreach ($classes as $c)
+                            <option value="{{ $c->id }}">
+                                {{ $c->name_kh ?? $c->name }} ({{ $c->department->code ?? '' }} - ឆ្នាំទី {{ $c->year }})
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <select name="action" class="form-control" required style="flex: 1 1 240px; min-width: 180px;">
+                        <option value="suspend">{{ __('messages.bulk_action_suspend') }}</option>
+                        <option value="archive">{{ __('messages.bulk_action_archive') }}</option>
+                        <option value="activate">{{ __('messages.bulk_action_activate') }}</option>
+                    </select>
+
+                    <button type="submit" class="btn btn-warning btn-sm" style="padding: 0.55rem 1rem; white-space: nowrap;">
+                        {{ __('messages.bulk_action_apply') }}
+                    </button>
+                </form>
+            </div>
+
             <div style="overflow-x: auto; width: 100%;">
                 <table class="table" style="width: 100%; border-collapse: collapse;">
                     <thead>
@@ -932,6 +976,14 @@
                         <a href="{{ route('admin.dashboard') }}#schedules" class="btn btn-sm" style="background: #e2e8f0; color: #475569;">កំណត់ឡើងវិញ</a>
                     @endif
                 </form>
+
+                <a href="{{ route('schedules.print', array_filter(['class_id' => request('schedule_class_id'), 'day_of_week' => request('schedule_day')])) }}" target="_blank" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+                    <span>{{ __('messages.print_schedule') }}</span>
+                </a>
+
+                <a href="{{ route('admin.schedules.export', array_filter(['schedule_class_id' => request('schedule_class_id'), 'schedule_day' => request('schedule_day')])) }}" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+                    <span>{{ __('messages.export_csv') }}</span>
+                </a>
 
                 <button type="button" class="btn btn-primary toggle-create-btn" data-target="create-schedule-card" style="display: inline-flex; align-items: center; gap: 6px;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -1052,6 +1104,121 @@
             </form>
         </div>
 
+        <!-- Collapsible Edit Schedule Form -->
+        <div id="edit-schedule-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #fde68a; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08); display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
+                <div>
+                    <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
+                        {{ __('messages.edit_schedule') }}
+                    </h3>
+                    <span class="badge" style="background: #fef3c7; color: #92400e; font-size: 0.75rem; margin-top: 4px;">
+                        ម៉ាស៊ីនទប់ស្កាត់ការជាន់ម៉ោងស្វ័យប្រវត្តិ (Overlap Math Engine)
+                    </span>
+                </div>
+                <button type="button" class="btn btn-sm btn-secondary" id="close-edit-schedule-btn">
+                    {{ __('messages.cancel') }}
+                </button>
+            </div>
+
+            <form id="edit-schedule-form" action="#" method="POST">
+                @csrf
+                @method('PUT')
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+                    <div class="form-group">
+                        <label for="edit_sch_class_id" class="form-label">{{ __('messages.classes') }} *</label>
+                        <select name="class_id" id="edit_sch_class_id" class="form-control" required>
+                            @foreach ($classes as $c)
+                                <option value="{{ $c->id }}">
+                                    {{ $c->name_kh ?? $c->name }} ({{ $c->department->code ?? '' }} - ឆ្នាំទី {{ $c->year }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_sch_teacher_id" class="form-label">{{ __('messages.teachers') }} *</label>
+                        <select name="teacher_id" id="edit_sch_teacher_id" class="form-control" required>
+                            @foreach ($allTeachers as $t)
+                                <option value="{{ $t->id }}">
+                                    {{ $t->name }} ({{ $t->department->code ?? '' }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_sch_subject" class="form-label">{{ __('messages.subject') }} *</label>
+                        <input type="text" name="subject" id="edit_sch_subject" class="form-control" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
+                    <div class="form-group">
+                        <label for="edit_sch_day" class="form-label">{{ __('messages.day') }} (ច័ន្ទ-អាទិត្យ) *</label>
+                        <select name="day_of_week" id="edit_sch_day" class="form-control" required>
+                            @foreach ($days as $d)
+                                <option value="{{ $d }}">{{ __('messages.' . $d) }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_sch_shift" class="form-label">{{ __('messages.shift') }} *</label>
+                        <select name="shift" id="edit_sch_shift" class="form-control" required>
+                            <option value="morning">{{ __('messages.shift_morning') }}</option>
+                            <option value="afternoon">{{ __('messages.shift_afternoon') }}</option>
+                            <option value="evening">{{ __('messages.shift_evening') }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_sch_start_time" class="form-label">{{ __('messages.start_time') }} (HH:MM)</label>
+                        <input type="time" name="start_time" id="edit_sch_start_time" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_sch_end_time" class="form-label">{{ __('messages.end_time') }} (HH:MM)</label>
+                        <input type="time" name="end_time" id="edit_sch_end_time" class="form-control">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
+                    <div class="form-group">
+                        <label for="edit_sch_room_id" class="form-label">{{ __('messages.rooms') }} (Room Entity)</label>
+                        <select name="room_id" id="edit_sch_room_id" class="form-control">
+                            <option value="">-- {{ __('messages.rooms') }} --</option>
+                            @foreach ($rooms as $r)
+                                <option value="{{ $r->id }}">
+                                    {{ $r->display_name }} [{{ ucfirst($r->room_type) }} - {{ $r->building }}]
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_sch_room_custom" class="form-label">{{ __('messages.room') }} (Custom)</label>
+                        <input type="text" name="room" id="edit_sch_room_custom" class="form-control">
+                    </div>
+                </div>
+
+                <div style="margin-top: 0.75rem; padding: 0.75rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+                    <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer; margin: 0;">
+                        <input type="checkbox" name="notify_telegram" value="1" style="margin-top: 3px;">
+                        <span>
+                            <strong style="font-size: 0.88rem; color: #1e293b;">{{ __('messages.notify_telegram_schedule_change') }}</strong>
+                            <span style="display: block; font-size: 0.78rem; color: #64748b;">{{ __('messages.notify_telegram_schedule_hint') }}</span>
+                        </span>
+                    </label>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem;">
+                    <button type="button" class="btn btn-secondary" id="cancel-edit-schedule-btn">
+                        {{ __('messages.cancel') }}
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        {{ __('messages.update_schedule') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+
         <!-- Schedules Table (Full-Width 100%) -->
         <div class="card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px;">
             <div style="overflow-x: auto; width: 100%;">
@@ -1097,7 +1264,24 @@
                                 <td style="padding: 0.75rem;">
                                     {{ $sch->display_room }}
                                 </td>
-                                <td style="padding: 0.75rem; text-align: right;">
+                                <td style="padding: 0.75rem; text-align: right; white-space: nowrap;">
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm edit-schedule-btn"
+                                        style="background: #f59e0b; color: #ffffff; border-radius: 4px; padding: 0.3rem 0.65rem; font-size: 0.8rem; margin-right: 4px;"
+                                        data-action="{{ route('admin.schedules.update', $sch) }}"
+                                        data-class-id="{{ $sch->class_id }}"
+                                        data-teacher-id="{{ $sch->teacher_id }}"
+                                        data-subject="{{ $sch->subject }}"
+                                        data-day="{{ $sch->day_of_week }}"
+                                        data-shift="{{ $sch->shift }}"
+                                        data-start-time="{{ $sch->start_time ? substr($sch->start_time, 0, 5) : '' }}"
+                                        data-end-time="{{ $sch->end_time ? substr($sch->end_time, 0, 5) : '' }}"
+                                        data-room-id="{{ $sch->room_id ?? '' }}"
+                                        data-room="{{ $sch->room ?? '' }}"
+                                    >
+                                        {{ __('messages.edit') }}
+                                    </button>
                                     <form action="{{ route('admin.schedules.destroy', $sch) }}" method="POST" onsubmit="return confirm('{{ __('messages.confirm_delete') }}');" style="display: inline;">
                                         @csrf
                                         @method('DELETE')
@@ -1529,4 +1713,57 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const editCard = document.getElementById('edit-schedule-card');
+    const editForm = document.getElementById('edit-schedule-form');
+    const createCard = document.getElementById('create-schedule-card');
+
+    if (editCard && editForm) {
+        document.querySelectorAll('.edit-schedule-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                editForm.action = btn.dataset.action;
+                document.getElementById('edit_sch_class_id').value = btn.dataset.classId || '';
+                document.getElementById('edit_sch_teacher_id').value = btn.dataset.teacherId || '';
+                document.getElementById('edit_sch_subject').value = btn.dataset.subject || '';
+                document.getElementById('edit_sch_day').value = btn.dataset.day || 'monday';
+                document.getElementById('edit_sch_shift').value = btn.dataset.shift || 'morning';
+                document.getElementById('edit_sch_start_time').value = btn.dataset.startTime || '';
+                document.getElementById('edit_sch_end_time').value = btn.dataset.endTime || '';
+                document.getElementById('edit_sch_room_id').value = btn.dataset.roomId || '';
+                document.getElementById('edit_sch_room_custom').value = btn.dataset.room || '';
+
+                if (createCard) {
+                    createCard.style.display = 'none';
+                }
+                editCard.style.display = 'block';
+                editCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        ['close-edit-schedule-btn', 'cancel-edit-schedule-btn'].forEach(function (id) {
+            const closeBtn = document.getElementById(id);
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function () {
+                    editCard.style.display = 'none';
+                });
+            }
+        });
+    }
+
+    const bulkClassSelect = document.getElementById('bulk_student_class_id');
+    const printStudentsBtn = document.getElementById('btn-print-class-students');
+    const exportStudentsBtn = document.getElementById('btn-export-class-students');
+    if (bulkClassSelect && printStudentsBtn && exportStudentsBtn) {
+        bulkClassSelect.addEventListener('change', function () {
+            const classId = bulkClassSelect.value;
+            [printStudentsBtn, exportStudentsBtn].forEach(function (link) {
+                const base = link.dataset.baseUrl;
+                link.href = classId ? (base + '?class_id=' + encodeURIComponent(classId)) : base;
+            });
+        });
+    }
+});
+</script>
 @endsection

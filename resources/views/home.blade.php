@@ -180,6 +180,9 @@
         <div class="about-grid">
             <!-- Pillar 1: Mission -->
             <div class="about-card">
+                <div style="width: 44px; height: 44px; border-radius: 10px; background: var(--stic-primary-soft); color: var(--stic-primary); display: flex; align-items: center; justify-content: center; margin-bottom: 0.9rem;" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                </div>
                 <div class="about-accent-line" aria-hidden="true"></div>
                 <h3 class="about-card-title">{{ __('messages.about_mission_title') }}</h3>
                 <p class="about-card-text">{{ __('messages.about_mission_desc') }}</p>
@@ -187,6 +190,9 @@
 
             <!-- Pillar 2: Vision -->
             <div class="about-card">
+                <div style="width: 44px; height: 44px; border-radius: 10px; background: var(--stic-gold-soft); color: var(--stic-gold-dark); display: flex; align-items: center; justify-content: center; margin-bottom: 0.9rem;" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+                </div>
                 <div class="about-accent-line" aria-hidden="true"></div>
                 <h3 class="about-card-title">{{ __('messages.about_vision_title') }}</h3>
                 <p class="about-card-text">{{ __('messages.about_vision_desc') }}</p>
@@ -194,6 +200,9 @@
 
             <!-- Pillar 3: Digital Modernization Platform -->
             <div class="about-card">
+                <div style="width: 44px; height: 44px; border-radius: 10px; background: var(--stic-primary-soft); color: var(--stic-primary); display: flex; align-items: center; justify-content: center; margin-bottom: 0.9rem;" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                </div>
                 <div class="about-accent-line" aria-hidden="true"></div>
                 <h3 class="about-card-title">{{ __('messages.about_digital_title') }}</h3>
                 <p class="about-card-text">{{ __('messages.about_digital_desc') }}</p>

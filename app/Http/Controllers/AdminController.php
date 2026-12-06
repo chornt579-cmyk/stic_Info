@@ -10,11 +10,14 @@ use App\Models\Room;
 use App\Models\Schedule;
 use App\Models\SchoolClass;
 use App\Models\User;
+use App\Services\TelegramService;
 use App\Services\TimetableConflictService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminController extends Controller
 {
@@ -370,6 +373,171 @@ class AdminController extends Controller
         return back()->with('success', 'បានលុបគណនីអ្នកប្រើប្រាស់ដោយជោគជ័យ!');
     }
 
+    /**
+     * Bulk deactivate, reactivate, or archive (SoftDelete) all students in a graduated/selected class.
+     * Wrapped in DB::transaction with lockForUpdate() and mandatory AuditLog entry.
+     */
+    public function bulkStudentClassAction(Request $request)
+    {
+        $validated = $request->validate([
+            'class_id' => ['required', 'integer', 'exists:classes,id'],
+            'action' => ['required', 'in:suspend,activate,archive'],
+        ]);
+
+        $class = SchoolClass::with('department')->findOrFail($validated['class_id']);
+        $action = $validated['action'];
+
+        $result = DB::transaction(function () use ($class, $action) {
+            $students = User::where('role', 'student')
+                ->where('class_id', $class->id)
+                ->lockForUpdate()
+                ->get();
+
+            if ($students->isEmpty()) {
+                return ['count' => 0, 'ids' => []];
+            }
+
+            $studentIds = $students->pluck('id')->all();
+
+            foreach ($students as $student) {
+                if ($action === 'suspend') {
+                    $student->status = 'suspended';
+                    $student->save();
+                } elseif ($action === 'activate') {
+                    $student->status = 'active';
+                    $student->save();
+                } elseif ($action === 'archive') {
+                    $student->status = 'suspended';
+                    $student->save();
+                    $student->delete(); // SoftDelete — preserves audit/history integrity
+                }
+
+                if ($action !== 'activate' && method_exists($student, 'tokens')) {
+                    $student->tokens()->delete();
+                }
+            }
+
+            // Immediately invalidate active web sessions for suspended/archived students
+            if ($action !== 'activate' && Schema::hasTable('sessions')) {
+                DB::table('sessions')->whereIn('user_id', $studentIds)->delete();
+            }
+
+            AuditLog::record('students.bulk_' . $action, $class, [
+                'class_id' => $class->id,
+                'class_name' => $class->name_kh ?? $class->name,
+                'department_code' => $class->department?->code,
+                'affected_count' => count($studentIds),
+                'student_ids' => $studentIds,
+            ]);
+
+            return ['count' => count($studentIds), 'ids' => $studentIds];
+        });
+
+        if ($result['count'] === 0) {
+            return back()->with('error', __('messages.bulk_students_empty'));
+        }
+
+        $messageKey = match ($action) {
+            'suspend' => 'bulk_students_suspended_success',
+            'activate' => 'bulk_students_activated_success',
+            'archive' => 'bulk_students_archived_success',
+        };
+
+        return back()->with('success', __("messages.{$messageKey}", [
+            'count' => $result['count'],
+            'class' => $class->name_kh ?? $class->name,
+        ]));
+    }
+
+    /**
+     * Build filtered student roster query (optional class filter & archived toggle).
+     */
+    protected function buildStudentRosterQuery(Request $request): array
+    {
+        $query = User::where('role', 'student')
+            ->with(['department', 'schoolClass']);
+
+        if ($request->boolean('include_archived')) {
+            $query->withTrashed();
+        }
+
+        $selectedClass = null;
+        if ($request->filled('class_id')) {
+            $classId = $request->integer('class_id');
+            $query->where('class_id', $classId);
+            $selectedClass = SchoolClass::with('department')->find($classId);
+        }
+
+        return [$query->orderBy('name')->get(), $selectedClass];
+    }
+
+    /**
+     * Printable student roster view (by class or all students).
+     */
+    public function printStudents(Request $request)
+    {
+        [$students, $selectedClass] = $this->buildStudentRosterQuery($request);
+
+        AuditLog::record('students.printed', $selectedClass, [
+            'class_id' => $selectedClass?->id,
+            'count' => $students->count(),
+        ]);
+
+        return view('admin.students-print', [
+            'students' => $students,
+            'selectedClass' => $selectedClass,
+        ]);
+    }
+
+    /**
+     * Export student roster to UTF-8 CSV (with BOM for Khmer Excel compatibility).
+     */
+    public function exportStudentsCsv(Request $request): StreamedResponse
+    {
+        [$students, $selectedClass] = $this->buildStudentRosterQuery($request);
+
+        AuditLog::record('students.exported', $selectedClass, [
+            'format' => 'csv',
+            'class_id' => $selectedClass?->id,
+            'count' => $students->count(),
+        ]);
+
+        $filename = 'stic-students-' . now()->format('Ymd-His') . '.csv';
+
+        return response()->streamDownload(function () use ($students) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+
+            fputcsv($handle, [
+                '#',
+                __('messages.full_name'),
+                __('messages.email'),
+                __('messages.phone'),
+                __('messages.departments'),
+                __('messages.classes'),
+                __('messages.status'),
+                __('messages.registered_at'),
+            ]);
+
+            foreach ($students as $index => $st) {
+                fputcsv($handle, [
+                    $index + 1,
+                    $st->name,
+                    $st->email,
+                    $st->phone ?? '-',
+                    $st->department?->code ?? '-',
+                    $st->schoolClass ? ($st->schoolClass->name_kh ?? $st->schoolClass->name) : '-',
+                    $st->trashed() ? 'archived' : $st->status,
+                    $st->created_at?->timezone('Asia/Phnom_Penh')->format('d/m/Y H:i') ?? '-',
+                ]);
+            }
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
     // ==========================================
     // SCHEDULES & TIMETABLE CONFLICT ENGINE
     // ==========================================
@@ -406,6 +574,90 @@ class AdminController extends Controller
         ]);
 
         return back()->with('success', __('messages.schedule_created_success'));
+    }
+
+    public function updateSchedule(
+        Request $request,
+        Schedule $schedule,
+        TimetableConflictService $conflictService,
+        TelegramService $telegramService
+    ) {
+        $validated = $request->validate([
+            'class_id' => 'required|exists:classes,id',
+            'teacher_id' => 'required|exists:users,id',
+            'subject' => 'required|string|max:255',
+            'day_of_week' => 'required|in:monday,tuesday,wednesday,thursday,friday,saturday,sunday',
+            'shift' => 'required|in:morning,afternoon,evening',
+            'room_id' => 'nullable|exists:rooms,id',
+            'room' => 'nullable|string|max:100',
+            'start_time' => 'nullable|date_format:H:i',
+            'end_time' => 'nullable|date_format:H:i',
+            'notify_telegram' => 'nullable|boolean',
+        ]);
+
+        if (!empty($validated['room_id']) && empty($validated['room'])) {
+            $room = Room::find($validated['room_id']);
+            $validated['room'] = $room?->name;
+        }
+
+        $before = [
+            'class_id' => $schedule->class_id,
+            'teacher_id' => $schedule->teacher_id,
+            'subject' => $schedule->subject,
+            'day_of_week' => $schedule->day_of_week,
+            'shift' => $schedule->shift,
+            'start_time' => $schedule->start_time,
+            'end_time' => $schedule->end_time,
+            'room' => $schedule->display_room,
+        ];
+
+        $updatePayload = collect($validated)->except('notify_telegram')->all();
+        $updated = $conflictService->updateScheduleSafely($schedule, $updatePayload);
+        $updated->load(['schoolClass', 'teacher', 'roomRelation']);
+
+        $after = [
+            'class_id' => $updated->class_id,
+            'teacher_id' => $updated->teacher_id,
+            'subject' => $updated->subject,
+            'day_of_week' => $updated->day_of_week,
+            'shift' => $updated->shift,
+            'start_time' => $updated->start_time,
+            'end_time' => $updated->end_time,
+            'room' => $updated->display_room,
+        ];
+
+        AuditLog::record('schedule.updated', $updated, [
+            'before' => $before,
+            'after' => $after,
+        ]);
+
+        if ($request->boolean('notify_telegram')) {
+            $timeRange = ($updated->start_time && $updated->end_time)
+                ? substr($updated->start_time, 0, 5) . ' - ' . substr($updated->end_time, 0, 5)
+                : ucfirst($updated->shift);
+
+            $details = sprintf(
+                "ថ្នាក់៖ %s\nមុខវិជ្ជា៖ %s\nគ្រូបង្រៀន៖ %s\nថ្ងៃ៖ %s (%s)\nបន្ទប់៖ %s",
+                $updated->schoolClass?->name_kh ?? $updated->schoolClass?->name ?? '-',
+                $updated->subject,
+                $updated->teacher?->name ?? '-',
+                __('messages.' . $updated->day_of_week),
+                $timeRange,
+                $updated->display_room
+            );
+
+            $message = $telegramService->formatScheduleAlert(
+                __('messages.schedule_change_alert_title'),
+                $details
+            );
+
+            SendTelegramNotificationJob::dispatch(null, $message);
+            AuditLog::record('telegram.schedule_alert_dispatched', $updated, [
+                'schedule_id' => $updated->id,
+            ]);
+        }
+
+        return back()->with('success', __('messages.schedule_updated_success'));
     }
 
     public function deleteSchedule(Schedule $schedule)
