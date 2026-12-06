@@ -280,5 +280,10 @@ return [
     'bulk_students_suspended_success' => 'បានផ្អាកគណនីសិស្សចំនួន :count នាក់ ក្នុងថ្នាក់ :class ដោយជោគជ័យ!',
     'bulk_students_activated_success' => 'បានបើកដំណើរការគណនីសិស្សចំនួន :count នាក់ ក្នុងថ្នាក់ :class ឡើងវិញដោយជោគជ័យ!',
     'bulk_students_archived_success' => 'បានទុកជាបណ្ណសារ (Soft Delete) សិស្សចំនួន :count នាក់ ក្នុងថ្នាក់ :class ដោយជោគជ័យ!',
+    'print_student_list' => 'បោះពុម្ពបញ្ជីសិស្ស (PDF)',
+    'export_students_csv' => 'ទាញយកបញ្ជីសិស្ស (CSV)',
+    'student_roster_title' => 'បញ្ជីឈ្មោះសិស្ស / និស្សិត',
+    'total_students_label' => 'ចំនួនសិស្សសរុប',
+    'registered_at' => 'ថ្ងៃចុះឈ្មោះ',
 ];
 

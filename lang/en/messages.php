@@ -280,5 +280,10 @@ return [
     'bulk_students_suspended_success' => 'Successfully suspended :count student(s) in class :class.',
     'bulk_students_activated_success' => 'Successfully reactivated :count student(s) in class :class.',
     'bulk_students_archived_success' => 'Successfully archived (Soft Deleted) :count student(s) in class :class.',
+    'print_student_list' => 'Print Student List (PDF)',
+    'export_students_csv' => 'Export Student List (CSV)',
+    'student_roster_title' => 'Student Roster',
+    'total_students_label' => 'Total Students',
+    'registered_at' => 'Registered At',
 ];
 

@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminController extends Controller
 {
@@ -446,6 +447,95 @@ class AdminController extends Controller
             'count' => $result['count'],
             'class' => $class->name_kh ?? $class->name,
         ]));
+    }
+
+    /**
+     * Build filtered student roster query (optional class filter & archived toggle).
+     */
+    protected function buildStudentRosterQuery(Request $request): array
+    {
+        $query = User::where('role', 'student')
+            ->with(['department', 'schoolClass']);
+
+        if ($request->boolean('include_archived')) {
+            $query->withTrashed();
+        }
+
+        $selectedClass = null;
+        if ($request->filled('class_id')) {
+            $classId = $request->integer('class_id');
+            $query->where('class_id', $classId);
+            $selectedClass = SchoolClass::with('department')->find($classId);
+        }
+
+        return [$query->orderBy('name')->get(), $selectedClass];
+    }
+
+    /**
+     * Printable student roster view (by class or all students).
+     */
+    public function printStudents(Request $request)
+    {
+        [$students, $selectedClass] = $this->buildStudentRosterQuery($request);
+
+        AuditLog::record('students.printed', $selectedClass, [
+            'class_id' => $selectedClass?->id,
+            'count' => $students->count(),
+        ]);
+
+        return view('admin.students-print', [
+            'students' => $students,
+            'selectedClass' => $selectedClass,
+        ]);
+    }
+
+    /**
+     * Export student roster to UTF-8 CSV (with BOM for Khmer Excel compatibility).
+     */
+    public function exportStudentsCsv(Request $request): StreamedResponse
+    {
+        [$students, $selectedClass] = $this->buildStudentRosterQuery($request);
+
+        AuditLog::record('students.exported', $selectedClass, [
+            'format' => 'csv',
+            'class_id' => $selectedClass?->id,
+            'count' => $students->count(),
+        ]);
+
+        $filename = 'stic-students-' . now()->format('Ymd-His') . '.csv';
+
+        return response()->streamDownload(function () use ($students) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+
+            fputcsv($handle, [
+                '#',
+                __('messages.full_name'),
+                __('messages.email'),
+                __('messages.phone'),
+                __('messages.departments'),
+                __('messages.classes'),
+                __('messages.status'),
+                __('messages.registered_at'),
+            ]);
+
+            foreach ($students as $index => $st) {
+                fputcsv($handle, [
+                    $index + 1,
+                    $st->name,
+                    $st->email,
+                    $st->phone ?? '-',
+                    $st->department?->code ?? '-',
+                    $st->schoolClass ? ($st->schoolClass->name_kh ?? $st->schoolClass->name) : '-',
+                    $st->trashed() ? 'archived' : $st->status,
+                    $st->created_at?->timezone('Asia/Phnom_Penh')->format('d/m/Y H:i') ?? '-',
+                ]);
+            }
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 
     // ==========================================

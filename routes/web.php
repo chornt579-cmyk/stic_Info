@@ -84,6 +84,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/users/{user}', [AdminController::class, 'deleteUser'])->name('users.destroy');
         Route::post('/teachers/{user}/classes', [AdminController::class, 'assignTeacherClasses'])->name('teachers.assign-classes');
         Route::post('/students/bulk-class-action', [AdminController::class, 'bulkStudentClassAction'])->name('students.bulk-class-action');
+        Route::get('/students/print', [AdminController::class, 'printStudents'])->name('students.print');
+        Route::get('/students/export', [AdminController::class, 'exportStudentsCsv'])->name('students.export');
 
         // Schedules
         Route::post('/schedules', [AdminController::class, 'storeSchedule'])->name('schedules.store');

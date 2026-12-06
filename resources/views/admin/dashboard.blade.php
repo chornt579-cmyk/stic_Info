@@ -835,18 +835,28 @@
 
             <!-- Bulk Graduation / Deactivate / Archive Students by Class -->
             <div style="background: var(--stic-background); border: 1px solid var(--stic-border); border-left: 4px solid var(--stic-gold); border-radius: 10px; padding: 1rem 1.15rem; margin-bottom: 1.25rem;">
-                <div style="margin-bottom: 0.75rem;">
-                    <h3 style="font-size: 0.96rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
-                        {{ __('messages.bulk_student_graduation_title') }}
-                    </h3>
-                    <p style="font-size: 0.82rem; color: var(--stic-muted); margin: 0.2rem 0 0 0;">
-                        {{ __('messages.bulk_student_graduation_desc') }}
-                    </p>
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
+                    <div>
+                        <h3 style="font-size: 0.96rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
+                            {{ __('messages.bulk_student_graduation_title') }}
+                        </h3>
+                        <p style="font-size: 0.82rem; color: var(--stic-muted); margin: 0.2rem 0 0 0;">
+                            {{ __('messages.bulk_student_graduation_desc') }}
+                        </p>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        <a id="btn-print-class-students" href="{{ route('admin.students.print') }}" data-base-url="{{ route('admin.students.print') }}" target="_blank" class="btn btn-secondary btn-sm">
+                            {{ __('messages.print_student_list') }}
+                        </a>
+                        <a id="btn-export-class-students" href="{{ route('admin.students.export') }}" data-base-url="{{ route('admin.students.export') }}" class="btn btn-outline btn-sm">
+                            {{ __('messages.export_students_csv') }}
+                        </a>
+                    </div>
                 </div>
 
                 <form action="{{ route('admin.students.bulk-class-action') }}" method="POST" onsubmit="return confirm('{{ __('messages.bulk_action_confirm') }}');" style="display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;">
                     @csrf
-                    <select name="class_id" class="form-control" required style="flex: 1 1 220px; min-width: 180px;">
+                    <select name="class_id" id="bulk_student_class_id" class="form-control" required style="flex: 1 1 220px; min-width: 180px;">
                         <option value="">-- {{ __('messages.select_class') }} --</option>
                         @foreach ($classes as $c)
                             <option value="{{ $c->id }}">
@@ -1739,6 +1749,19 @@ document.addEventListener('DOMContentLoaded', function () {
                     editCard.style.display = 'none';
                 });
             }
+        });
+    }
+
+    const bulkClassSelect = document.getElementById('bulk_student_class_id');
+    const printStudentsBtn = document.getElementById('btn-print-class-students');
+    const exportStudentsBtn = document.getElementById('btn-export-class-students');
+    if (bulkClassSelect && printStudentsBtn && exportStudentsBtn) {
+        bulkClassSelect.addEventListener('change', function () {
+            const classId = bulkClassSelect.value;
+            [printStudentsBtn, exportStudentsBtn].forEach(function (link) {
+                const base = link.dataset.baseUrl;
+                link.href = classId ? (base + '?class_id=' + encodeURIComponent(classId)) : base;
+            });
         });
     }
 });

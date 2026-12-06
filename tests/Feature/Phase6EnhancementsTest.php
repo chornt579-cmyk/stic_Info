@@ -391,4 +391,46 @@ class Phase6EnhancementsTest extends TestCase
         $emptyRes->assertRedirect();
         $emptyRes->assertSessionHas('error');
     }
+
+    public function test_admin_can_print_and_export_students_by_class_with_audit_log(): void
+    {
+        User::forceCreate([
+            'name' => 'Student Class 2 Export',
+            'email' => 'student.c2.export@stic.edu.kh',
+            'password' => Hash::make('password123'),
+            'role' => 'student',
+            'status' => 'active',
+            'department_id' => $this->department->id,
+            'class_id' => $this->class2->id,
+        ]);
+
+        // Non-admins blocked
+        $this->actingAs($this->student)->get(route('admin.students.print'))->assertForbidden();
+        $this->actingAs($this->teacher)->get(route('admin.students.export'))->assertForbidden();
+
+        // Admin printable view scoped to class 1
+        $printRes = $this->actingAs($this->admin)->get(route('admin.students.print', ['class_id' => $this->class1->id]));
+        $printRes->assertOk();
+        $printRes->assertSee('Student User');
+        $printRes->assertDontSee('Student Class 2 Export');
+
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'students.printed',
+            'user_id' => $this->admin->id,
+        ]);
+
+        // Admin CSV export scoped to class 1 with UTF-8 BOM
+        $exportRes = $this->actingAs($this->admin)->get(route('admin.students.export', ['class_id' => $this->class1->id]));
+        $exportRes->assertOk();
+        $this->assertStringContainsString('text/csv', $exportRes->headers->get('Content-Type'));
+        $content = $exportRes->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $content);
+        $this->assertStringContainsString('Student User', $content);
+        $this->assertStringNotContainsString('Student Class 2 Export', $content);
+
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'students.exported',
+            'user_id' => $this->admin->id,
+        ]);
+    }
 }
