@@ -15,9 +15,9 @@ COPY app ./app
 RUN npm run build
 
 # ==============================================================================
-# Stage 2: Production PHP 8.3-FPM + Nginx Container for Google Cloud Run
+# Stage 2: Production PHP 8.4-FPM + Nginx Container for Cloud Run / Render
 # ==============================================================================
-FROM php:8.3-fpm-alpine AS production
+FROM php:8.4-fpm-alpine AS production
 
 WORKDIR /var/www/html
 
@@ -31,6 +31,7 @@ RUN apk add --no-cache \
         nginx \
         oniguruma \
         supervisor \
+        unzip \
     && apk add --no-cache --virtual .build-deps \
         $PHPIZE_DEPS \
         icu-dev \
