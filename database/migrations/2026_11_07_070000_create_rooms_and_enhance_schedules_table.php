@@ -28,19 +28,26 @@ return new class extends Migration
         }
 
         // 2. Enhance schedules table with room_id and high-performance conflict lookup indexes
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE schedules DROP CONSTRAINT IF EXISTS schedule_teacher_unique;');
+            DB::statement('ALTER TABLE schedules DROP CONSTRAINT IF EXISTS schedule_class_unique;');
+        }
+
         Schema::table('schedules', function (Blueprint $table) {
             // Drop legacy coarse unique indexes that prevented adjacent non-overlapping slots in the same shift
             // (e.g. 08:00-10:00 and 10:00-12:00 in morning shift)
-            try {
-                $table->dropUnique('schedule_teacher_unique');
-            } catch (\Throwable $e) {
-                // Ignore if index doesn't exist
-            }
+            if (DB::getDriverName() !== 'pgsql') {
+                try {
+                    $table->dropUnique('schedule_teacher_unique');
+                } catch (\Throwable $e) {
+                    // Ignore if index doesn't exist
+                }
 
-            try {
-                $table->dropUnique('schedule_class_unique');
-            } catch (\Throwable $e) {
-                // Ignore if index doesn't exist
+                try {
+                    $table->dropUnique('schedule_class_unique');
+                } catch (\Throwable $e) {
+                    // Ignore if index doesn't exist
+                }
             }
 
             if (!Schema::hasColumn('schedules', 'room_id')) {
@@ -56,13 +63,13 @@ return new class extends Migration
         // 3. PostgreSQL btree_gist and exclusion constraint for production DB
         if (DB::getDriverName() === 'pgsql') {
             DB::statement('CREATE EXTENSION IF NOT EXISTS btree_gist;');
-            DB::statement('
+            DB::statement("
                 ALTER TABLE schedules ADD CONSTRAINT no_teacher_overlap EXCLUDE USING gist (
                     teacher_id WITH =,
                     day_of_week WITH =,
-                    tsrange(start_time, end_time) WITH &&
-                );
-            ');
+                    tsrange(('2000-01-01'::date + start_time), ('2000-01-01'::date + end_time)) WITH &&
+                ) WHERE (start_time IS NOT NULL AND end_time IS NOT NULL);
+            ");
         }
     }
 

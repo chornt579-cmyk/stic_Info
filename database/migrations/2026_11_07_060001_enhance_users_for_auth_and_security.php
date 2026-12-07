@@ -20,6 +20,12 @@ return new class extends Migration
             $table->dropUnique('users_email_unique');
         });
 
+        // Replace legacy enum check constraint on PostgreSQL so 'rejected' status is permitted
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE users DROP CONSTRAINT IF EXISTS users_status_check;');
+            DB::statement("ALTER TABLE users ADD CONSTRAINT users_status_check CHECK (status IN ('active', 'pending', 'rejected', 'suspended'));");
+        }
+
         // Partial unique index: only non-deleted users must have unique emails
         // Prevents collision when a soft-deleted email is re-registered (PostgreSQL & SQLite)
         DB::statement('CREATE UNIQUE INDEX users_email_unique ON users (email) WHERE deleted_at IS NULL;');
@@ -31,6 +37,11 @@ return new class extends Migration
     public function down(): void
     {
         DB::statement('DROP INDEX IF EXISTS users_email_unique;');
+
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE users DROP CONSTRAINT IF EXISTS users_status_check;');
+            DB::statement("ALTER TABLE users ADD CONSTRAINT users_status_check CHECK (status IN ('active', 'pending', 'suspended'));");
+        }
 
         Schema::table('users', function (Blueprint $table) {
             $table->dropSoftDeletes();
