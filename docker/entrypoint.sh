@@ -34,6 +34,7 @@ case "$MODE" in
         fi
         php artisan route:cache --no-interaction
         php artisan view:cache --no-interaction
+        chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
         exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
         ;;
     migrate)
