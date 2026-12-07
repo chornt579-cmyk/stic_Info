@@ -4,8 +4,10 @@ set -euo pipefail
 PORT="${PORT:-8080}"
 MODE="${1:-web}"
 
-# Configure Nginx listening port for Cloud Run
-if [ -f /etc/nginx/http.d/default.conf ]; then
+# Configure Nginx listening port idempotently from template (Render uses PORT=10000, Cloud Run uses PORT=8080)
+if [ -f /etc/nginx/http.d/default.conf.template ]; then
+    sed "s/__PORT__/${PORT}/g" /etc/nginx/http.d/default.conf.template > /etc/nginx/http.d/default.conf
+elif [ -f /etc/nginx/http.d/default.conf ]; then
     sed -i "s/__PORT__/${PORT}/g" /etc/nginx/http.d/default.conf
 fi
 
@@ -19,11 +21,17 @@ mkdir -p \
 
 chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
-# Build runtime caches from Cloud Run env vars & Secret Manager mounts
+# Build runtime caches from container environment variables
 php artisan config:cache --no-interaction
 
 case "$MODE" in
     web)
+        if [ "${RUN_MIGRATIONS_ON_BOOT:-false}" = "true" ]; then
+            php artisan migrate --force --no-interaction
+        fi
+        if [ -n "${ADMIN_BOOTSTRAP_EMAIL:-}" ] && [ -n "${ADMIN_BOOTSTRAP_PASSWORD:-}" ]; then
+            php artisan stic:create-admin --from-env --no-interaction
+        fi
         php artisan route:cache --no-interaction
         php artisan view:cache --no-interaction
         exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf

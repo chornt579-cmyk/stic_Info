@@ -14,7 +14,7 @@ class CreateAdminCommand extends Command
      *
      * @var string
      */
-    protected $signature = 'stic:create-admin {--email= : The email for the admin user} {--name= : The name of the admin}';
+    protected $signature = 'stic:create-admin {--email= : The email for the admin user} {--name= : The name of the admin} {--from-env : Bootstrap initial admin from ADMIN_BOOTSTRAP_* environment variables if no admin exists}';
 
     /**
      * The console command description.
@@ -28,6 +28,9 @@ class CreateAdminCommand extends Command
      */
     public function handle(): int
     {
+        if ($this->option('from-env')) {
+            return $this->bootstrapFromEnv();
+        }
         $this->info('==========================================');
         $this->info('  STIC Info — Secure Admin Creation Tool  ');
         $this->info('==========================================');
@@ -78,6 +81,56 @@ class CreateAdminCommand extends Command
         $this->table(['Name', 'Email', 'Role', 'Status'], [
             [$admin->name, $admin->email, $admin->role, $admin->status],
         ]);
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * Idempotently bootstrap the initial administrator from runtime environment variables.
+     */
+    private function bootstrapFromEnv(): int
+    {
+        if (User::where('role', 'admin')->exists()) {
+            $this->info('Administrator account already exists. Skipping env bootstrap.');
+            return self::SUCCESS;
+        }
+
+        $name = trim((string) (getenv('ADMIN_BOOTSTRAP_NAME') ?: 'STIC Administrator'));
+        $email = trim((string) getenv('ADMIN_BOOTSTRAP_EMAIL'));
+        $password = (string) getenv('ADMIN_BOOTSTRAP_PASSWORD');
+
+        if ($email === '' || $password === '') {
+            return self::SUCCESS;
+        }
+
+        $validator = Validator::make([
+            'name' => $name,
+            'email' => $email,
+            'password' => $password,
+        ], [
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8'],
+        ]);
+
+        if ($validator->fails()) {
+            foreach ($validator->errors()->all() as $error) {
+                $this->error($error);
+            }
+            return self::FAILURE;
+        }
+
+        $admin = new User([
+            'name' => $name,
+            'email' => $email,
+            'password' => Hash::make($password),
+        ]);
+        $admin->role = 'admin';
+        $admin->status = 'active';
+        $admin->approved_at = now();
+        $admin->save();
+
+        $this->info("Initial Administrator account created for {$admin->email}. Please remove ADMIN_BOOTSTRAP_PASSWORD from environment variables.");
 
         return self::SUCCESS;
     }

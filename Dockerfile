@@ -73,7 +73,7 @@ RUN composer dump-autoload --optimize --no-dev \
 RUN mkdir -p /etc/supervisor/conf.d /run/nginx /var/lib/nginx /var/log/nginx
 COPY docker/php.ini /usr/local/etc/php/conf.d/99-production.ini
 COPY docker/www.conf /usr/local/etc/php-fpm.d/zz-www.conf
-COPY docker/nginx.conf /etc/nginx/http.d/default.conf
+COPY docker/nginx.conf /etc/nginx/http.d/default.conf.template
 COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
