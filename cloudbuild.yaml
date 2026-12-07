@@ -1,0 +1,71 @@
+substitutions:
+  _REGION: asia-southeast1
+  _REPO: stic-info
+  _SERVICE: stic-info-web
+  _MIGRATE_JOB: stic-info-migrate
+  _QUEUE_JOB: stic-info-queue
+  _SCHEDULER_JOB: stic-info-scheduler
+
+steps:
+  # 1. Build production Docker image
+  - name: gcr.io/cloud-builders/docker
+    id: Build image
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/app:${BUILD_ID}
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/app:latest
+      - .
+
+  # 2. Push image tags to Artifact Registry
+  - name: gcr.io/cloud-builders/docker
+    id: Push image
+    args:
+      - push
+      - --all-tags
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/app
+
+  # 3. Update & execute database migration job before rolling out web revision
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    id: Run database migrations
+    entrypoint: bash
+    args:
+      - -ceu
+      - |
+        IMAGE="${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/app:${BUILD_ID}"
+        gcloud run jobs update "${_MIGRATE_JOB}" \
+          --image="$${IMAGE}" \
+          --region="${_REGION}"
+        gcloud run jobs execute "${_MIGRATE_JOB}" \
+          --region="${_REGION}" \
+          --wait
+
+  # 4. Keep queue and scheduler jobs synced with the latest application image
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    id: Update worker jobs
+    entrypoint: bash
+    args:
+      - -ceu
+      - |
+        IMAGE="${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/app:${BUILD_ID}"
+        gcloud run jobs update "${_QUEUE_JOB}" --image="$${IMAGE}" --region="${_REGION}"
+        gcloud run jobs update "${_SCHEDULER_JOB}" --image="$${IMAGE}" --region="${_REGION}"
+
+  # 5. Deploy new Cloud Run service revision
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    id: Deploy Cloud Run service
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/app:${BUILD_ID}
+      - --region=${_REGION}
+      - --platform=managed
+
+images:
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/app:${BUILD_ID}
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/app:latest
+
+options:
+  logging: CLOUD_LOGGING_ONLY
