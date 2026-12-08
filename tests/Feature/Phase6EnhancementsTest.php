@@ -433,4 +433,52 @@ class Phase6EnhancementsTest extends TestCase
             'user_id' => $this->admin->id,
         ]);
     }
+
+    public function test_admin_can_create_room_with_custom_free_text_room_type(): void
+    {
+        $customType = 'បន្ទប់ពិសោធន៍ IT / Network Lab';
+
+        $response = $this->actingAs($this->admin)->post(route('admin.rooms.store'), [
+            'name' => 'NetLab-202',
+            'name_kh' => 'បន្ទប់បណ្ដាញ ២០២',
+            'building' => 'Building B',
+            'floor' => '2',
+            'capacity' => 40,
+            'room_type' => $customType,
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('active_tab', 'rooms');
+
+        $this->assertDatabaseHas('rooms', [
+            'name' => 'NetLab-202',
+            'room_type' => $customType,
+        ]);
+    }
+
+    public function test_admin_mutations_preserve_active_tab_in_session(): void
+    {
+        $deptResponse = $this->actingAs($this->admin)->post(route('admin.departments.store'), [
+            'name' => 'Mechanical Engineering',
+            'name_kh' => 'វិស្វកម្មមេកានិក',
+            'code' => 'ME',
+        ]);
+
+        $deptResponse->assertRedirect();
+        $deptResponse->assertSessionHas('active_tab', 'departments');
+
+        $dashboardWithDeptTab = $this->actingAs($this->admin)
+            ->withSession(['active_tab' => 'departments'])
+            ->get(route('admin.dashboard'));
+        $dashboardWithDeptTab->assertOk();
+        $dashboardWithDeptTab->assertSee('data-active-tab="departments"', false);
+
+        $roomResponse = $this->actingAs($this->admin)->post(route('admin.rooms.store'), [
+            'name' => 'Hall-99',
+            'room_type' => 'សាលប្រជុំធំ',
+        ]);
+
+        $roomResponse->assertRedirect();
+        $roomResponse->assertSessionHas('active_tab', 'rooms');
+    }
 }

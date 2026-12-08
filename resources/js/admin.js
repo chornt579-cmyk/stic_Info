@@ -89,9 +89,16 @@ document.addEventListener('DOMContentLoaded', function () {
             document.body.style.overflow = '';
         }
 
-        // 5. Store active tab in URL hash without page reload
+        // 5. Store active tab in URL query + hash without page reload so POST Referer preserves the tab
         if (history.replaceState) {
-            history.replaceState(null, '', window.location.pathname + window.location.search + '#' + targetTabId);
+            const nextUrl = new URL(window.location.href);
+            if (targetTabId === 'overview') {
+                nextUrl.searchParams.delete('tab');
+            } else {
+                nextUrl.searchParams.set('tab', targetTabId);
+            }
+            nextUrl.hash = '#' + targetTabId;
+            history.replaceState(null, '', nextUrl.toString());
         } else {
             window.location.hash = targetTabId;
         }
@@ -185,18 +192,22 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // G. Handle initial tab on page load (Hash, query param, or pagination context)
+    // G. Handle initial tab on page load (Query param, server-flashed tab, hash, or pagination context)
     const urlParams = new URLSearchParams(window.location.search);
+    const serverActiveTab = tabsNav ? tabsNav.getAttribute('data-active-tab') : '';
     let targetTab = null;
     let shouldAutoScroll = false;
 
     const initialHash = window.location.hash.replace('#', '');
-    if (initialHash && document.getElementById('panel-' + initialHash)) {
+    if (urlParams.get('tab') && document.getElementById('panel-' + urlParams.get('tab'))) {
+        targetTab = urlParams.get('tab');
+        shouldAutoScroll = false;
+    } else if (serverActiveTab && document.getElementById('panel-' + serverActiveTab)) {
+        targetTab = serverActiveTab;
+        shouldAutoScroll = false;
+    } else if (initialHash && document.getElementById('panel-' + initialHash)) {
         targetTab = initialHash;
         shouldAutoScroll = (initialHash !== 'overview');
-    } else if (urlParams.get('tab') && document.getElementById('panel-' + urlParams.get('tab'))) {
-        targetTab = urlParams.get('tab');
-        shouldAutoScroll = true;
     } else if (urlParams.has('logs_page') && document.getElementById('panel-audit-logs')) {
         targetTab = 'audit-logs';
         shouldAutoScroll = true;

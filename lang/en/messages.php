@@ -201,6 +201,7 @@ return [
     'room_type_lab' => 'Computer / Lab Room',
     'room_type_workshop' => 'Technical Workshop',
     'room_type_hall' => 'Auditorium / Hall',
+    'room_type_placeholder' => 'e.g. Lecture Room, Computer Lab, Workshop',
     'cannot_delete_room_has_schedules' => 'Cannot delete this room because active schedules are booked in it!',
     'schedule_created_success' => 'Schedule created successfully without conflict!',
     'schedule_deleted_success' => 'Schedule deleted successfully!',

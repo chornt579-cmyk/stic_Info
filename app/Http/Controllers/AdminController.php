@@ -22,6 +22,14 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class AdminController extends Controller
 {
     /**
+     * Redirect back to the Admin Dashboard while preserving the active tab.
+     */
+    private function backToTab(string $tab): \Illuminate\Http\RedirectResponse
+    {
+        return back()->with('active_tab', $tab);
+    }
+
+    /**
      * Display the Admin Dashboard with System Stats & Management Tabs.
      */
     public function dashboard(Request $request)
@@ -159,7 +167,7 @@ class AdminController extends Controller
             'code' => $dept->code,
         ]);
 
-        return back()->with('success', 'បានបង្កើតដេប៉ាតឺម៉ង់ថ្មីដោយជោគជ័យ!');
+        return $this->backToTab('departments')->with('success', 'បានបង្កើតដេប៉ាតឺម៉ង់ថ្មីដោយជោគជ័យ!');
     }
 
     public function updateDepartment(Request $request, Department $department)
@@ -177,14 +185,14 @@ class AdminController extends Controller
             'code' => $department->code,
         ]);
 
-        return back()->with('success', 'បានកែប្រែដេប៉ាតឺម៉ង់ដោយជោគជ័យ!');
+        return $this->backToTab('departments')->with('success', 'បានកែប្រែដេប៉ាតឺម៉ង់ដោយជោគជ័យ!');
     }
 
     public function deleteDepartment(Department $department)
     {
         // Safety Cascading Check: Cannot delete department if classes or users exist
         if ($department->classes()->count() > 0 || $department->users()->count() > 0) {
-            return back()->with('error', __('messages.cannot_delete_dept_has_classes'));
+            return $this->backToTab('departments')->with('error', __('messages.cannot_delete_dept_has_classes'));
         }
 
         $code = $department->code;
@@ -192,7 +200,7 @@ class AdminController extends Controller
 
         AuditLog::record('department.deleted', null, ['code' => $code]);
 
-        return back()->with('success', 'បានលុបដេប៉ាតឺម៉ង់ដោយជោគជ័យ!');
+        return $this->backToTab('departments')->with('success', 'បានលុបដេប៉ាតឺម៉ង់ដោយជោគជ័យ!');
     }
 
     // ==========================================
@@ -219,7 +227,7 @@ class AdminController extends Controller
             'department_id' => $class->department_id,
         ]);
 
-        return back()->with('success', 'បានបង្កើតថ្នាក់រៀនថ្មីដោយជោគជ័យ!');
+        return $this->backToTab('classes')->with('success', 'បានបង្កើតថ្នាក់រៀនថ្មីដោយជោគជ័យ!');
     }
 
     public function updateClass(Request $request, SchoolClass $class)
@@ -241,14 +249,14 @@ class AdminController extends Controller
             'name' => $class->name,
         ]);
 
-        return back()->with('success', 'បានកែប្រែថ្នាក់រៀនដោយជោគជ័យ!');
+        return $this->backToTab('classes')->with('success', 'បានកែប្រែថ្នាក់រៀនដោយជោគជ័យ!');
     }
 
     public function deleteClass(SchoolClass $class)
     {
         // Safety Guard: Cannot delete class if students or schedules are linked
         if ($class->students()->count() > 0 || $class->schedules()->count() > 0) {
-            return back()->with('error', __('messages.cannot_delete_class_has_students'));
+            return $this->backToTab('classes')->with('error', __('messages.cannot_delete_class_has_students'));
         }
 
         $name = $class->name;
@@ -256,7 +264,7 @@ class AdminController extends Controller
 
         AuditLog::record('class.deleted', null, ['name' => $name]);
 
-        return back()->with('success', 'បានលុបថ្នាក់រៀនដោយជោគជ័យ!');
+        return $this->backToTab('classes')->with('success', 'បានលុបថ្នាក់រៀនដោយជោគជ័យ!');
     }
 
     // ==========================================
@@ -270,7 +278,7 @@ class AdminController extends Controller
             $lockedUser = User::where('id', $user->id)->lockForUpdate()->firstOrFail();
 
             if (!$lockedUser->isTeacher()) {
-                return back()->with('error', 'អ្នកប្រើប្រាស់នេះមិនមែនជាគ្រូបង្រៀនឡើយ!');
+                return $this->backToTab('approvals')->with('error', 'អ្នកប្រើប្រាស់នេះមិនមែនជាគ្រូបង្រៀនឡើយ!');
             }
 
             $lockedUser->approve();
@@ -280,7 +288,7 @@ class AdminController extends Controller
                 'teacher_email' => $lockedUser->email,
             ]);
 
-            return back()->with('success', 'បានអនុម័តគ្រូបង្រៀនដោយជោគជ័យ!');
+            return $this->backToTab('approvals')->with('success', 'បានអនុម័តគ្រូបង្រៀនដោយជោគជ័យ!');
         });
     }
 
@@ -291,7 +299,7 @@ class AdminController extends Controller
             $lockedUser = User::where('id', $user->id)->lockForUpdate()->firstOrFail();
 
             if (!$lockedUser->isTeacher()) {
-                return back()->with('error', 'អ្នកប្រើប្រាស់នេះមិនមែនជាគ្រូបង្រៀនឡើយ!');
+                return $this->backToTab('approvals')->with('error', 'អ្នកប្រើប្រាស់នេះមិនមែនជាគ្រូបង្រៀនឡើយ!');
             }
 
             $lockedUser->reject();
@@ -301,7 +309,7 @@ class AdminController extends Controller
                 'teacher_email' => $lockedUser->email,
             ]);
 
-            return back()->with('success', 'បានបដិសេធសំណើសុំរបស់គ្រូបង្រៀនដោយជោគជ័យ!');
+            return $this->backToTab('approvals')->with('success', 'បានបដិសេធសំណើសុំរបស់គ្រូបង្រៀនដោយជោគជ័យ!');
         });
     }
 
@@ -315,8 +323,10 @@ class AdminController extends Controller
             /** @var User $lockedUser */
             $lockedUser = User::where('id', $user->id)->lockForUpdate()->firstOrFail();
 
+            $tab = $lockedUser->role === 'student' ? 'students' : 'teachers';
+
             if ($lockedUser->id === Auth::id()) {
-                return back()->with('error', 'អ្នកមិនអាចផ្អាកគណនីផ្ទាល់ខ្លួនរបស់អ្នកបានឡើយ!');
+                return $this->backToTab($tab)->with('error', 'អ្នកមិនអាចផ្អាកគណនីផ្ទាល់ខ្លួនរបស់អ្នកបានឡើយ!');
             }
 
             $oldStatus = $lockedUser->status;
@@ -328,7 +338,7 @@ class AdminController extends Controller
                 'new_status' => $request->status,
             ]);
 
-            return back()->with('success', 'បានកែប្រែស្ថានភាពអ្នកប្រើប្រាស់ដោយជោគជ័យ!');
+            return $this->backToTab($tab)->with('success', 'បានកែប្រែស្ថានភាពអ្នកប្រើប្រាស់ដោយជោគជ័យ!');
         });
     }
 
@@ -352,13 +362,15 @@ class AdminController extends Controller
             'class_count' => count($syncData),
         ]);
 
-        return back()->with('success', 'បានចាត់តាំងថ្នាក់បង្រៀនជូនគ្រូដោយជោគជ័យ!');
+        return $this->backToTab('teachers')->with('success', 'បានចាត់តាំងថ្នាក់បង្រៀនជូនគ្រូដោយជោគជ័យ!');
     }
 
     public function deleteUser(User $user)
     {
+        $tab = $user->role === 'student' ? 'students' : 'teachers';
+
         if ($user->id === Auth::id()) {
-            return back()->with('error', 'អ្នកមិនអាចលុបគណនីរបស់ខ្លួនឯងបានឡើយ!');
+            return $this->backToTab($tab)->with('error', 'អ្នកមិនអាចលុបគណនីរបស់ខ្លួនឯងបានឡើយ!');
         }
 
         $name = $user->name;
@@ -370,7 +382,7 @@ class AdminController extends Controller
             'role' => $role,
         ]);
 
-        return back()->with('success', 'បានលុបគណនីអ្នកប្រើប្រាស់ដោយជោគជ័យ!');
+        return $this->backToTab($tab)->with('success', 'បានលុបគណនីអ្នកប្រើប្រាស់ដោយជោគជ័យ!');
     }
 
     /**
@@ -434,7 +446,7 @@ class AdminController extends Controller
         });
 
         if ($result['count'] === 0) {
-            return back()->with('error', __('messages.bulk_students_empty'));
+            return $this->backToTab('students')->with('error', __('messages.bulk_students_empty'));
         }
 
         $messageKey = match ($action) {
@@ -443,7 +455,7 @@ class AdminController extends Controller
             'archive' => 'bulk_students_archived_success',
         };
 
-        return back()->with('success', __("messages.{$messageKey}", [
+        return $this->backToTab('students')->with('success', __("messages.{$messageKey}", [
             'count' => $result['count'],
             'class' => $class->name_kh ?? $class->name,
         ]));
@@ -573,7 +585,7 @@ class AdminController extends Controller
             'room' => $schedule->display_room,
         ]);
 
-        return back()->with('success', __('messages.schedule_created_success'));
+        return $this->backToTab('schedules')->with('success', __('messages.schedule_created_success'));
     }
 
     public function updateSchedule(
@@ -657,7 +669,7 @@ class AdminController extends Controller
             ]);
         }
 
-        return back()->with('success', __('messages.schedule_updated_success'));
+        return $this->backToTab('schedules')->with('success', __('messages.schedule_updated_success'));
     }
 
     public function deleteSchedule(Schedule $schedule)
@@ -675,7 +687,7 @@ class AdminController extends Controller
 
         AuditLog::record('schedule.deleted', null, $details);
 
-        return back()->with('success', __('messages.schedule_deleted_success'));
+        return $this->backToTab('schedules')->with('success', __('messages.schedule_deleted_success'));
     }
 
     // ==========================================
@@ -690,7 +702,7 @@ class AdminController extends Controller
             'building' => 'nullable|string|max:50',
             'floor' => 'nullable|string|max:20',
             'capacity' => 'nullable|integer|min:1|max:500',
-            'room_type' => 'required|in:lecture,lab,workshop,hall',
+            'room_type' => 'required|string|max:100',
         ]);
 
         $room = Room::create($validated);
@@ -701,13 +713,13 @@ class AdminController extends Controller
             'capacity' => $room->capacity,
         ]);
 
-        return back()->with('success', __('messages.room_created_success'));
+        return $this->backToTab('rooms')->with('success', __('messages.room_created_success'));
     }
 
     public function deleteRoom(Room $room)
     {
         if ($room->schedules()->count() > 0) {
-            return back()->with('error', __('messages.cannot_delete_room_has_schedules'));
+            return $this->backToTab('rooms')->with('error', __('messages.cannot_delete_room_has_schedules'));
         }
 
         $name = $room->name;
@@ -715,7 +727,7 @@ class AdminController extends Controller
 
         AuditLog::record('room.deleted', null, ['name' => $name]);
 
-        return back()->with('success', __('messages.room_deleted_success'));
+        return $this->backToTab('rooms')->with('success', __('messages.room_deleted_success'));
     }
 
     // ==========================================
@@ -754,12 +766,12 @@ class AdminController extends Controller
             ]);
         }
 
-        return back()->with('success', 'បានប្រកាសដំណឹងដោយជោគជ័យ!');
+        return $this->backToTab('announcements')->with('success', 'បានប្រកាសដំណឹងដោយជោគជ័យ!');
     }
 
     public function deleteAnnouncement(Announcement $announcement)
     {
         $announcement->delete();
-        return back()->with('success', 'បានលុបដំណឹងដោយជោគជ័យ!');
+        return $this->backToTab('announcements')->with('success', 'បានលុបដំណឹងដោយជោគជ័យ!');
     }
 }

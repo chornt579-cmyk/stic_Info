@@ -22,7 +22,7 @@
     </div>
 
     <!-- TABS SUB-NAVIGATION -->
-    <div id="admin-tabs-nav" style="display: flex; gap: 0.4rem; border-bottom: 2px solid #e2e8f0; margin-bottom: 1.25rem; overflow-x: auto; padding-bottom: 0.35rem;" role="tablist" aria-label="Admin Navigation Tabs">
+    <div id="admin-tabs-nav" data-active-tab="{{ session('active_tab', '') }}" style="display: flex; gap: 0.4rem; border-bottom: 2px solid #e2e8f0; margin-bottom: 1.25rem; overflow-x: auto; padding-bottom: 0.35rem;" role="tablist" aria-label="Admin Navigation Tabs">
         <button type="button" class="admin-tab-btn tab-btn tab-active" data-tab="overview" role="tab" aria-selected="true">
             {{ __('messages.dashboard') }}
         </button>
@@ -1367,12 +1367,23 @@
                     </div>
                     <div class="form-group">
                         <label for="room_tp" class="form-label">{{ __('messages.room_type') }} *</label>
-                        <select name="room_type" id="room_tp" class="form-control" required>
-                            <option value="lecture" {{ old('room_type') == 'lecture' ? 'selected' : '' }}>{{ __('messages.room_type_lecture') }}</option>
-                            <option value="lab" {{ old('room_type') == 'lab' ? 'selected' : '' }}>{{ __('messages.room_type_lab') }}</option>
-                            <option value="workshop" {{ old('room_type') == 'workshop' ? 'selected' : '' }}>{{ __('messages.room_type_workshop') }}</option>
-                            <option value="hall" {{ old('room_type') == 'hall' ? 'selected' : '' }}>{{ __('messages.room_type_hall') }}</option>
-                        </select>
+                        <input
+                            type="text"
+                            name="room_type"
+                            id="room_tp"
+                            list="room_type_suggestions"
+                            class="form-control"
+                            required
+                            maxlength="100"
+                            placeholder="{{ __('messages.room_type_placeholder') }}"
+                            value="{{ old('room_type') }}"
+                        >
+                        <datalist id="room_type_suggestions">
+                            <option value="{{ __('messages.room_type_lecture') }}"></option>
+                            <option value="{{ __('messages.room_type_lab') }}"></option>
+                            <option value="{{ __('messages.room_type_workshop') }}"></option>
+                            <option value="{{ __('messages.room_type_hall') }}"></option>
+                        </datalist>
                     </div>
                 </div>
 
