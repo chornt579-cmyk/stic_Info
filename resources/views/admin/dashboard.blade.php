@@ -1399,8 +1399,8 @@
             </div>
         </div>
 
-        <!-- Section Header with Title, Filter & Add New Button -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+        <!-- Section Header with Title & Primary Actions -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; flex-wrap: wrap; gap: 0.75rem;">
             <div>
                 <h2 style="font-size: 1.3rem; font-weight: 700; color: #1e293b; margin: 0;">
                     {{ __('messages.schedules') }} ({{ $schedules->total() }})
@@ -1410,47 +1410,7 @@
                 </p>
             </div>
 
-            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-                <!-- Filter by Term, Class, and Day -->
-                <form action="{{ route('admin.dashboard') }}" method="GET" style="display: flex; gap: 0.5rem; flex-wrap: wrap; max-width: 100%;">
-                    <input type="hidden" name="tab" value="schedules">
-                    @if ($academicTerms->isNotEmpty())
-                        <select name="schedule_term_id" class="form-control" style="width: 195px; max-width: 100%; font-size: 0.85rem;">
-                            <option value="all" {{ $selectedScheduleTermParam === 'all' ? 'selected' : '' }}>-- {{ __('messages.all_terms') }} --</option>
-                            @foreach ($academicTerms as $term)
-                                <option value="{{ $term->id }}" {{ (string) $selectedScheduleTermParam === (string) $term->id ? 'selected' : '' }}>
-                                    {{ $term->display_name }} @if($term->is_active) ({{ __('messages.active_badge') }}) @endif
-                                </option>
-                            @endforeach
-                        </select>
-                    @endif
-                    <select name="schedule_class_id" class="form-control" style="width: 195px; max-width: 100%; font-size: 0.85rem;">
-                        <option value="">-- គ្រប់ថ្នាក់ --</option>
-                        @foreach ($classesByDept as $deptId => $deptClasses)
-                            @php $grpDept = $deptClasses->first()?->department; @endphp
-                            <optgroup label="{{ $grpDept?->code ?? 'DEPT' }} — {{ $grpDept?->name_kh ?? $grpDept?->name ?? '' }}">
-                                @foreach ($deptClasses as $c)
-                                    <option value="{{ $c->id }}" {{ request('schedule_class_id') == $c->id ? 'selected' : '' }}>
-                                        {{ $c->name_kh ?? $c->name }}
-                                    </option>
-                                @endforeach
-                            </optgroup>
-                        @endforeach
-                    </select>
-                    <select name="schedule_day" class="form-control" style="width: 140px; max-width: 100%; font-size: 0.85rem;">
-                        <option value="">-- គ្រប់ថ្ងៃ --</option>
-                        @foreach ($days as $d)
-                            <option value="{{ $d }}" {{ request('schedule_day') == $d ? 'selected' : '' }}>
-                                {{ __('messages.' . $d) }}
-                            </option>
-                        @endforeach
-                    </select>
-                    <button type="submit" class="btn btn-secondary btn-sm">ចម្រាញ់</button>
-                    @if (request()->hasAny(['schedule_term_id', 'schedule_class_id', 'schedule_day']))
-                        <a href="{{ route('admin.dashboard') }}#schedules" class="btn btn-sm" style="background: #e2e8f0; color: #475569;">កំណត់ឡើងវិញ</a>
-                    @endif
-                </form>
-
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
                 <a href="{{ route('schedules.print', array_filter(['term_id' => $selectedScheduleTermParam !== '' ? $selectedScheduleTermParam : null, 'class_id' => request('schedule_class_id'), 'day_of_week' => request('schedule_day')])) }}" target="_blank" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
                     <span>{{ __('messages.print_schedule') }}</span>
                 </a>
@@ -1459,12 +1419,54 @@
                     <span>{{ __('messages.export_csv') }}</span>
                 </a>
 
-                <button type="button" class="btn btn-primary toggle-create-btn" data-target="create-schedule-card" style="display: inline-flex; align-items: center; gap: 6px;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <button type="button" class="btn btn-primary btn-sm toggle-create-btn" data-target="create-schedule-card" style="display: inline-flex; align-items: center; gap: 6px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                     <span>{{ __('messages.create') }} {{ __('messages.schedules') }}</span>
                 </button>
             </div>
         </div>
+
+        <!-- Clean Filter Toolbar Row -->
+        <form action="{{ route('admin.dashboard') }}" method="GET" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 1.25rem; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+            <input type="hidden" name="tab" value="schedules">
+            @if ($academicTerms->isNotEmpty())
+                <select name="schedule_term_id" class="form-control" style="flex: 1 1 240px; min-width: 0; font-size: 0.85rem;">
+                    <option value="all" {{ $selectedScheduleTermParam === 'all' ? 'selected' : '' }}>-- {{ __('messages.all_terms') }} --</option>
+                    @foreach ($academicTerms as $term)
+                        <option value="{{ $term->id }}" {{ (string) $selectedScheduleTermParam === (string) $term->id ? 'selected' : '' }}>
+                            {{ $term->display_name }} @if($term->is_active) ({{ __('messages.active_badge') }}) @endif
+                        </option>
+                    @endforeach
+                </select>
+            @endif
+            <select name="schedule_class_id" class="form-control" style="flex: 1 1 200px; min-width: 0; font-size: 0.85rem;">
+                <option value="">-- គ្រប់ថ្នាក់ --</option>
+                @foreach ($classesByDept as $deptId => $deptClasses)
+                    @php $grpDept = $deptClasses->first()?->department; @endphp
+                    <optgroup label="{{ $grpDept?->code ?? 'DEPT' }} — {{ $grpDept?->name_kh ?? $grpDept?->name ?? '' }}">
+                        @foreach ($deptClasses as $c)
+                            <option value="{{ $c->id }}" {{ request('schedule_class_id') == $c->id ? 'selected' : '' }}>
+                                {{ $c->name_kh ?? $c->name }}
+                            </option>
+                        @endforeach
+                    </optgroup>
+                @endforeach
+            </select>
+            <select name="schedule_day" class="form-control" style="flex: 0 1 150px; min-width: 0; font-size: 0.85rem;">
+                <option value="">-- គ្រប់ថ្ងៃ --</option>
+                @foreach ($days as $d)
+                    <option value="{{ $d }}" {{ request('schedule_day') == $d ? 'selected' : '' }}>
+                        {{ __('messages.' . $d) }}
+                    </option>
+                @endforeach
+            </select>
+            <div style="display: inline-flex; gap: 0.4rem; flex-shrink: 0;">
+                <button type="submit" class="btn btn-secondary btn-sm">ចម្រាញ់</button>
+                @if (request()->hasAny(['schedule_term_id', 'schedule_class_id', 'schedule_day']))
+                    <a href="{{ route('admin.dashboard') }}#schedules" class="btn btn-sm" style="background: #e2e8f0; color: #475569;">កំណត់ឡើងវិញ</a>
+                @endif
+            </div>
+        </form>
 
         <!-- Collapsible Create Schedule Form -->
         <div id="create-schedule-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #dbeafe; box-shadow: 0 4px 12px rgba(48, 58, 152, 0.06); {{ $errors->hasAny(['class_id', 'teacher_id', 'subject', 'day_of_week', 'shift', 'start_time', 'end_time', 'room_id', 'room', 'conflict']) ? 'display: block;' : 'display: none;' }}">
@@ -1735,8 +1737,7 @@
                         <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: left;">
                             <th style="padding: 0.75rem;">ថ្ងៃ & ម៉ោង</th>
                             <th style="padding: 0.75rem;">{{ __('messages.classes') }}</th>
-                            <th style="padding: 0.75rem;">{{ __('messages.subject') }}</th>
-                            <th style="padding: 0.75rem;">{{ __('messages.teachers') }}</th>
+                            <th style="padding: 0.75rem;">{{ __('messages.subject') }} & {{ __('messages.teachers') }}</th>
                             <th style="padding: 0.75rem;">{{ __('messages.rooms') }}</th>
                             <th style="padding: 0.75rem; text-align: right;">{{ __('messages.actions') }}</th>
                         </tr>
@@ -1744,36 +1745,49 @@
                     <tbody>
                         @forelse ($schedules as $sch)
                             <tr style="border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
-                                <td style="padding: 0.75rem;">
+                                <td style="padding: 0.75rem; white-space: nowrap;">
                                     <strong>{{ __('messages.' . $sch->day_of_week) }}</strong>
-                                    <div style="margin-top: 2px;">
+                                    <div style="display: flex; align-items: center; gap: 4px; margin-top: 3px; flex-wrap: wrap;">
                                         @if($sch->start_time && $sch->end_time)
-                                            <span style="font-size: 0.78rem; background: #e8f0fe; color: #1a73e8; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 600;">
+                                            <span style="font-size: 0.76rem; background: #e8f0fe; color: #1a73e8; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 600;">
                                                 {{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}
                                             </span>
                                         @endif
-                                        <span class="badge" style="background: #f1f5f9; color: #475569; font-size: 0.75rem;">
-                                            {{ ucfirst($sch->shift) }}
+                                        <span class="badge" style="background: #f1f5f9; color: #475569; font-size: 0.73rem; padding: 0.15rem 0.45rem;">
+                                            {{ __('messages.shift_' . $sch->shift) }}
                                         </span>
                                     </div>
                                 </td>
                                 <td style="padding: 0.75rem;">
-                                    <strong>{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</strong>
-                                    <div style="font-size: 0.78rem; color: #64748b;">
-                                        {{ $sch->schoolClass->department->code ?? '' }}
-                                        @if ($sch->academicTerm)
-                                            · <span class="badge" style="background: #f1f5f9; color: #475569; font-size: 0.72rem;">{{ $sch->academicTerm->display_name }}</span>
+                                    <div style="font-weight: 700; color: #1e293b;">{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</div>
+                                    <div style="display: flex; align-items: center; gap: 4px; margin-top: 3px; flex-wrap: wrap;">
+                                        @if ($sch->schoolClass?->department?->code)
+                                            <span class="badge" style="background: #e8f0fe; color: #1a73e8; font-size: 0.72rem; padding: 0.12rem 0.45rem;">
+                                                {{ $sch->schoolClass->department->code }}
+                                            </span>
+                                        @endif
+                                        @if ($selectedScheduleTermParam === 'all' && $sch->academicTerm)
+                                            <span class="badge" style="background: #f1f5f9; color: #475569; font-size: 0.72rem; padding: 0.12rem 0.45rem;">
+                                                {{ $sch->academicTerm->display_name }}
+                                            </span>
                                         @endif
                                     </div>
                                 </td>
-                                <td style="padding: 0.75rem; font-weight: 600; color: #1e293b;">
-                                    {{ $sch->subject }}
+                                <td style="padding: 0.75rem;">
+                                    <div style="font-weight: 700; color: #1e293b;">{{ $sch->subject }}</div>
+                                    <div style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">
+                                        {{ $sch->teacher->name ?? '-' }}
+                                    </div>
                                 </td>
                                 <td style="padding: 0.75rem;">
-                                    {{ $sch->teacher->name ?? '-' }}
-                                </td>
-                                <td style="padding: 0.75rem;">
-                                    {{ $sch->display_room }}
+                                    @if ($sch->roomRelation)
+                                        <div style="font-weight: 600; color: #1e293b;">{{ $sch->roomRelation->name }}</div>
+                                        @if ($sch->roomRelation->name_kh && $sch->roomRelation->name_kh !== $sch->roomRelation->name)
+                                            <div style="font-size: 0.76rem; color: #64748b;">{{ $sch->roomRelation->name_kh }}</div>
+                                        @endif
+                                    @else
+                                        <span style="font-weight: 600; color: #1e293b;">{{ $sch->room ?? 'N/A' }}</span>
+                                    @endif
                                 </td>
                                 <td style="padding: 0.75rem; text-align: right; white-space: nowrap;">
                                     <button
@@ -1805,7 +1819,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" style="padding: 2.5rem; text-align: center; color: #94a3b8;">
+                                <td colspan="5" style="padding: 2.5rem; text-align: center; color: #94a3b8;">
                                     {{ __('messages.empty_data') }}
                                 </td>
                             </tr>
