@@ -489,7 +489,7 @@
         </div>
 
         <!-- Collapsible Create Department Form (Hidden by default unless validation error) -->
-        <div id="create-dept-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #dbeafe; box-shadow: 0 4px 12px rgba(48, 58, 152, 0.06); {{ $errors->hasAny(['code', 'name', 'name_kh', 'description']) ? 'display: block;' : 'display: none;' }}">
+        <div id="create-dept-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #dbeafe; box-shadow: 0 4px 12px rgba(48, 58, 152, 0.06); {{ $errors->hasAny(['code', 'name', 'name_kh']) ? 'display: block;' : 'display: none;' }}">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
                     {{ __('messages.create') }} {{ __('messages.departments') }}
@@ -510,10 +510,6 @@
                         <label for="dept-name-kh" class="form-label">{{ __('messages.dept_name_kh') }}</label>
                         <input type="text" id="dept-name-kh" name="name_kh" class="form-control" placeholder="បច្ចេកវិទ្យាព័ត៌មាន" value="{{ old('name_kh') }}">
                     </div>
-                </div>
-                <div class="form-group" style="margin-top: 0.5rem;">
-                    <label for="dept-desc" class="form-label">{{ __('messages.description') }}</label>
-                    <textarea id="dept-desc" name="description" class="form-control" rows="2" placeholder="ព័ត៌មានបន្ថែមអំពីដេប៉ាតឺម៉ង់...">{{ old('description') }}</textarea>
                 </div>
                 <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem;">
                     <button type="button" class="btn btn-secondary close-create-btn" data-target="create-dept-card">
@@ -549,10 +545,6 @@
                         <label for="edit_dept_name_kh" class="form-label">{{ __('messages.dept_name_kh') }}</label>
                         <input type="text" id="edit_dept_name_kh" name="name_kh" class="form-control">
                     </div>
-                </div>
-                <div class="form-group" style="margin-top: 0.5rem;">
-                    <label for="edit_dept_desc" class="form-label">{{ __('messages.description') }}</label>
-                    <textarea id="edit_dept_desc" name="description" class="form-control" rows="2"></textarea>
                 </div>
                 <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem;">
                     <button type="button" class="btn btn-secondary" id="cancel-edit-dept-btn">
@@ -605,7 +597,6 @@
                                         data-code="{{ $dept->code }}"
                                         data-name="{{ $dept->name }}"
                                         data-name-kh="{{ $dept->name_kh ?? '' }}"
-                                        data-description="{{ $dept->description ?? '' }}"
                                     >
                                         {{ __('messages.edit') }}
                                     </button>
@@ -2507,7 +2498,6 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('edit_dept_code').value = btn.dataset.code || '';
             document.getElementById('edit_dept_name').value = btn.dataset.name || '';
             document.getElementById('edit_dept_name_kh').value = btn.dataset.nameKh || '';
-            document.getElementById('edit_dept_desc').value = btn.dataset.description || '';
         }
     });
 
