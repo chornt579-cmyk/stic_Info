@@ -101,6 +101,7 @@ Route::middleware('auth')->group(function () {
 
         // Rooms
         Route::post('/rooms', [AdminController::class, 'storeRoom'])->name('rooms.store');
+        Route::put('/rooms/{room}', [AdminController::class, 'updateRoom'])->name('rooms.update');
         Route::delete('/rooms/{room}', [AdminController::class, 'deleteRoom'])->name('rooms.destroy');
 
         // Announcements (with throttle: max 10 per hour as requested by governance)

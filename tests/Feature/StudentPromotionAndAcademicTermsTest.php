@@ -569,4 +569,79 @@ class StudentPromotionAndAcademicTermsTest extends TestCase
             'semester' => 1,
         ]);
     }
+
+    public function test_admin_can_update_room_and_sync_schedules_with_audit_log(): void
+    {
+        $schedule = Schedule::create([
+            'class_id' => $this->itYear1->id,
+            'teacher_id' => $this->teacher->id,
+            'room_id' => $this->room1->id,
+            'room' => $this->room1->name,
+            'subject' => 'Room Sync Subject',
+            'day_of_week' => 'monday',
+            'shift' => 'morning',
+            'start_time' => '08:00',
+            'end_time' => '10:00',
+        ]);
+
+        // Non-admin blocked
+        $this->actingAs($this->student1)->put(route('admin.rooms.update', $this->room1), [
+            'name' => 'Hacked Room',
+            'room_type' => 'lab',
+        ])->assertForbidden();
+
+        $response = $this->actingAs($this->admin)->put(route('admin.rooms.update', $this->room1), [
+            'name' => 'Lab 101-Pro',
+            'name_kh' => 'បន្ទប់កុំព្យូទ័រ ១០១ ថ្មី',
+            'building' => 'Building A',
+            'floor' => '2',
+            'capacity' => 45,
+            'room_type' => 'បន្ទប់ពិសោធន៍ AI & Network',
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('active_tab', 'rooms');
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('rooms', [
+            'id' => $this->room1->id,
+            'name' => 'Lab 101-Pro',
+            'capacity' => 45,
+            'room_type' => 'បន្ទប់ពិសោធន៍ AI & Network',
+        ]);
+        $this->assertDatabaseHas('schedules', [
+            'id' => $schedule->id,
+            'room' => 'Lab 101-Pro',
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'room.updated',
+            'model_id' => $this->room1->id,
+        ]);
+    }
+
+    public function test_admin_can_update_class_with_semester(): void
+    {
+        $response = $this->actingAs($this->admin)->put(route('admin.classes.update', $this->itYear1), [
+            'department_id' => $this->itDept->id,
+            'name' => 'IT Year 1 Sem 2 Morning',
+            'name_kh' => 'IT ឆ្នាំទី១ ឆមាស២ ព្រឹក',
+            'year' => 1,
+            'semester' => 2,
+            'shift' => 'morning',
+            'room' => '105',
+            'floor' => '1',
+            'capacity' => 40,
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('active_tab', 'classes');
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('classes', [
+            'id' => $this->itYear1->id,
+            'name' => 'IT Year 1 Sem 2 Morning',
+            'semester' => 2,
+            'capacity' => 40,
+        ]);
+    }
 }

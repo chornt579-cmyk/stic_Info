@@ -329,5 +329,13 @@ return [
     'cannot_delete_term_has_schedules' => 'Cannot delete this semester because schedules are linked to it!',
     'term_switch_confirm' => 'Are you sure you want to activate this semester? Student and Teacher dashboards will switch to this semester.',
     'select_term' => 'Select Semester',
+
+    // Edit Forms & Room Slots Clarification
+    'edit_room' => 'Edit Room',
+    'edit_class' => 'Edit Class',
+    'edit_department' => 'Edit Department',
+    'room_updated_success' => 'Room updated successfully!',
+    'room_schedule_slots_header' => 'Scheduled Slots',
+    'schedule_slots_unit' => 'slot(s)',
 ];
 

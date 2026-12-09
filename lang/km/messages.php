@@ -329,5 +329,13 @@ return [
     'cannot_delete_term_has_schedules' => 'មិនអាចលុបឆមាសនេះបានទេ ព្រោះមានកាលវិភាគកំពុងរក្សាទុកក្នុងឆមាសនេះ!',
     'term_switch_confirm' => 'តើអ្នកពិតជាចង់ប្ដូរឆមាសសកម្មទៅកាន់ឆមាសនេះមែនទេ? កាលវិភាគសិស្ស និងគ្រូនឹងបង្ហាញតាមឆមាសថ្មីនេះ។',
     'select_term' => 'ជ្រើសរើសឆមាសសិក្សា',
+
+    // Edit Forms & Room Slots Clarification
+    'edit_room' => 'កែប្រែព័ត៌មានបន្ទប់រៀន',
+    'edit_class' => 'កែប្រែព័ត៌មានថ្នាក់រៀន',
+    'edit_department' => 'កែប្រែព័ត៌មានដេប៉ាតឺម៉ង់',
+    'room_updated_success' => 'បានកែប្រែព័ត៌មានបន្ទប់រៀនដោយជោគជ័យ!',
+    'room_schedule_slots_header' => 'វគ្គប្រើប្រាស់ក្នុងកាលវិភាគ',
+    'schedule_slots_unit' => 'វគ្គ',
 ];
 

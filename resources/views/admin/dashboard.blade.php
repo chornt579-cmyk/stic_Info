@@ -510,6 +510,48 @@
             </form>
         </div>
 
+        <!-- Collapsible Edit Department Form -->
+        <div id="edit-dept-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #fde68a; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08); display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
+                    {{ __('messages.edit_department') }}
+                </h3>
+                <button type="button" class="btn btn-sm btn-secondary" id="close-edit-dept-btn">
+                    {{ __('messages.cancel') }}
+                </button>
+            </div>
+            <form id="edit-dept-form" action="#" method="POST">
+                @csrf
+                @method('PUT')
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                    <div class="form-group">
+                        <label for="edit_dept_code" class="form-label">{{ __('messages.dept_code') }} *</label>
+                        <input type="text" id="edit_dept_code" name="code" class="form-control" required maxlength="10">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_dept_name" class="form-label">{{ __('messages.dept_name') }} (English) *</label>
+                        <input type="text" id="edit_dept_name" name="name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_dept_name_kh" class="form-label">{{ __('messages.dept_name_kh') }}</label>
+                        <input type="text" id="edit_dept_name_kh" name="name_kh" class="form-control">
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 0.5rem;">
+                    <label for="edit_dept_desc" class="form-label">{{ __('messages.description') }}</label>
+                    <textarea id="edit_dept_desc" name="description" class="form-control" rows="2"></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem;">
+                    <button type="button" class="btn btn-secondary" id="cancel-edit-dept-btn">
+                        {{ __('messages.cancel') }}
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        {{ __('messages.update') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+
         <!-- Departments Table (Full-Width 100%) -->
         <div class="card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px;">
             <div style="overflow-x: auto; width: 100%;">
@@ -541,7 +583,19 @@
                                         {{ $dept->users_count }} នាក់
                                     </span>
                                 </td>
-                                <td style="padding: 0.75rem; text-align: right;">
+                                <td style="padding: 0.75rem; text-align: right; white-space: nowrap;">
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm edit-dept-btn"
+                                        style="background: #f59e0b; color: #ffffff; border-radius: 4px; padding: 0.3rem 0.65rem; font-size: 0.82rem; margin-right: 4px;"
+                                        data-action="{{ route('admin.departments.update', $dept) }}"
+                                        data-code="{{ $dept->code }}"
+                                        data-name="{{ $dept->name }}"
+                                        data-name-kh="{{ $dept->name_kh ?? '' }}"
+                                        data-description="{{ $dept->description ?? '' }}"
+                                    >
+                                        {{ __('messages.edit') }}
+                                    </button>
                                     <form action="{{ route('admin.departments.destroy', $dept) }}" method="POST" onsubmit="return confirm('{{ __('messages.confirm_delete') }}');" style="display: inline;">
                                         @csrf
                                         @method('DELETE')
@@ -657,6 +711,83 @@
             </form>
         </div>
 
+        <!-- Collapsible Edit Class Form -->
+        <div id="edit-class-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #fde68a; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08); display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
+                    {{ __('messages.edit_class') }}
+                </h3>
+                <button type="button" class="btn btn-sm btn-secondary" id="close-edit-class-btn">
+                    {{ __('messages.cancel') }}
+                </button>
+            </div>
+            <form id="edit-class-form" action="#" method="POST">
+                @csrf
+                @method('PUT')
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                    <div class="form-group">
+                        <label for="edit_cls_dept" class="form-label">{{ __('messages.departments') }} *</label>
+                        <select id="edit_cls_dept" name="department_id" class="form-control" required>
+                            @foreach ($departments as $dept)
+                                <option value="{{ $dept->id }}">
+                                    {{ $dept->name_kh ?? $dept->name }} ({{ $dept->code }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_cls_name" class="form-label">{{ __('messages.class_name') }} (English) *</label>
+                        <input type="text" id="edit_cls_name" name="name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_cls_name_kh" class="form-label">{{ __('messages.class_name_kh') }}</label>
+                        <input type="text" id="edit_cls_name_kh" name="name_kh" class="form-control">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
+                    <div class="form-group">
+                        <label for="edit_cls_year" class="form-label">{{ __('messages.year') }} (1-5) *</label>
+                        <input type="number" id="edit_cls_year" name="year" class="form-control" min="1" max="5" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_cls_semester" class="form-label">{{ __('messages.semester') }} *</label>
+                        <select id="edit_cls_semester" name="semester" class="form-control" required>
+                            <option value="1">{{ __('messages.semester_1') }}</option>
+                            <option value="2">{{ __('messages.semester_2') }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_cls_shift" class="form-label">{{ __('messages.shift') }} *</label>
+                        <select id="edit_cls_shift" name="shift" class="form-control" required>
+                            <option value="morning">{{ __('messages.shift_morning') }}</option>
+                            <option value="afternoon">{{ __('messages.shift_afternoon') }}</option>
+                            <option value="evening">{{ __('messages.shift_evening') }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_cls_room" class="form-label">{{ __('messages.room') }}</label>
+                        <input type="text" id="edit_cls_room" name="room" class="form-control" maxlength="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_cls_floor" class="form-label">{{ __('messages.floor') }}</label>
+                        <input type="text" id="edit_cls_floor" name="floor" class="form-control" maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_cls_capacity" class="form-label">{{ __('messages.capacity') }}</label>
+                        <input type="number" id="edit_cls_capacity" name="capacity" class="form-control" min="1">
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem;">
+                    <button type="button" class="btn btn-secondary" id="cancel-edit-class-btn">
+                        {{ __('messages.cancel') }}
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        {{ __('messages.update') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+
         <!-- Classes Table (Full-Width 100%) -->
         <div class="card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px;">
             <div style="overflow-x: auto; width: 100%;">
@@ -694,7 +825,24 @@
                                         {{ $c->students_count }} នាក់
                                     </span>
                                 </td>
-                                <td style="padding: 0.75rem; text-align: right;">
+                                <td style="padding: 0.75rem; text-align: right; white-space: nowrap;">
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm edit-class-btn"
+                                        style="background: #f59e0b; color: #ffffff; border-radius: 4px; padding: 0.3rem 0.65rem; font-size: 0.82rem; margin-right: 4px;"
+                                        data-action="{{ route('admin.classes.update', $c) }}"
+                                        data-department-id="{{ $c->department_id }}"
+                                        data-name="{{ $c->name }}"
+                                        data-name-kh="{{ $c->name_kh ?? '' }}"
+                                        data-year="{{ $c->year }}"
+                                        data-semester="{{ $c->semester ?? 1 }}"
+                                        data-shift="{{ $c->shift }}"
+                                        data-room="{{ $c->room ?? '' }}"
+                                        data-floor="{{ $c->floor ?? '' }}"
+                                        data-capacity="{{ $c->capacity ?? 35 }}"
+                                    >
+                                        {{ __('messages.edit') }}
+                                    </button>
                                     <form action="{{ route('admin.classes.destroy', $c) }}" method="POST" onsubmit="return confirm('{{ __('messages.confirm_delete') }}');" style="display: inline;">
                                         @csrf
                                         @method('DELETE')
@@ -1705,6 +1853,70 @@
             </form>
         </div>
 
+        <!-- Collapsible Edit Room Form -->
+        <div id="edit-room-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #fde68a; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08); display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
+                    {{ __('messages.edit_room') }}
+                </h3>
+                <button type="button" class="btn btn-sm btn-secondary" id="close-edit-room-btn">
+                    {{ __('messages.cancel') }}
+                </button>
+            </div>
+            <form id="edit-room-form" action="#" method="POST">
+                @csrf
+                @method('PUT')
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                    <div class="form-group">
+                        <label for="edit_room_name" class="form-label">{{ __('messages.room_name') }} (Code/Name) *</label>
+                        <input type="text" name="name" id="edit_room_name" class="form-control" required maxlength="50">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_room_name_kh" class="form-label">{{ __('messages.room_name_kh') }}</label>
+                        <input type="text" name="name_kh" id="edit_room_name_kh" class="form-control" maxlength="100">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
+                    <div class="form-group">
+                        <label for="edit_room_building" class="form-label">{{ __('messages.building') }}</label>
+                        <input type="text" name="building" id="edit_room_building" class="form-control" maxlength="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_room_floor" class="form-label">{{ __('messages.floor') }}</label>
+                        <input type="text" name="floor" id="edit_room_floor" class="form-control" maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_room_capacity" class="form-label">{{ __('messages.capacity') }}</label>
+                        <input type="number" name="capacity" id="edit_room_capacity" class="form-control" min="1" max="500">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_room_type" class="form-label">{{ __('messages.room_type') }} *</label>
+                        <input
+                            type="text"
+                            name="room_type"
+                            id="edit_room_type"
+                            list="room_type_suggestions"
+                            class="form-control"
+                            required
+                            maxlength="100"
+                            placeholder="{{ __('messages.room_type_placeholder') }}"
+                        >
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem;">
+                    <button type="button" class="btn btn-secondary" id="cancel-edit-room-btn">
+                        {{ __('messages.cancel') }}
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        {{ __('messages.update') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+
         <!-- Rooms Table (Full-Width 100%) -->
         <div class="card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px;">
             <div style="overflow-x: auto; width: 100%;">
@@ -1715,7 +1927,7 @@
                             <th style="padding: 0.75rem;">{{ __('messages.building') }} & ជាន់</th>
                             <th style="padding: 0.75rem;">{{ __('messages.room_type') }}</th>
                             <th style="padding: 0.75rem;">{{ __('messages.capacity') }}</th>
-                            <th style="padding: 0.75rem;">ម៉ោងប្រើប្រាស់ក្នុងកាលវិភាគ</th>
+                            <th style="padding: 0.75rem;">{{ __('messages.room_schedule_slots_header') }}</th>
                             <th style="padding: 0.75rem; text-align: right;">{{ __('messages.actions') }}</th>
                         </tr>
                     </thead>
@@ -1741,10 +1953,24 @@
                                 </td>
                                 <td style="padding: 0.75rem;">
                                     <span class="badge" style="background: #f1f5f9; color: #475569;">
-                                        {{ $r->schedules_count }} ម៉ោង
+                                        {{ $r->schedules_count }} {{ __('messages.schedule_slots_unit') }}
                                     </span>
                                 </td>
-                                <td style="padding: 0.75rem; text-align: right;">
+                                <td style="padding: 0.75rem; text-align: right; white-space: nowrap;">
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm edit-room-btn"
+                                        style="background: #f59e0b; color: #ffffff; border-radius: 4px; padding: 0.3rem 0.65rem; font-size: 0.8rem; margin-right: 4px;"
+                                        data-action="{{ route('admin.rooms.update', $r) }}"
+                                        data-name="{{ $r->name }}"
+                                        data-name-kh="{{ $r->name_kh ?? '' }}"
+                                        data-building="{{ $r->building ?? '' }}"
+                                        data-floor="{{ $r->floor ?? '' }}"
+                                        data-capacity="{{ $r->capacity ?? 35 }}"
+                                        data-room-type="{{ $r->room_type }}"
+                                    >
+                                        {{ __('messages.edit') }}
+                                    </button>
                                     <form action="{{ route('admin.rooms.destroy', $r) }}" method="POST" onsubmit="return confirm('{{ __('messages.confirm_delete') }}');" style="display: inline;">
                                         @csrf
                                         @method('DELETE')
@@ -2131,6 +2357,83 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
+    function wireEditCard(config) {
+        const card = document.getElementById(config.cardId);
+        const form = document.getElementById(config.formId);
+        const siblingCreate = config.createCardId ? document.getElementById(config.createCardId) : null;
+        if (!card || !form) return;
+
+        document.querySelectorAll(config.btnSelector).forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                form.action = btn.dataset.action;
+                config.populate(btn);
+                if (siblingCreate) {
+                    siblingCreate.style.display = 'none';
+                }
+                card.style.display = 'block';
+                card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        config.closeIds.forEach(function (id) {
+            const closeBtn = document.getElementById(id);
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function () {
+                    card.style.display = 'none';
+                });
+            }
+        });
+    }
+
+    wireEditCard({
+        cardId: 'edit-dept-card',
+        formId: 'edit-dept-form',
+        createCardId: 'create-dept-card',
+        btnSelector: '.edit-dept-btn',
+        closeIds: ['close-edit-dept-btn', 'cancel-edit-dept-btn'],
+        populate: function (btn) {
+            document.getElementById('edit_dept_code').value = btn.dataset.code || '';
+            document.getElementById('edit_dept_name').value = btn.dataset.name || '';
+            document.getElementById('edit_dept_name_kh').value = btn.dataset.nameKh || '';
+            document.getElementById('edit_dept_desc').value = btn.dataset.description || '';
+        }
+    });
+
+    wireEditCard({
+        cardId: 'edit-class-card',
+        formId: 'edit-class-form',
+        createCardId: 'create-class-card',
+        btnSelector: '.edit-class-btn',
+        closeIds: ['close-edit-class-btn', 'cancel-edit-class-btn'],
+        populate: function (btn) {
+            document.getElementById('edit_cls_dept').value = btn.dataset.departmentId || '';
+            document.getElementById('edit_cls_name').value = btn.dataset.name || '';
+            document.getElementById('edit_cls_name_kh').value = btn.dataset.nameKh || '';
+            document.getElementById('edit_cls_year').value = btn.dataset.year || 1;
+            document.getElementById('edit_cls_semester').value = btn.dataset.semester || 1;
+            document.getElementById('edit_cls_shift').value = btn.dataset.shift || 'morning';
+            document.getElementById('edit_cls_room').value = btn.dataset.room || '';
+            document.getElementById('edit_cls_floor').value = btn.dataset.floor || '';
+            document.getElementById('edit_cls_capacity').value = btn.dataset.capacity || 35;
+        }
+    });
+
+    wireEditCard({
+        cardId: 'edit-room-card',
+        formId: 'edit-room-form',
+        createCardId: 'create-room-card',
+        btnSelector: '.edit-room-btn',
+        closeIds: ['close-edit-room-btn', 'cancel-edit-room-btn'],
+        populate: function (btn) {
+            document.getElementById('edit_room_name').value = btn.dataset.name || '';
+            document.getElementById('edit_room_name_kh').value = btn.dataset.nameKh || '';
+            document.getElementById('edit_room_building').value = btn.dataset.building || '';
+            document.getElementById('edit_room_floor').value = btn.dataset.floor || '';
+            document.getElementById('edit_room_capacity').value = btn.dataset.capacity || 35;
+            document.getElementById('edit_room_type').value = btn.dataset.roomType || '';
+        }
+    });
 });
 </script>
 @endsection

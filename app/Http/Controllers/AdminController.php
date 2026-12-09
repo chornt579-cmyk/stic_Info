@@ -947,6 +947,49 @@ class AdminController extends Controller
         return $this->backToTab('rooms')->with('success', __('messages.room_created_success'));
     }
 
+    public function updateRoom(Request $request, Room $room)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:50', Rule::unique('rooms', 'name')->ignore($room->id)->whereNull('deleted_at')],
+            'name_kh' => 'nullable|string|max:100',
+            'building' => 'nullable|string|max:50',
+            'floor' => 'nullable|string|max:20',
+            'capacity' => 'nullable|integer|min:1|max:500',
+            'room_type' => 'required|string|max:100',
+        ]);
+
+        DB::transaction(function () use ($room, $validated) {
+            $before = [
+                'name' => $room->name,
+                'name_kh' => $room->name_kh,
+                'building' => $room->building,
+                'floor' => $room->floor,
+                'capacity' => $room->capacity,
+                'room_type' => $room->room_type,
+            ];
+
+            $room->update($validated);
+
+            if ($room->name !== $before['name']) {
+                Schedule::where('room_id', $room->id)->update(['room' => $room->name]);
+            }
+
+            AuditLog::record('room.updated', $room, [
+                'before' => $before,
+                'after' => [
+                    'name' => $room->name,
+                    'name_kh' => $room->name_kh,
+                    'building' => $room->building,
+                    'floor' => $room->floor,
+                    'capacity' => $room->capacity,
+                    'room_type' => $room->room_type,
+                ],
+            ]);
+        });
+
+        return $this->backToTab('rooms')->with('success', __('messages.room_updated_success'));
+    }
+
     public function deleteRoom(Room $room)
     {
         if ($room->schedules()->count() > 0) {
