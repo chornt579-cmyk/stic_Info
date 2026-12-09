@@ -494,9 +494,6 @@
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
                     {{ __('messages.create') }} {{ __('messages.departments') }}
                 </h3>
-                <button type="button" class="btn btn-sm btn-secondary close-create-btn" data-target="create-dept-card">
-                    {{ __('messages.cancel') }}
-                </button>
             </div>
             <form action="{{ route('admin.departments.store') }}" method="POST">
                 @csrf
@@ -535,9 +532,6 @@
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
                     {{ __('messages.edit_department') }}
                 </h3>
-                <button type="button" class="btn btn-sm btn-secondary" id="close-edit-dept-btn">
-                    {{ __('messages.cancel') }}
-                </button>
             </div>
             <form id="edit-dept-form" action="#" method="POST">
                 @csrf
@@ -663,9 +657,6 @@
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
                     {{ __('messages.create') }} {{ __('messages.classes') }}
                 </h3>
-                <button type="button" class="btn btn-sm btn-secondary close-create-btn" data-target="create-class-card">
-                    {{ __('messages.cancel') }}
-                </button>
             </div>
             <form action="{{ route('admin.classes.store') }}" method="POST">
                 @csrf
@@ -736,9 +727,6 @@
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
                     {{ __('messages.edit_class') }}
                 </h3>
-                <button type="button" class="btn btn-sm btn-secondary" id="close-edit-class-btn">
-                    {{ __('messages.cancel') }}
-                </button>
             </div>
             <form id="edit-class-form" action="#" method="POST">
                 @csrf
@@ -1130,9 +1118,6 @@
                             {{ __('messages.transfer_student_hint') }}
                         </p>
                     </div>
-                    <button type="button" class="btn btn-sm btn-secondary" id="close-transfer-student-btn">
-                        {{ __('messages.cancel') }}
-                    </button>
                 </div>
 
                 <form id="transfer-student-form" action="#" method="POST" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end;">
@@ -1464,9 +1449,6 @@
                         ម៉ាស៊ីនទប់ស្កាត់ការជាន់ម៉ោងស្វ័យប្រវត្តិ (Overlap Math Engine)
                     </span>
                 </div>
-                <button type="button" class="btn btn-sm btn-secondary close-create-btn" data-target="create-schedule-card">
-                    {{ __('messages.cancel') }}
-                </button>
             </div>
 
             <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 1rem;">
@@ -1593,9 +1575,6 @@
                         ម៉ាស៊ីនទប់ស្កាត់ការជាន់ម៉ោងស្វ័យប្រវត្តិ (Overlap Math Engine)
                     </span>
                 </div>
-                <button type="button" class="btn btn-sm btn-secondary" id="close-edit-schedule-btn">
-                    {{ __('messages.cancel') }}
-                </button>
             </div>
 
             <form id="edit-schedule-form" action="#" method="POST">
@@ -1845,9 +1824,6 @@
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
                     {{ __('messages.create') }} {{ __('messages.rooms') }}
                 </h3>
-                <button type="button" class="btn btn-sm btn-secondary close-create-btn" data-target="create-room-card">
-                    {{ __('messages.cancel') }}
-                </button>
             </div>
             <form action="{{ route('admin.rooms.store') }}" method="POST">
                 @csrf
@@ -1915,9 +1891,6 @@
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
                     {{ __('messages.edit_room') }}
                 </h3>
-                <button type="button" class="btn btn-sm btn-secondary" id="close-edit-room-btn">
-                    {{ __('messages.cancel') }}
-                </button>
             </div>
             <form id="edit-room-form" action="#" method="POST">
                 @csrf
@@ -2080,9 +2053,6 @@
                         រាល់ដំណឹងដែលបានផ្សាយ នឹងបន្លឺសំឡេងរោទិ៍ និងលោតផ្ទាំង Alert លើ Browser កុំព្យូទ័រ និងទូរស័ព្ទដៃសិស្ស/គ្រូ
                     </p>
                 </div>
-                <button type="button" class="btn btn-sm btn-secondary close-create-btn" data-target="create-announcement-card">
-                    {{ __('messages.cancel') }}
-                </button>
             </div>
 
             <form action="{{ route('admin.announcements.store') }}" method="POST">
@@ -2175,9 +2145,6 @@
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
                     {{ __('messages.edit_announcement') }}
                 </h3>
-                <button type="button" class="btn btn-sm btn-secondary" id="close-edit-ann-btn">
-                    {{ __('messages.cancel') }}
-                </button>
             </div>
 
             <form id="edit-announcement-form" action="#" method="POST">
@@ -2434,7 +2401,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
 
-        ['close-edit-schedule-btn', 'cancel-edit-schedule-btn'].forEach(function (id) {
+        ['cancel-edit-schedule-btn'].forEach(function (id) {
             const closeBtn = document.getElementById(id);
             if (closeBtn) {
                 closeBtn.addEventListener('click', function () {
@@ -2492,7 +2459,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
 
-        ['close-transfer-student-btn', 'cancel-transfer-student-btn'].forEach(function (id) {
+        ['cancel-transfer-student-btn'].forEach(function (id) {
             const closeBtn = document.getElementById(id);
             if (closeBtn) {
                 closeBtn.addEventListener('click', function () {
@@ -2535,7 +2502,7 @@ document.addEventListener('DOMContentLoaded', function () {
         formId: 'edit-dept-form',
         createCardId: 'create-dept-card',
         btnSelector: '.edit-dept-btn',
-        closeIds: ['close-edit-dept-btn', 'cancel-edit-dept-btn'],
+        closeIds: ['cancel-edit-dept-btn'],
         populate: function (btn) {
             document.getElementById('edit_dept_code').value = btn.dataset.code || '';
             document.getElementById('edit_dept_name').value = btn.dataset.name || '';
@@ -2549,7 +2516,7 @@ document.addEventListener('DOMContentLoaded', function () {
         formId: 'edit-class-form',
         createCardId: 'create-class-card',
         btnSelector: '.edit-class-btn',
-        closeIds: ['close-edit-class-btn', 'cancel-edit-class-btn'],
+        closeIds: ['cancel-edit-class-btn'],
         populate: function (btn) {
             document.getElementById('edit_cls_dept').value = btn.dataset.departmentId || '';
             document.getElementById('edit_cls_name').value = btn.dataset.name || '';
@@ -2568,7 +2535,7 @@ document.addEventListener('DOMContentLoaded', function () {
         formId: 'edit-room-form',
         createCardId: 'create-room-card',
         btnSelector: '.edit-room-btn',
-        closeIds: ['close-edit-room-btn', 'cancel-edit-room-btn'],
+        closeIds: ['cancel-edit-room-btn'],
         populate: function (btn) {
             document.getElementById('edit_room_name').value = btn.dataset.name || '';
             document.getElementById('edit_room_name_kh').value = btn.dataset.nameKh || '';
@@ -2584,7 +2551,7 @@ document.addEventListener('DOMContentLoaded', function () {
         formId: 'edit-announcement-form',
         createCardId: 'create-announcement-card',
         btnSelector: '.edit-ann-btn',
-        closeIds: ['close-edit-ann-btn', 'cancel-edit-ann-btn'],
+        closeIds: ['cancel-edit-ann-btn'],
         populate: function (btn) {
             document.getElementById('edit_ann_title').value = btn.dataset.title || '';
             document.getElementById('edit_ann_target_type').value = btn.dataset.targetType || 'public';
