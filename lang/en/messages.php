@@ -341,5 +341,8 @@ return [
     'announcement_updated_success' => 'Announcement updated successfully!',
     'resend_telegram_announcement' => 'Re-send updated announcement notice to Telegram',
     'resend_telegram_announcement_hint' => 'Leave unchecked for minor typo edits. Check only for important changes to notify the Telegram group.',
+    'select_room' => 'Select Room',
+    'year_number' => 'Year :number',
+    'auto_filled_editable' => 'Auto-filled (editable)',
 ];
 

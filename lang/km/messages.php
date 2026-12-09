@@ -341,5 +341,8 @@ return [
     'announcement_updated_success' => 'បានកែប្រែសេចក្ដីជូនដំណឹងដោយជោគជ័យ!',
     'resend_telegram_announcement' => 'ផ្ញើសារបញ្ជាក់ការកែសម្រួលទៅ Telegram ម្ដងទៀត',
     'resend_telegram_announcement_hint' => 'ទុកចោលបើគ្រាន់តែកែអក្ខរាវិរុទ្ធ។ ធីកតែពេលកែព័ត៌មានសំខាន់ដើម្បីជូនដំណឹងថ្មីចូលក្រុម Telegram។',
+    'select_room' => 'ជ្រើសរើសបន្ទប់រៀន',
+    'year_number' => 'ឆ្នាំទី :number',
+    'auto_filled_editable' => 'បំពេញស្វ័យប្រវត្តិ (អាចកែបាន)',
 ];
 

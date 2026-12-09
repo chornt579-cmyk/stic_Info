@@ -651,31 +651,32 @@
             </div>
             <form action="{{ route('admin.classes.store') }}" method="POST">
                 @csrf
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem;">
                     <div class="form-group">
                         <label for="cls-dept" class="form-label">{{ __('messages.departments') }} *</label>
                         <select id="cls-dept" name="department_id" class="form-control" required>
                             <option value="">-- {{ __('messages.select_department') }} --</option>
                             @foreach ($departments as $dept)
-                                <option value="{{ $dept->id }}" {{ old('department_id') == $dept->id ? 'selected' : '' }}>
+                                <option
+                                    value="{{ $dept->id }}"
+                                    data-code="{{ $dept->code }}"
+                                    data-name-kh="{{ $dept->name_kh ?? $dept->name }}"
+                                    {{ old('department_id') == $dept->id ? 'selected' : '' }}
+                                >
                                     {{ $dept->name_kh ?? $dept->name }} ({{ $dept->code }})
                                 </option>
                             @endforeach
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="cls-name" class="form-label">{{ __('messages.class_name') }} (English) *</label>
-                        <input type="text" id="cls-name" name="name" class="form-control" required placeholder="IT Year 1 Sem 1 Morning" value="{{ old('name') }}">
-                    </div>
-                    <div class="form-group">
-                        <label for="cls-name-kh" class="form-label">{{ __('messages.class_name_kh') }}</label>
-                        <input type="text" id="cls-name-kh" name="name_kh" class="form-control" placeholder="IT ឆ្នាំទី១ ឆមាស១ ព្រឹក" value="{{ old('name_kh') }}">
-                    </div>
-                </div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
-                    <div class="form-group">
-                        <label for="cls-year" class="form-label">{{ __('messages.year') }} (1-5) *</label>
-                        <input type="number" id="cls-year" name="year" class="form-control" min="1" max="5" value="{{ old('year', 1) }}" required>
+                        <label for="cls-year" class="form-label">{{ __('messages.year') }} *</label>
+                        <select id="cls-year" name="year" class="form-control" required>
+                            @foreach ([1, 2, 3, 4, 5] as $y)
+                                <option value="{{ $y }}" {{ old('year', 1) == $y ? 'selected' : '' }}>
+                                    {{ __('messages.year_number', ['number' => $y]) }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
                     <div class="form-group">
                         <label for="cls-semester" class="form-label">{{ __('messages.semester') }} *</label>
@@ -692,13 +693,38 @@
                             <option value="evening" {{ old('shift') == 'evening' ? 'selected' : '' }}>{{ __('messages.shift_evening') }}</option>
                         </select>
                     </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
+                    <div class="form-group">
+                        <label for="cls-name" class="form-label">
+                            {{ __('messages.class_name') }} (English) *
+                            <span style="font-weight: 400; font-size: 0.75rem; color: #64748b;">— {{ __('messages.auto_filled_editable') }}</span>
+                        </label>
+                        <input type="text" id="cls-name" name="name" class="form-control" required placeholder="IT Year 1 Sem 1 Morning" value="{{ old('name') }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="cls-name-kh" class="form-label">{{ __('messages.class_name_kh') }}</label>
+                        <input type="text" id="cls-name-kh" name="name_kh" class="form-control" placeholder="IT ឆ្នាំទី១ ឆមាស១ ព្រឹក" value="{{ old('name_kh') }}">
+                    </div>
                     <div class="form-group">
                         <label for="cls-room" class="form-label">{{ __('messages.room') }}</label>
-                        <input type="text" id="cls-room" name="room" class="form-control" placeholder="101" value="{{ old('room') }}">
+                        <select id="cls-room" name="room" class="form-control">
+                            <option value="">-- {{ __('messages.select_room') }} --</option>
+                            @foreach ($rooms as $r)
+                                <option
+                                    value="{{ $r->name }}"
+                                    data-capacity="{{ $r->capacity }}"
+                                    data-floor="{{ $r->floor ?? '' }}"
+                                    {{ old('room') == $r->name ? 'selected' : '' }}
+                                >
+                                    {{ $r->display_name }} ({{ $r->capacity }})
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
                     <div class="form-group">
                         <label for="cls-capacity" class="form-label">{{ __('messages.capacity') }}</label>
-                        <input type="number" id="cls-capacity" name="capacity" class="form-control" value="{{ old('capacity', 35) }}">
+                        <input type="number" id="cls-capacity" name="capacity" class="form-control" min="1" value="{{ old('capacity', 35) }}">
                     </div>
                 </div>
                 <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem;">
@@ -722,30 +748,28 @@
             <form id="edit-class-form" action="#" method="POST">
                 @csrf
                 @method('PUT')
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem;">
                     <div class="form-group">
                         <label for="edit_cls_dept" class="form-label">{{ __('messages.departments') }} *</label>
                         <select id="edit_cls_dept" name="department_id" class="form-control" required>
                             @foreach ($departments as $dept)
-                                <option value="{{ $dept->id }}">
+                                <option
+                                    value="{{ $dept->id }}"
+                                    data-code="{{ $dept->code }}"
+                                    data-name-kh="{{ $dept->name_kh ?? $dept->name }}"
+                                >
                                     {{ $dept->name_kh ?? $dept->name }} ({{ $dept->code }})
                                 </option>
                             @endforeach
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="edit_cls_name" class="form-label">{{ __('messages.class_name') }} (English) *</label>
-                        <input type="text" id="edit_cls_name" name="name" class="form-control" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="edit_cls_name_kh" class="form-label">{{ __('messages.class_name_kh') }}</label>
-                        <input type="text" id="edit_cls_name_kh" name="name_kh" class="form-control">
-                    </div>
-                </div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
-                    <div class="form-group">
-                        <label for="edit_cls_year" class="form-label">{{ __('messages.year') }} (1-5) *</label>
-                        <input type="number" id="edit_cls_year" name="year" class="form-control" min="1" max="5" required>
+                        <label for="edit_cls_year" class="form-label">{{ __('messages.year') }} *</label>
+                        <select id="edit_cls_year" name="year" class="form-control" required>
+                            @foreach ([1, 2, 3, 4, 5] as $y)
+                                <option value="{{ $y }}">{{ __('messages.year_number', ['number' => $y]) }}</option>
+                            @endforeach
+                        </select>
                     </div>
                     <div class="form-group">
                         <label for="edit_cls_semester" class="form-label">{{ __('messages.semester') }} *</label>
@@ -762,9 +786,33 @@
                             <option value="evening">{{ __('messages.shift_evening') }}</option>
                         </select>
                     </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
+                    <div class="form-group">
+                        <label for="edit_cls_name" class="form-label">
+                            {{ __('messages.class_name') }} (English) *
+                            <span style="font-weight: 400; font-size: 0.75rem; color: #64748b;">— {{ __('messages.auto_filled_editable') }}</span>
+                        </label>
+                        <input type="text" id="edit_cls_name" name="name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_cls_name_kh" class="form-label">{{ __('messages.class_name_kh') }}</label>
+                        <input type="text" id="edit_cls_name_kh" name="name_kh" class="form-control">
+                    </div>
                     <div class="form-group">
                         <label for="edit_cls_room" class="form-label">{{ __('messages.room') }}</label>
-                        <input type="text" id="edit_cls_room" name="room" class="form-control" maxlength="50">
+                        <select id="edit_cls_room" name="room" class="form-control">
+                            <option value="">-- {{ __('messages.select_room') }} --</option>
+                            @foreach ($rooms as $r)
+                                <option
+                                    value="{{ $r->name }}"
+                                    data-capacity="{{ $r->capacity }}"
+                                    data-floor="{{ $r->floor ?? '' }}"
+                                >
+                                    {{ $r->display_name }} ({{ $r->capacity }})
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
                     <div class="form-group">
                         <label for="edit_cls_floor" class="form-label">{{ __('messages.floor') }}</label>
@@ -2501,6 +2549,114 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    function buildClassNames(deptSelect, yearVal, semVal, shiftVal) {
+        const selectedOption = deptSelect.options[deptSelect.selectedIndex];
+        if (!selectedOption || !selectedOption.value) {
+            return null;
+        }
+        const code = selectedOption.dataset.code || '';
+        const nameKh = selectedOption.dataset.nameKh || code;
+        const shortKh = (code === 'IT') ? 'IT' : nameKh;
+        const khNums = { '1': '១', '2': '២', '3': '៣', '4': '៤', '5': '៥' };
+        const shiftEnMap = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' };
+        const shiftKhMap = { morning: 'ព្រឹក', afternoon: 'រសៀល', evening: 'យប់' };
+
+        return {
+            en: `${code} Year ${yearVal} Sem ${semVal} ${shiftEnMap[shiftVal] || ''}`.trim(),
+            kh: `${shortKh} ឆ្នាំទី${khNums[yearVal] || yearVal} ឆមាស${khNums[semVal] || semVal} ${shiftKhMap[shiftVal] || ''}`.trim()
+        };
+    }
+
+    function wireClassFormAutoFill(cfg) {
+        const deptEl = document.getElementById(cfg.deptId);
+        const yearEl = document.getElementById(cfg.yearId);
+        const semEl = document.getElementById(cfg.semId);
+        const shiftEl = document.getElementById(cfg.shiftId);
+        const nameEl = document.getElementById(cfg.nameId);
+        const nameKhEl = document.getElementById(cfg.nameKhId);
+        const roomEl = document.getElementById(cfg.roomId);
+        const capacityEl = document.getElementById(cfg.capacityId);
+        const floorEl = cfg.floorId ? document.getElementById(cfg.floorId) : null;
+
+        if (!deptEl || !yearEl || !semEl || !shiftEl || !nameEl || !nameKhEl) {
+            return { syncBaseline: function () {} };
+        }
+
+        let lastAutoEn = '';
+        let lastAutoKh = '';
+
+        const updateNames = function () {
+            const generated = buildClassNames(deptEl, yearEl.value, semEl.value, shiftEl.value);
+            if (!generated) {
+                return;
+            }
+            if (nameEl.value.trim() === '' || nameEl.value === lastAutoEn) {
+                nameEl.value = generated.en;
+            }
+            if (nameKhEl.value.trim() === '' || nameKhEl.value === lastAutoKh) {
+                nameKhEl.value = generated.kh;
+            }
+            lastAutoEn = generated.en;
+            lastAutoKh = generated.kh;
+        };
+
+        [deptEl, yearEl, semEl, shiftEl].forEach(function (el) {
+            el.addEventListener('change', updateNames);
+        });
+
+        if (roomEl) {
+            roomEl.addEventListener('change', function () {
+                const selectedRoom = roomEl.options[roomEl.selectedIndex];
+                if (!selectedRoom || !selectedRoom.value) {
+                    return;
+                }
+                if (capacityEl && selectedRoom.dataset.capacity) {
+                    capacityEl.value = selectedRoom.dataset.capacity;
+                }
+                if (floorEl && selectedRoom.dataset.floor) {
+                    floorEl.value = selectedRoom.dataset.floor;
+                }
+            });
+        }
+
+        if (cfg.initOnLoad) {
+            updateNames();
+        }
+
+        return {
+            syncBaseline: function () {
+                const generated = buildClassNames(deptEl, yearEl.value, semEl.value, shiftEl.value);
+                lastAutoEn = generated ? generated.en : '';
+                lastAutoKh = generated ? generated.kh : '';
+            }
+        };
+    }
+
+    wireClassFormAutoFill({
+        deptId: 'cls-dept',
+        yearId: 'cls-year',
+        semId: 'cls-semester',
+        shiftId: 'cls-shift',
+        nameId: 'cls-name',
+        nameKhId: 'cls-name-kh',
+        roomId: 'cls-room',
+        capacityId: 'cls-capacity',
+        initOnLoad: true
+    });
+
+    const editClassAutoFill = wireClassFormAutoFill({
+        deptId: 'edit_cls_dept',
+        yearId: 'edit_cls_year',
+        semId: 'edit_cls_semester',
+        shiftId: 'edit_cls_shift',
+        nameId: 'edit_cls_name',
+        nameKhId: 'edit_cls_name_kh',
+        roomId: 'edit_cls_room',
+        capacityId: 'edit_cls_capacity',
+        floorId: 'edit_cls_floor',
+        initOnLoad: false
+    });
+
     wireEditCard({
         cardId: 'edit-class-card',
         formId: 'edit-class-form',
@@ -2509,14 +2665,29 @@ document.addEventListener('DOMContentLoaded', function () {
         closeIds: ['cancel-edit-class-btn'],
         populate: function (btn) {
             document.getElementById('edit_cls_dept').value = btn.dataset.departmentId || '';
-            document.getElementById('edit_cls_name').value = btn.dataset.name || '';
-            document.getElementById('edit_cls_name_kh').value = btn.dataset.nameKh || '';
             document.getElementById('edit_cls_year').value = btn.dataset.year || 1;
             document.getElementById('edit_cls_semester').value = btn.dataset.semester || 1;
             document.getElementById('edit_cls_shift').value = btn.dataset.shift || 'morning';
-            document.getElementById('edit_cls_room').value = btn.dataset.room || '';
+            document.getElementById('edit_cls_name').value = btn.dataset.name || '';
+            document.getElementById('edit_cls_name_kh').value = btn.dataset.nameKh || '';
+
+            const roomSelect = document.getElementById('edit_cls_room');
+            const roomVal = btn.dataset.room || '';
+            roomSelect.querySelectorAll('option[data-legacy-room="1"]').forEach(function (opt) {
+                opt.remove();
+            });
+            if (roomVal !== '' && !Array.from(roomSelect.options).some(function (opt) { return opt.value === roomVal; })) {
+                const legacyOpt = document.createElement('option');
+                legacyOpt.value = roomVal;
+                legacyOpt.textContent = roomVal;
+                legacyOpt.setAttribute('data-legacy-room', '1');
+                roomSelect.appendChild(legacyOpt);
+            }
+            roomSelect.value = roomVal;
+
             document.getElementById('edit_cls_floor').value = btn.dataset.floor || '';
             document.getElementById('edit_cls_capacity').value = btn.dataset.capacity || 35;
+            editClassAutoFill.syncBaseline();
         }
     });
 
