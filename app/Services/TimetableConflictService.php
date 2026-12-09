@@ -139,8 +139,8 @@ class TimetableConflictService
             ->first();
 
         if ($teacherConflict) {
-            $slotInfo = $teacherConflict->start_time && $teacherConflict->end_time
-                ? " ({$teacherConflict->start_time} - {$teacherConflict->end_time})"
+            $slotInfo = $teacherConflict->formatted_time_range !== ''
+                ? " ({$teacherConflict->formatted_time_range})"
                 : " (វេន " . ucfirst($teacherConflict->shift) . ")";
             $className = $teacherConflict->schoolClass?->name ?? 'ថ្នាក់ផ្សេង';
 
@@ -159,8 +159,8 @@ class TimetableConflictService
             ->first();
 
         if ($classConflict) {
-            $slotInfo = $classConflict->start_time && $classConflict->end_time
-                ? " ({$classConflict->start_time} - {$classConflict->end_time})"
+            $slotInfo = $classConflict->formatted_time_range !== ''
+                ? " ({$classConflict->formatted_time_range})"
                 : " (វេន " . ucfirst($classConflict->shift) . ")";
 
             throw ValidationException::withMessages([
@@ -186,8 +186,8 @@ class TimetableConflictService
                 ->first();
 
             if ($roomConflict) {
-                $slotInfo = $roomConflict->start_time && $roomConflict->end_time
-                    ? " ({$roomConflict->start_time} - {$roomConflict->end_time})"
+                $slotInfo = $roomConflict->formatted_time_range !== ''
+                    ? " ({$roomConflict->formatted_time_range})"
                     : " (វេន " . ucfirst($roomConflict->shift) . ")";
                 $conflictClass = $roomConflict->schoolClass?->name ?? 'ថ្នាក់ផ្សេង';
 

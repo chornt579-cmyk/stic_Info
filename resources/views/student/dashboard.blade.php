@@ -285,7 +285,7 @@
                             <div class="schedule-item-card">
                                 <div class="schedule-item-timecol">
                                     @if($sch->start_time && $sch->end_time)
-                                        <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
+                                        <span class="schedule-time-pill">{{ $sch->formatted_time_range }}</span>
                                     @endif
                                     <span class="schedule-shift-pill">{{ __('messages.shift_' . $sch->shift) }}</span>
                                 </div>
@@ -319,7 +319,7 @@
                                 <div class="schedule-item-timecol">
                                     <span class="schedule-shift-pill" style="background: var(--stic-primary-soft); color: var(--stic-primary);">{{ __('messages.' . $sch->day_of_week) }}</span>
                                     @if($sch->start_time && $sch->end_time)
-                                        <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
+                                        <span class="schedule-time-pill">{{ $sch->formatted_time_range }}</span>
                                     @endif
                                 </div>
                                 <div class="schedule-item-main">
@@ -462,7 +462,7 @@
                                 <div class="schedule-item-card">
                                     <div class="schedule-item-timecol">
                                         @if($sch->start_time && $sch->end_time)
-                                            <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
+                                            <span class="schedule-time-pill">{{ $sch->formatted_time_range }}</span>
                                         @endif
                                         <span class="schedule-shift-pill">{{ __('messages.shift_' . $sch->shift) }}</span>
                                     </div>
@@ -531,7 +531,7 @@
 
                         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-muted); border-top: 1px solid #f1f3f4; padding-top: 0.6rem;">
                             <span> {{ $ann->author->name ?? 'STIC' }}</span>
-                            <span> {{ $ann->created_at->diffForHumans() }} ({{ $ann->created_at->format('d/m/Y H:i') }})</span>
+                            <span> {{ $ann->created_at->diffForHumans() }} ({{ $ann->created_at->timezone('Asia/Phnom_Penh')->format('d/m/Y g:i A') }})</span>
                         </div>
                     </div>
                 @endforeach

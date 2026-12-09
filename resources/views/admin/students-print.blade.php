@@ -121,7 +121,7 @@
             </p>
             <p>
                 {{ __('messages.total_students_label') }}: <strong>{{ $students->count() }}</strong> ·
-                {{ __('messages.printed_at') }}: {{ now()->timezone('Asia/Phnom_Penh')->format('d/m/Y H:i') }}
+                {{ __('messages.printed_at') }}: {{ now()->timezone('Asia/Phnom_Penh')->format('d/m/Y g:i A') }}
             </p>
         </header>
 

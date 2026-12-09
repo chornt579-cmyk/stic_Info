@@ -246,7 +246,7 @@
                             <div class="schedule-item-card is-teacher">
                                 <div class="schedule-item-timecol">
                                     @if($sch->start_time && $sch->end_time)
-                                        <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
+                                        <span class="schedule-time-pill">{{ $sch->formatted_time_range }}</span>
                                     @endif
                                     <span class="schedule-shift-pill">{{ __('messages.shift_' . $sch->shift) }}</span>
                                 </div>
@@ -281,7 +281,7 @@
                                 <div class="schedule-item-timecol">
                                     <span class="schedule-shift-pill" style="background: var(--stic-gold-soft); color: var(--stic-gold-dark);">{{ __('messages.' . $sch->day_of_week) }}</span>
                                     @if($sch->start_time && $sch->end_time)
-                                        <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
+                                        <span class="schedule-time-pill">{{ $sch->formatted_time_range }}</span>
                                     @endif
                                 </div>
                                 <div class="schedule-item-main">
@@ -418,7 +418,7 @@
                                 <div class="schedule-item-card is-teacher">
                                     <div class="schedule-item-timecol">
                                         @if($sch->start_time && $sch->end_time)
-                                            <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
+                                            <span class="schedule-time-pill">{{ $sch->formatted_time_range }}</span>
                                         @endif
                                         <span class="schedule-shift-pill">{{ __('messages.shift_' . $sch->shift) }}</span>
                                     </div>

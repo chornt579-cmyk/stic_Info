@@ -62,12 +62,25 @@
         margin-left: 6px;
     }
     .row-timestamp-meta {
-        font-size: 0.74rem;
-        color: #94a3b8;
-        margin-top: 3px;
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.72rem;
+        font-weight: 600;
+        margin-top: 4px;
+        padding: 0.12rem 0.5rem;
+        border-radius: 999px;
+        line-height: 1.35;
+        white-space: nowrap;
+    }
+    .row-timestamp-meta.is-created {
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
     }
     .row-timestamp-meta.is-edited {
+        background: #fffbeb;
         color: #b45309;
+        border: 1px solid #fde68a;
     }
     .edit-target-pill {
         display: inline-block;
@@ -201,7 +214,7 @@
         $timeLabel = $isEdited ? __('messages.updated_at_short') : __('messages.created_at_short');
         $timeFormatted = ($isEdited ? $model->updated_at : ($model->created_at ?? $model->updated_at))
             ?->timezone('Asia/Phnom_Penh')
-            ->format('d/m/Y H:i');
+            ->format('d/m/Y g:i A');
 
         return compact('isHighlighted', 'hlAction', 'rowClass', 'isEdited', 'timeLabel', 'timeFormatted');
     };
@@ -366,7 +379,7 @@
                                         </span>
                                     </td>
                                     <td style="padding: 0.65rem; font-size: 0.85rem; color: #64748b;">
-                                        {{ $pt->created_at->timezone('Asia/Phnom_Penh')->format('d/m/Y H:i') }}
+                                        {{ $pt->created_at->timezone('Asia/Phnom_Penh')->format('d/m/Y g:i A') }}
                                     </td>
                                     <td style="padding: 0.65rem; text-align: right;">
                                         <div style="display: inline-flex; gap: 6px;">
@@ -605,7 +618,7 @@
                                         </span>
                                     </td>
                                     <td style="padding: 0.75rem; font-size: 0.85rem; color: #64748b;">
-                                        {{ $pt->created_at->timezone('Asia/Phnom_Penh')->format('d/m/Y H:i') }}
+                                        {{ $pt->created_at->timezone('Asia/Phnom_Penh')->format('d/m/Y g:i A') }}
                                     </td>
                                     <td style="padding: 0.75rem; text-align: right;">
                                         <div style="display: inline-flex; gap: 8px;">
@@ -753,7 +766,7 @@
                                     </div>
                                     <div style="font-size: 0.8rem; color: #64748b;">{{ $dept->name }}</div>
                                     @if ($deptMeta['timeFormatted'])
-                                        <div class="row-timestamp-meta {{ $deptMeta['isEdited'] ? 'is-edited' : '' }}">
+                                        <div class="row-timestamp-meta {{ $deptMeta['isEdited'] ? 'is-edited' : 'is-created' }}">
                                             {{ $deptMeta['timeLabel'] }}: {{ $deptMeta['timeFormatted'] }}
                                         </div>
                                     @endif
@@ -1044,7 +1057,7 @@
                                     </div>
                                     <div style="font-size: 0.8rem; color: #64748b;">ឆ្នាំទី {{ $c->year }} · {{ __('messages.semester_number', ['number' => $c->semester ?? 1]) }} ({{ $c->name }})</div>
                                     @if ($classMeta['timeFormatted'])
-                                        <div class="row-timestamp-meta {{ $classMeta['isEdited'] ? 'is-edited' : '' }}">
+                                        <div class="row-timestamp-meta {{ $classMeta['isEdited'] ? 'is-edited' : 'is-created' }}">
                                             {{ $classMeta['timeLabel'] }}: {{ $classMeta['timeFormatted'] }}
                                         </div>
                                     @endif
@@ -1134,12 +1147,18 @@
                     </thead>
                     <tbody>
                         @forelse ($teachers as $t)
-                            <tr style="border-bottom: 1px solid #e2e8f0;">
+                            @php $teacherMeta = $recordRowMeta($t, 'teacher'); @endphp
+                            <tr id="row-teacher-{{ $t->id }}" style="border-bottom: 1px solid #e2e8f0;">
                                 <td style="padding: 0.75rem;">
                                     <div style="font-weight: 700; color: #1e293b;">{{ $t->name }}</div>
                                     <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
                                         {{ $t->email }}@if($t->phone) · {{ $t->phone }}@endif
                                     </div>
+                                    @if ($teacherMeta['timeFormatted'])
+                                        <div class="row-timestamp-meta {{ $teacherMeta['isEdited'] ? 'is-edited' : 'is-created' }}">
+                                            {{ $teacherMeta['timeLabel'] }}: {{ $teacherMeta['timeFormatted'] }}
+                                        </div>
+                                    @endif
                                 </td>
                                 <td style="padding: 0.75rem;">
                                     @if ($t->department)
@@ -1406,12 +1425,18 @@
                     </thead>
                     <tbody>
                         @forelse ($students as $st)
-                            <tr style="border-bottom: 1px solid #e2e8f0;">
+                            @php $studentMeta = $recordRowMeta($st, 'student'); @endphp
+                            <tr id="row-student-{{ $st->id }}" style="border-bottom: 1px solid #e2e8f0;">
                                 <td style="padding: 0.75rem;">
                                     <div style="font-weight: 700; color: #1e293b;">{{ $st->name }}</div>
                                     <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
                                         {{ $st->email }}@if($st->phone) · {{ $st->phone }}@endif
                                     </div>
+                                    @if ($studentMeta['timeFormatted'])
+                                        <div class="row-timestamp-meta {{ $studentMeta['isEdited'] ? 'is-edited' : 'is-created' }}">
+                                            {{ $studentMeta['timeLabel'] }}: {{ $studentMeta['timeFormatted'] }}
+                                        </div>
+                                    @endif
                                 </td>
                                 <td style="padding: 0.75rem;">
                                     <span class="badge" style="background: #e8f0fe; color: #1a73e8;">
@@ -2019,7 +2044,7 @@
                                     <div style="display: flex; align-items: center; gap: 4px; margin-top: 3px; flex-wrap: wrap;">
                                         @if($sch->start_time && $sch->end_time)
                                             <span style="font-size: 0.76rem; background: #e8f0fe; color: #1a73e8; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 600;">
-                                                {{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}
+                                                {{ $sch->formatted_time_range }}
                                             </span>
                                         @endif
                                         <span class="badge" style="background: #f1f5f9; color: #475569; font-size: 0.73rem; padding: 0.15rem 0.45rem;">
@@ -2048,7 +2073,7 @@
                                         {{ $sch->teacher->name ?? '-' }}
                                     </div>
                                     @if ($schMeta['timeFormatted'])
-                                        <div class="row-timestamp-meta {{ $schMeta['isEdited'] ? 'is-edited' : '' }}">
+                                        <div class="row-timestamp-meta {{ $schMeta['isEdited'] ? 'is-edited' : 'is-created' }}">
                                             {{ $schMeta['timeLabel'] }}: {{ $schMeta['timeFormatted'] }}
                                         </div>
                                     @endif
@@ -2290,7 +2315,7 @@
                                         <div style="font-size: 0.78rem; color: #64748b;">{{ $r->name_kh }}</div>
                                     @endif
                                     @if ($roomMeta['timeFormatted'])
-                                        <div class="row-timestamp-meta {{ $roomMeta['isEdited'] ? 'is-edited' : '' }}">
+                                        <div class="row-timestamp-meta {{ $roomMeta['isEdited'] ? 'is-edited' : 'is-created' }}">
                                             {{ $roomMeta['timeLabel'] }}: {{ $roomMeta['timeFormatted'] }}
                                         </div>
                                     @endif
@@ -2589,11 +2614,15 @@
                                         </span>
                                     @endif
                                 </td>
-                                <td style="padding: 0.75rem; color: #64748b; white-space: nowrap;">
-                                    <div>{{ $ann->created_at->timezone('Asia/Phnom_Penh')->format('d/m/Y H:i') }}</div>
+                                <td style="padding: 0.75rem; white-space: nowrap;">
+                                    <div class="row-timestamp-meta is-created" style="margin-top: 0;">
+                                        {{ __('messages.created_at_short') }}: {{ $ann->created_at->timezone('Asia/Phnom_Penh')->format('d/m/Y g:i A') }}
+                                    </div>
                                     @if ($annMeta['isEdited'] && $annMeta['timeFormatted'])
-                                        <div class="row-timestamp-meta is-edited">
-                                            {{ __('messages.updated_at_short') }}: {{ $annMeta['timeFormatted'] }}
+                                        <div style="margin-top: 3px;">
+                                            <span class="row-timestamp-meta is-edited" style="margin-top: 0;">
+                                                {{ __('messages.updated_at_short') }}: {{ $annMeta['timeFormatted'] }}
+                                            </span>
                                         </div>
                                     @endif
                                 </td>
@@ -2670,7 +2699,7 @@
                         @forelse ($auditLogs as $log)
                             <tr style="border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
                                 <td style="padding: 0.75rem; white-space: nowrap; color: #64748b;">
-                                    {{ $log->created_at->timezone('Asia/Phnom_Penh')->format('d/m/Y H:i:s') }}
+                                    {{ $log->created_at->timezone('Asia/Phnom_Penh')->format('d/m/Y g:i:s A') }}
                                 </td>
                                 <td style="padding: 0.75rem;">
                                     <span class="badge" style="background: #f1f5f9; color: #0f172a; font-family: monospace; font-size: 0.8rem;">
@@ -2758,9 +2787,24 @@ document.addEventListener('DOMContentLoaded', function () {
             .replace(/"/g, '&quot;');
     }
 
+    function formatTime12h(hhmm) {
+        if (!hhmm || !hhmm.includes(':')) {
+            return hhmm || '';
+        }
+        const parts = hhmm.split(':');
+        const h24 = parseInt(parts[0], 10);
+        const m = parts[1].slice(0, 2);
+        if (Number.isNaN(h24)) {
+            return hhmm;
+        }
+        const period = h24 >= 12 ? 'PM' : 'AM';
+        const h12 = (h24 % 12) || 12;
+        return `${h12}:${m} ${period}`;
+    }
+
     function formatSlotTime(slot) {
         if (slot.start_time && slot.end_time) {
-            return `${slot.start_time}-${slot.end_time}`;
+            return `${formatTime12h(slot.start_time)} - ${formatTime12h(slot.end_time)}`;
         }
         return availShiftLabels[slot.shift] || slot.shift || '';
     }
@@ -2949,7 +2993,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const startTime = startEl ? startEl.value : '';
             const endTime = endEl ? endEl.value : '';
             if (slotBadgeEl) {
-                const tRange = (startTime && endTime) ? `${startTime}-${endTime}` : (availShiftLabels[shift] || shift);
+                const tRange = (startTime && endTime) ? `${formatTime12h(startTime)} - ${formatTime12h(endTime)}` : (availShiftLabels[shift] || shift);
                 slotBadgeEl.textContent = `${availDayLabels[day] || day} · ${tRange}`;
             }
 

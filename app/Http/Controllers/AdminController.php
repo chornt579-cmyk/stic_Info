@@ -41,7 +41,7 @@ class AdminController extends Controller
         string $label,
         string $baseMessage
     ): \Illuminate\Http\RedirectResponse {
-        $at = now()->timezone('Asia/Phnom_Penh')->format('d/m/Y H:i');
+        $at = now()->timezone('Asia/Phnom_Penh')->format('d/m/Y g:i A');
 
         return $this->backToTab($tab)
             ->with('success', "{$baseMessage} — «{$label}» ({$at})")
@@ -753,7 +753,7 @@ class AdminController extends Controller
                     $st->department?->code ?? '-',
                     $st->schoolClass ? ($st->schoolClass->name_kh ?? $st->schoolClass->name) : '-',
                     $st->trashed() ? 'archived' : $st->status,
-                    $st->created_at?->timezone('Asia/Phnom_Penh')->format('d/m/Y H:i') ?? '-',
+                    $st->created_at?->timezone('Asia/Phnom_Penh')->format('d/m/Y g:i A') ?? '-',
                 ]);
             }
 
@@ -977,8 +977,8 @@ class AdminController extends Controller
         ]);
 
         if ($request->boolean('notify_telegram')) {
-            $timeRange = ($updated->start_time && $updated->end_time)
-                ? substr($updated->start_time, 0, 5) . ' - ' . substr($updated->end_time, 0, 5)
+            $timeRange = $updated->formatted_time_range !== ''
+                ? $updated->formatted_time_range
                 : ucfirst($updated->shift);
 
             $details = sprintf(

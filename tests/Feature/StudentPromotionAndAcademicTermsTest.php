@@ -873,4 +873,48 @@ class StudentPromotionAndAcademicTermsTest extends TestCase
         $response->assertSee(__('messages.teacher_free_new_badge'));
         $response->assertSee(__('messages.teacher_teaching_slots_badge', ['count' => 1]));
     }
+
+    public function test_schedule_and_dashboard_render_12_hour_time_and_colored_date_badges(): void
+    {
+        $this->assertSame('12:00 PM', Schedule::formatTime12h('12:00'));
+        $this->assertSame('1:00 PM', Schedule::formatTime12h('13:00'));
+        $this->assertSame('8:00 AM', Schedule::formatTime12h('08:00'));
+        $this->assertSame('12:30 AM', Schedule::formatTime12h('00:30'));
+
+        $teacher = User::create([
+            'name' => 'Noon Slot Teacher',
+            'email' => 'noon.teacher@stic.edu.kh',
+            'password' => bcrypt('password123'),
+            'department_id' => $this->itDept->id,
+        ]);
+        $teacher->role = 'teacher';
+        $teacher->status = 'active';
+        $teacher->save();
+
+        $activeTerm = AcademicTerm::create([
+            'academic_year' => '2026-2027',
+            'semester' => 1,
+            'name' => '2026-2027 — Semester 1',
+            'name_kh' => 'ឆ្នាំសិក្សា 2026-2027 — ឆមាសទី ១',
+            'is_active' => true,
+        ]);
+
+        Schedule::create([
+            'academic_term_id' => $activeTerm->id,
+            'class_id' => $this->itYear1->id,
+            'teacher_id' => $teacher->id,
+            'subject' => 'Database Systems',
+            'day_of_week' => 'tuesday',
+            'shift' => 'afternoon',
+            'start_time' => '12:00',
+            'end_time' => '13:00',
+            'room' => 'Lab 101',
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+        $response->assertStatus(200);
+        $response->assertSee('12:00 PM - 1:00 PM');
+        $response->assertDontSee('12:00 - 13:00');
+        $response->assertSee('row-timestamp-meta is-created', false);
+    }
 }

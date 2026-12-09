@@ -53,6 +53,35 @@ class Schedule extends Model
     }
 
     /**
+     * Format a stored 24-hour HH:MM(:SS) string as 12-hour AM/PM (e.g. 13:00 -> 1:00 PM).
+     */
+    public static function formatTime12h(?string $time): string
+    {
+        if (!$time) {
+            return '';
+        }
+
+        $clean = substr(trim($time), 0, 5);
+        try {
+            return \Illuminate\Support\Carbon::createFromFormat('H:i', $clean)->format('g:i A');
+        } catch (\Throwable) {
+            return $clean;
+        }
+    }
+
+    /**
+     * Get 12-hour formatted start/end range (e.g. 12:00 PM - 1:00 PM).
+     */
+    public function getFormattedTimeRangeAttribute(): string
+    {
+        if ($this->start_time && $this->end_time) {
+            return self::formatTime12h($this->start_time) . ' - ' . self::formatTime12h($this->end_time);
+        }
+
+        return '';
+    }
+
+    /**
      * Get display room name from either formal Room entity or legacy string.
      */
     public function getDisplayRoomAttribute(): string

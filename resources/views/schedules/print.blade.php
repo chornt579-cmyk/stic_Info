@@ -125,7 +125,7 @@
             @if (isset($selectedTerm) && $selectedTerm)
                 <p><strong>{{ __('messages.academic_term') }}:</strong> {{ $selectedTerm->display_name }}</p>
             @endif
-            <p>{{ __('messages.printed_at') }}: {{ now()->timezone('Asia/Phnom_Penh')->format('d/m/Y H:i') }}</p>
+            <p>{{ __('messages.printed_at') }}: {{ now()->timezone('Asia/Phnom_Penh')->format('d/m/Y g:i A') }}</p>
         </header>
 
         @if ($totalSchedules === 0)
@@ -156,7 +156,7 @@
                                     <tr>
                                         <td>
                                             @if ($sch->start_time && $sch->end_time)
-                                                {{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}
+                                                {{ $sch->formatted_time_range }}
                                             @else
                                                 -
                                             @endif
