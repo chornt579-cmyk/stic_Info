@@ -191,6 +191,9 @@
                 @if($user->phone)
                     <span class="portal-welcome-chip">{{ $user->phone }}</span>
                 @endif
+                @if (isset($selectedTerm) && $selectedTerm)
+                    <span class="portal-welcome-chip">{{ $selectedTerm->display_name }}</span>
+                @endif
             </p>
         </div>
     </div>
@@ -340,8 +343,20 @@
                     គ្របដណ្ដប់ទាំង ៧ ថ្ងៃក្នុងសប្ដាហ៍ ទាំងថ្នាក់ធម្មតា និងវគ្គបច្ចេកទេសចុងសប្ដាហ៍
                 </p>
             </div>
-            <div>
-                <a href="{{ route('schedules.print') }}" target="_blank" class="btn btn-secondary btn-sm">
+            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                @if (isset($academicTerms) && $academicTerms->count() > 1)
+                    <form method="GET" action="{{ route('teacher.dashboard') }}" style="margin: 0;">
+                        <input type="hidden" name="tab" value="tab-weekly">
+                        <select name="term_id" onchange="this.form.submit()" class="form-control" aria-label="{{ __('messages.select_term') }}" style="max-width: 240px; font-size: 0.85rem;">
+                            @foreach ($academicTerms as $term)
+                                <option value="{{ $term->id }}" {{ isset($selectedTerm) && $selectedTerm->id === $term->id ? 'selected' : '' }}>
+                                    {{ $term->display_name }} @if($term->is_active) ({{ __('messages.active_badge') }}) @endif
+                                </option>
+                            @endforeach
+                        </select>
+                    </form>
+                @endif
+                <a href="{{ route('schedules.print', isset($selectedTerm) && $selectedTerm ? ['term_id' => $selectedTerm->id] : []) }}" target="_blank" class="btn btn-secondary btn-sm">
                     {{ __('messages.print_schedule') }}
                 </a>
             </div>

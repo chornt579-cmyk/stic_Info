@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\SendTelegramNotificationJob;
+use App\Models\AcademicTerm;
 use App\Models\Announcement;
 use App\Models\AuditLog;
 use App\Models\Department;
@@ -34,6 +35,14 @@ class AdminController extends Controller
      */
     public function dashboard(Request $request)
     {
+        // 0. Academic Terms (Years & Semesters)
+        $academicTerms = AcademicTerm::withCount('schedules')
+            ->orderByDesc('is_active')
+            ->orderByDesc('academic_year')
+            ->orderByDesc('semester')
+            ->get();
+        $activeTerm = $academicTerms->firstWhere('is_active', true);
+
         // 1. High-Level System Statistics
         $stats = [
             'total_departments' => Department::count(),
@@ -42,7 +51,7 @@ class AdminController extends Controller
             'pending_teachers' => User::where('role', 'teacher')->where('status', 'pending')->count(),
             'total_students' => User::where('role', 'student')->count(),
             'total_rooms' => Room::count(),
-            'total_schedules' => Schedule::count(),
+            'total_schedules' => $activeTerm ? Schedule::where('academic_term_id', $activeTerm->id)->count() : Schedule::count(),
             'total_announcements' => Announcement::count(),
             'total_logs' => AuditLog::count(),
         ];
@@ -97,6 +106,10 @@ class AdminController extends Controller
             $studentQuery->where('department_id', $request->input('student_dept_id'));
         }
 
+        if ($request->filled('student_class_id')) {
+            $studentQuery->where('class_id', $request->integer('student_class_id'));
+        }
+
         $students = $studentQuery->latest()->paginate(15, ['*'], 'students_page');
 
         // 9. Audit Logs Trail (Paginated)
@@ -104,9 +117,25 @@ class AdminController extends Controller
             ->latest('created_at')
             ->paginate(15, ['*'], 'logs_page');
 
-        // 10. Schedules with eager loaded relationships and custom 7-day sort
-        $scheduleQuery = Schedule::with(['schoolClass.department', 'teacher', 'roomRelation']);
+        // 10. Schedules with eager loaded relationships, term scope, and custom 7-day sort
+        if ($request->filled('schedule_term_id')) {
+            if ($request->input('schedule_term_id') === 'all') {
+                $selectedScheduleTermId = null;
+                $selectedScheduleTermParam = 'all';
+            } else {
+                $selectedScheduleTermId = $request->integer('schedule_term_id');
+                $selectedScheduleTermParam = (string) $selectedScheduleTermId;
+            }
+        } else {
+            $selectedScheduleTermId = $activeTerm?->id;
+            $selectedScheduleTermParam = $activeTerm ? (string) $activeTerm->id : 'all';
+        }
 
+        $scheduleQuery = Schedule::with(['schoolClass.department', 'teacher', 'roomRelation', 'academicTerm']);
+
+        if ($selectedScheduleTermId !== null) {
+            $scheduleQuery->where('academic_term_id', $selectedScheduleTermId);
+        }
         if ($request->filled('schedule_class_id')) {
             $scheduleQuery->where('class_id', $request->input('schedule_class_id'));
         }
@@ -132,6 +161,10 @@ class AdminController extends Controller
 
         return view('admin.dashboard', compact(
             'stats',
+            'academicTerms',
+            'activeTerm',
+            'selectedScheduleTermId',
+            'selectedScheduleTermParam',
             'pendingTeachers',
             'departments',
             'classes',
@@ -386,20 +419,30 @@ class AdminController extends Controller
     }
 
     /**
-     * Bulk deactivate, reactivate, or archive (SoftDelete) all students in a graduated/selected class.
+     * Bulk promote, deactivate, reactivate, or archive (SoftDelete) all students in a selected class.
      * Wrapped in DB::transaction with lockForUpdate() and mandatory AuditLog entry.
      */
     public function bulkStudentClassAction(Request $request)
     {
-        $validated = $request->validate([
+        $rules = [
             'class_id' => ['required', 'integer', 'exists:classes,id'],
-            'action' => ['required', 'in:suspend,activate,archive'],
-        ]);
+            'action' => ['required', 'in:suspend,activate,archive,promote'],
+            'target_class_id' => ['nullable', 'integer', 'exists:classes,id'],
+        ];
+
+        if ($request->input('action') === 'promote') {
+            $rules['target_class_id'] = ['required', 'integer', 'exists:classes,id', 'different:class_id'];
+        }
+
+        $validated = $request->validate($rules);
 
         $class = SchoolClass::with('department')->findOrFail($validated['class_id']);
         $action = $validated['action'];
+        $targetClass = $action === 'promote'
+            ? SchoolClass::with('department')->findOrFail($validated['target_class_id'])
+            : null;
 
-        $result = DB::transaction(function () use ($class, $action) {
+        $result = DB::transaction(function () use ($class, $action, $targetClass) {
             $students = User::where('role', 'student')
                 ->where('class_id', $class->id)
                 ->lockForUpdate()
@@ -410,9 +453,14 @@ class AdminController extends Controller
             }
 
             $studentIds = $students->pluck('id')->all();
+            $shouldRevokeSessions = in_array($action, ['suspend', 'archive'], true);
 
             foreach ($students as $student) {
-                if ($action === 'suspend') {
+                if ($action === 'promote' && $targetClass) {
+                    $student->class_id = $targetClass->id;
+                    $student->department_id = $targetClass->department_id;
+                    $student->save();
+                } elseif ($action === 'suspend') {
                     $student->status = 'suspended';
                     $student->save();
                 } elseif ($action === 'activate') {
@@ -424,29 +472,50 @@ class AdminController extends Controller
                     $student->delete(); // SoftDelete — preserves audit/history integrity
                 }
 
-                if ($action !== 'activate' && method_exists($student, 'tokens')) {
+                if ($shouldRevokeSessions && method_exists($student, 'tokens')) {
                     $student->tokens()->delete();
                 }
             }
 
-            // Immediately invalidate active web sessions for suspended/archived students
-            if ($action !== 'activate' && Schema::hasTable('sessions')) {
+            // Immediately invalidate active web sessions for suspended/archived students only
+            if ($shouldRevokeSessions && Schema::hasTable('sessions')) {
                 DB::table('sessions')->whereIn('user_id', $studentIds)->delete();
             }
 
-            AuditLog::record('students.bulk_' . $action, $class, [
-                'class_id' => $class->id,
-                'class_name' => $class->name_kh ?? $class->name,
-                'department_code' => $class->department?->code,
-                'affected_count' => count($studentIds),
-                'student_ids' => $studentIds,
-            ]);
+            if ($action === 'promote' && $targetClass) {
+                AuditLog::record('students.bulk_promote', $class, [
+                    'source_class_id' => $class->id,
+                    'source_class_name' => $class->name_kh ?? $class->name,
+                    'target_class_id' => $targetClass->id,
+                    'target_class_name' => $targetClass->name_kh ?? $targetClass->name,
+                    'source_department_code' => $class->department?->code,
+                    'target_department_code' => $targetClass->department?->code,
+                    'affected_count' => count($studentIds),
+                    'student_ids' => $studentIds,
+                ]);
+            } else {
+                AuditLog::record('students.bulk_' . $action, $class, [
+                    'class_id' => $class->id,
+                    'class_name' => $class->name_kh ?? $class->name,
+                    'department_code' => $class->department?->code,
+                    'affected_count' => count($studentIds),
+                    'student_ids' => $studentIds,
+                ]);
+            }
 
             return ['count' => count($studentIds), 'ids' => $studentIds];
         });
 
         if ($result['count'] === 0) {
             return $this->backToTab('students')->with('error', __('messages.bulk_students_empty'));
+        }
+
+        if ($action === 'promote' && $targetClass) {
+            return $this->backToTab('students')->with('success', __('messages.bulk_students_promoted_success', [
+                'count' => $result['count'],
+                'from_class' => $class->name_kh ?? $class->name,
+                'to_class' => $targetClass->name_kh ?? $targetClass->name,
+            ]));
         }
 
         $messageKey = match ($action) {
@@ -459,6 +528,56 @@ class AdminController extends Controller
             'count' => $result['count'],
             'class' => $class->name_kh ?? $class->name,
         ]));
+    }
+
+    /**
+     * Transfer an individual student to another class (and sync their department_id).
+     */
+    public function transferStudentClass(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'class_id' => ['required', 'integer', 'exists:classes,id'],
+        ]);
+
+        return DB::transaction(function () use ($validated, $user) {
+            /** @var User $lockedStudent */
+            $lockedStudent = User::with('schoolClass')->where('id', $user->id)->lockForUpdate()->firstOrFail();
+
+            if (!$lockedStudent->isStudent()) {
+                return $this->backToTab('students')->with('error', __('messages.user_not_student'));
+            }
+
+            $targetClass = SchoolClass::with('department')->findOrFail($validated['class_id']);
+
+            if ((int) $lockedStudent->class_id === (int) $targetClass->id) {
+                return $this->backToTab('students')->with('error', __('messages.student_already_in_class'));
+            }
+
+            $oldClassId = $lockedStudent->class_id;
+            $oldClassName = $lockedStudent->schoolClass
+                ? ($lockedStudent->schoolClass->name_kh ?? $lockedStudent->schoolClass->name)
+                : null;
+            $oldDeptId = $lockedStudent->department_id;
+
+            $lockedStudent->class_id = $targetClass->id;
+            $lockedStudent->department_id = $targetClass->department_id;
+            $lockedStudent->save();
+
+            AuditLog::record('student.class_transferred', $lockedStudent, [
+                'student_name' => $lockedStudent->name,
+                'from_class_id' => $oldClassId,
+                'from_class_name' => $oldClassName,
+                'to_class_id' => $targetClass->id,
+                'to_class_name' => $targetClass->name_kh ?? $targetClass->name,
+                'from_department_id' => $oldDeptId,
+                'to_department_id' => $targetClass->department_id,
+            ]);
+
+            return $this->backToTab('students')->with('success', __('messages.student_class_transferred_success', [
+                'name' => $lockedStudent->name,
+                'class' => $targetClass->name_kh ?? $targetClass->name,
+            ]));
+        });
     }
 
     /**
@@ -551,12 +670,104 @@ class AdminController extends Controller
     }
 
     // ==========================================
+    // ACADEMIC TERMS (YEARS & SEMESTERS)
+    // ==========================================
+
+    public function storeAcademicTerm(Request $request)
+    {
+        $validated = $request->validate([
+            'academic_year' => ['required', 'string', 'max:20', 'regex:/^[0-9]{4}(-[0-9]{4})?$/'],
+            'semester' => [
+                'required',
+                'integer',
+                'in:1,2,3',
+                Rule::unique('academic_terms', 'semester')
+                    ->where(fn ($q) => $q->where('academic_year', $request->input('academic_year'))->whereNull('deleted_at')),
+            ],
+            'name' => ['nullable', 'string', 'max:100'],
+            'name_kh' => ['nullable', 'string', 'max:100'],
+            'start_date' => ['nullable', 'date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'set_active' => ['nullable', 'boolean'],
+        ]);
+
+        $name = trim((string) ($validated['name'] ?? '')) !== ''
+            ? trim((string) $validated['name'])
+            : "{$validated['academic_year']} — Semester {$validated['semester']}";
+
+        $nameKh = trim((string) ($validated['name_kh'] ?? '')) !== ''
+            ? trim((string) $validated['name_kh'])
+            : "ឆ្នាំសិក្សា {$validated['academic_year']} — ឆមាសទី {$validated['semester']}";
+
+        $term = DB::transaction(function () use ($request, $validated, $name, $nameKh) {
+            $created = AcademicTerm::create([
+                'academic_year' => $validated['academic_year'],
+                'semester' => (int) $validated['semester'],
+                'name' => $name,
+                'name_kh' => $nameKh,
+                'start_date' => $validated['start_date'] ?? null,
+                'end_date' => $validated['end_date'] ?? null,
+            ]);
+
+            if ($request->boolean('set_active') || !AcademicTerm::where('is_active', true)->exists()) {
+                $created = AcademicTerm::activateTerm($created);
+            }
+
+            AuditLog::record('academic_term.created', $created, [
+                'academic_year' => $created->academic_year,
+                'semester' => $created->semester,
+                'is_active' => (bool) $created->is_active,
+            ]);
+
+            return $created;
+        });
+
+        return $this->backToTab('schedules')->with('success', __('messages.academic_term_created_success'));
+    }
+
+    public function activateAcademicTerm(AcademicTerm $academicTerm)
+    {
+        $activated = AcademicTerm::activateTerm($academicTerm);
+
+        AuditLog::record('academic_term.activated', $activated, [
+            'academic_year' => $activated->academic_year,
+            'semester' => $activated->semester,
+        ]);
+
+        return $this->backToTab('schedules')->with('success', __('messages.academic_term_activated_success', [
+            'term' => $activated->display_name,
+        ]));
+    }
+
+    public function deleteAcademicTerm(AcademicTerm $academicTerm)
+    {
+        if ($academicTerm->is_active) {
+            return $this->backToTab('schedules')->with('error', __('messages.cannot_delete_active_term'));
+        }
+
+        if ($academicTerm->schedules()->count() > 0) {
+            return $this->backToTab('schedules')->with('error', __('messages.cannot_delete_term_has_schedules'));
+        }
+
+        $details = [
+            'academic_year' => $academicTerm->academic_year,
+            'semester' => $academicTerm->semester,
+        ];
+        $academicTerm->delete();
+
+        AuditLog::record('academic_term.deleted', null, $details);
+
+        return $this->backToTab('schedules')->with('success', __('messages.academic_term_deleted_success'));
+    }
+
+    // ==========================================
     // SCHEDULES & TIMETABLE CONFLICT ENGINE
     // ==========================================
 
     public function storeSchedule(Request $request, TimetableConflictService $conflictService)
     {
         $validated = $request->validate([
+            'academic_term_id' => 'nullable|integer|exists:academic_terms,id',
             'class_id' => 'required|exists:classes,id',
             'teacher_id' => 'required|exists:users,id',
             'subject' => 'required|string|max:255',
@@ -568,6 +779,10 @@ class AdminController extends Controller
             'end_time' => 'nullable|date_format:H:i',
         ]);
 
+        if (empty($validated['academic_term_id'])) {
+            $validated['academic_term_id'] = AcademicTerm::active()?->id;
+        }
+
         if (!empty($validated['room_id']) && empty($validated['room'])) {
             $room = Room::find($validated['room_id']);
             $validated['room'] = $room?->name;
@@ -576,6 +791,7 @@ class AdminController extends Controller
         $schedule = $conflictService->createScheduleSafely($validated);
 
         AuditLog::record('schedule.created', $schedule, [
+            'academic_term_id' => $schedule->academic_term_id,
             'class_id' => $schedule->class_id,
             'teacher_id' => $schedule->teacher_id,
             'subject' => $schedule->subject,
@@ -595,6 +811,7 @@ class AdminController extends Controller
         TelegramService $telegramService
     ) {
         $validated = $request->validate([
+            'academic_term_id' => 'nullable|integer|exists:academic_terms,id',
             'class_id' => 'required|exists:classes,id',
             'teacher_id' => 'required|exists:users,id',
             'subject' => 'required|string|max:255',
@@ -607,12 +824,17 @@ class AdminController extends Controller
             'notify_telegram' => 'nullable|boolean',
         ]);
 
+        if (!$request->has('academic_term_id')) {
+            $validated['academic_term_id'] = $schedule->academic_term_id;
+        }
+
         if (!empty($validated['room_id']) && empty($validated['room'])) {
             $room = Room::find($validated['room_id']);
             $validated['room'] = $room?->name;
         }
 
         $before = [
+            'academic_term_id' => $schedule->academic_term_id,
             'class_id' => $schedule->class_id,
             'teacher_id' => $schedule->teacher_id,
             'subject' => $schedule->subject,
@@ -628,6 +850,7 @@ class AdminController extends Controller
         $updated->load(['schoolClass', 'teacher', 'roomRelation']);
 
         $after = [
+            'academic_term_id' => $updated->academic_term_id,
             'class_id' => $updated->class_id,
             'teacher_id' => $updated->teacher_id,
             'subject' => $updated->subject,

@@ -84,8 +84,14 @@ Route::middleware('auth')->group(function () {
         Route::delete('/users/{user}', [AdminController::class, 'deleteUser'])->name('users.destroy');
         Route::post('/teachers/{user}/classes', [AdminController::class, 'assignTeacherClasses'])->name('teachers.assign-classes');
         Route::post('/students/bulk-class-action', [AdminController::class, 'bulkStudentClassAction'])->name('students.bulk-class-action');
+        Route::patch('/students/{user}/class', [AdminController::class, 'transferStudentClass'])->name('students.transfer-class');
         Route::get('/students/print', [AdminController::class, 'printStudents'])->name('students.print');
         Route::get('/students/export', [AdminController::class, 'exportStudentsCsv'])->name('students.export');
+
+        // Academic Terms (Years & Semesters)
+        Route::post('/academic-terms', [AdminController::class, 'storeAcademicTerm'])->name('academic-terms.store');
+        Route::patch('/academic-terms/{academicTerm}/activate', [AdminController::class, 'activateAcademicTerm'])->name('academic-terms.activate');
+        Route::delete('/academic-terms/{academicTerm}', [AdminController::class, 'deleteAcademicTerm'])->name('academic-terms.destroy');
 
         // Schedules
         Route::post('/schedules', [AdminController::class, 'storeSchedule'])->name('schedules.store');

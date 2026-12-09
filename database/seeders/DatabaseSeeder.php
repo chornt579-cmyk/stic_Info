@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\AcademicTerm;
 use App\Models\Announcement;
 use App\Models\Department;
 use App\Models\Schedule;
@@ -136,8 +137,28 @@ class DatabaseSeeder extends Seeder
             'approved_at' => now(),
         ]);
 
-        // 6. Create Schedules
+        // 6. Create Academic Terms & Schedules
+        $term1 = AcademicTerm::create([
+            'academic_year' => '2025-2026',
+            'semester' => 1,
+            'name' => '2025-2026 — Semester 1',
+            'name_kh' => 'ឆ្នាំសិក្សា 2025-2026 — ឆមាសទី ១',
+            'start_date' => '2025-11-01',
+            'end_date' => '2026-03-31',
+        ]);
+        $term1 = AcademicTerm::activateTerm($term1);
+
+        AcademicTerm::create([
+            'academic_year' => '2025-2026',
+            'semester' => 2,
+            'name' => '2025-2026 — Semester 2',
+            'name_kh' => 'ឆ្នាំសិក្សា 2025-2026 — ឆមាសទី ២',
+            'start_date' => '2026-04-15',
+            'end_date' => '2026-09-15',
+        ]);
+
         Schedule::create([
+            'academic_term_id' => $term1->id,
             'class_id' => $classItY1M->id,
             'teacher_id' => $teacher->id,
             'subject' => 'Web Development (Laravel)',
@@ -149,6 +170,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         Schedule::create([
+            'academic_term_id' => $term1->id,
             'class_id' => $classItY1M->id,
             'teacher_id' => $teacher->id,
             'subject' => 'Database Management (SQL)',

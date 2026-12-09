@@ -14,7 +14,12 @@
                 {{ __('messages.institute_name') }}
             </p>
         </div>
-        <div>
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            @if ($activeTerm)
+                <span class="badge" style="background: #e8f0fe; color: #1a73e8; font-size: 0.78rem; padding: 0.32rem 0.75rem; font-weight: 600;">
+                    {{ __('messages.active_academic_term') }}: {{ $activeTerm->display_name }}
+                </span>
+            @endif
             <span class="badge badge-admin" style="font-size: 0.8rem; padding: 0.32rem 0.8rem; font-weight: 600;">
                 {{ __('messages.role_admin') }}
             </span>
@@ -815,10 +820,10 @@
                 </div>
 
                 <!-- Search and Filter Form -->
-                <form action="{{ route('admin.dashboard') }}" method="GET" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <form action="{{ route('admin.dashboard') }}" method="GET" style="display: flex; gap: 0.5rem; flex-wrap: wrap; max-width: 100%;">
                     <input type="hidden" name="tab" value="students">
-                    <input type="text" name="student_search" class="form-control" style="width: 220px;" placeholder="ស្វែងរកតាមឈ្មោះ/Email..." value="{{ request('student_search') }}">
-                    <select name="student_dept_id" class="form-control" style="width: 180px;">
+                    <input type="text" name="student_search" class="form-control" style="width: 200px; max-width: 100%;" placeholder="ស្វែងរកតាមឈ្មោះ/Email..." value="{{ request('student_search') }}">
+                    <select name="student_dept_id" class="form-control" style="width: 170px; max-width: 100%;">
                         <option value="">-- គ្រប់ដេប៉ាតឺម៉ង់ --</option>
                         @foreach ($departments as $dept)
                             <option value="{{ $dept->id }}" {{ request('student_dept_id') == $dept->id ? 'selected' : '' }}>
@@ -826,8 +831,16 @@
                             </option>
                         @endforeach
                     </select>
+                    <select name="student_class_id" class="form-control" style="width: 185px; max-width: 100%;">
+                        <option value="">-- {{ __('messages.all_classes') }} --</option>
+                        @foreach ($classes as $c)
+                            <option value="{{ $c->id }}" {{ request('student_class_id') == $c->id ? 'selected' : '' }}>
+                                {{ $c->name_kh ?? $c->name }} ({{ $c->department->code ?? '' }})
+                            </option>
+                        @endforeach
+                    </select>
                     <button type="submit" class="btn btn-primary btn-sm">ស្វែងរក</button>
-                    @if (request()->hasAny(['student_search', 'student_dept_id']))
+                    @if (request()->hasAny(['student_search', 'student_dept_id', 'student_class_id']))
                         <a href="{{ route('admin.dashboard') }}#students" class="btn btn-secondary btn-sm">កំណត់ឡើងវិញ</a>
                     @endif
                 </form>
@@ -856,7 +869,7 @@
 
                 <form action="{{ route('admin.students.bulk-class-action') }}" method="POST" onsubmit="return confirm('{{ __('messages.bulk_action_confirm') }}');" style="display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;">
                     @csrf
-                    <select name="class_id" id="bulk_student_class_id" class="form-control" required style="flex: 1 1 220px; min-width: 180px;">
+                    <select name="class_id" id="bulk_student_class_id" class="form-control" required style="flex: 1 1 200px; min-width: 0; max-width: 100%;">
                         <option value="">-- {{ __('messages.select_class') }} --</option>
                         @foreach ($classes as $c)
                             <option value="{{ $c->id }}">
@@ -865,15 +878,70 @@
                         @endforeach
                     </select>
 
-                    <select name="action" class="form-control" required style="flex: 1 1 240px; min-width: 180px;">
+                    <select name="action" id="bulk_student_action" class="form-control" required style="flex: 1 1 220px; min-width: 0; max-width: 100%;">
+                        <option value="promote">{{ __('messages.bulk_action_promote') }}</option>
                         <option value="suspend">{{ __('messages.bulk_action_suspend') }}</option>
                         <option value="archive">{{ __('messages.bulk_action_archive') }}</option>
                         <option value="activate">{{ __('messages.bulk_action_activate') }}</option>
                     </select>
 
+                    <div id="bulk_target_class_wrapper" style="flex: 1 1 220px; min-width: 0; max-width: 100%;">
+                        <select name="target_class_id" id="bulk_target_class_id" class="form-control" style="width: 100%;">
+                            <option value="">-- {{ __('messages.select_target_class') }} --</option>
+                            @foreach ($classes as $c)
+                                <option value="{{ $c->id }}">
+                                    {{ $c->name_kh ?? $c->name }} ({{ $c->department->code ?? '' }} - ឆ្នាំទី {{ $c->year }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
                     <button type="submit" class="btn btn-warning btn-sm" style="padding: 0.55rem 1rem; white-space: nowrap;">
                         {{ __('messages.bulk_action_apply') }}
                     </button>
+                </form>
+                <p style="font-size: 0.78rem; color: var(--stic-muted); margin: 0.65rem 0 0 0;">
+                    {{ __('messages.bulk_promote_guide') }}
+                </p>
+            </div>
+
+            <!-- Collapsible Individual Student Class Transfer Card -->
+            <div id="transfer-student-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.25rem; border-radius: 10px; margin-bottom: 1.25rem; border: 1px solid #bfdbfe; box-shadow: 0 4px 12px rgba(26, 115, 232, 0.08); display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; padding-bottom: 0.65rem; border-bottom: 1px solid #e2e8f0; gap: 0.5rem; flex-wrap: wrap;">
+                    <div>
+                        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
+                            {{ __('messages.transfer_student_title') }}: <span id="transfer-student-name-display" style="color: #1a73e8;"></span>
+                        </h3>
+                        <p style="font-size: 0.8rem; color: #64748b; margin: 0.2rem 0 0 0;">
+                            {{ __('messages.transfer_student_hint') }}
+                        </p>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-secondary" id="close-transfer-student-btn">
+                        {{ __('messages.cancel') }}
+                    </button>
+                </div>
+
+                <form id="transfer-student-form" action="#" method="POST" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end;">
+                    @csrf
+                    @method('PATCH')
+                    <div class="form-group" style="flex: 1 1 260px; margin-bottom: 0; min-width: 0; max-width: 100%;">
+                        <label for="transfer_student_class_id" class="form-label">{{ __('messages.select_target_class') }} *</label>
+                        <select name="class_id" id="transfer_student_class_id" class="form-control" required>
+                            @foreach ($classes as $c)
+                                <option value="{{ $c->id }}">
+                                    {{ $c->name_kh ?? $c->name }} ({{ $c->department->code ?? '' }} - ឆ្នាំទី {{ $c->year }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button type="button" class="btn btn-secondary btn-sm" id="cancel-transfer-student-btn">
+                            {{ __('messages.cancel') }}
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            {{ __('messages.save') }}
+                        </button>
+                    </div>
                 </form>
             </div>
 
@@ -909,7 +977,18 @@
                                         {{ __('messages.status_' . $st->status) }}
                                     </span>
                                 </td>
-                                <td style="padding: 0.75rem; text-align: right;">
+                                <td style="padding: 0.75rem; text-align: right; white-space: nowrap;">
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm transfer-student-btn"
+                                        style="background: #1a73e8; color: #ffffff; border-radius: 4px; padding: 0.3rem 0.65rem; font-size: 0.8rem; margin-right: 4px;"
+                                        data-action="{{ route('admin.students.transfer-class', $st) }}"
+                                        data-student-name="{{ $st->name }}"
+                                        data-current-class-id="{{ $st->class_id ?? '' }}"
+                                        data-current-class-name="{{ $st->schoolClass ? ($st->schoolClass->name_kh ?? $st->schoolClass->name) : '-' }}"
+                                    >
+                                        {{ __('messages.transfer_class') }}
+                                    </button>
                                     <form action="{{ route('admin.users.destroy', $st) }}" method="POST" onsubmit="return confirm('តើអ្នកប្រាកដជាចង់លុបគណនីសិស្សនេះមែនទេ? (Soft Delete)');" style="display: inline;">
                                         @csrf
                                         @method('DELETE')
@@ -940,6 +1019,151 @@
     <!-- TAB 7: TIMETABLE & ADVANCED CONFLICT ENGINE -->
     <!-- ========================================== -->
     <div id="panel-schedules" class="admin-panel hidden">
+        <!-- Academic Year & Semester Status Bar -->
+        <div class="card" style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #1a73e8; padding: 1rem 1.25rem; border-radius: 10px; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+                <div style="font-size: 0.78rem; font-weight: 600; color: #64748b; text-transform: uppercase;">
+                    {{ __('messages.active_academic_term') }}
+                </div>
+                <div style="font-size: 1.05rem; font-weight: 700; color: #1e293b; margin-top: 0.15rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <span>{{ $activeTerm ? $activeTerm->display_name : __('messages.no_active_term') }}</span>
+                    @if ($activeTerm)
+                        <span class="badge" style="background: #e6f4ea; color: #137333; font-size: 0.75rem;">{{ __('messages.active_badge') }}</span>
+                    @endif
+                </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm toggle-create-btn" data-target="manage-terms-card" style="border-color: #1a73e8; color: #1a73e8;">
+                {{ __('messages.manage_academic_terms') }} ({{ $academicTerms->count() }})
+            </button>
+        </div>
+
+        <!-- Collapsible Academic Year & Semester Management Card -->
+        <div id="manage-terms-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #bfdbfe; box-shadow: 0 4px 12px rgba(26, 115, 232, 0.06); {{ $errors->hasAny(['academic_year', 'semester', 'start_date', 'end_date']) ? 'display: block;' : 'display: none;' }}">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
+                <h3 style="font-size: 1.08rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
+                    {{ __('messages.academic_terms') }}
+                </h3>
+                <button type="button" class="btn btn-sm btn-secondary close-create-btn" data-target="manage-terms-card">
+                    {{ __('messages.cancel') }}
+                </button>
+            </div>
+
+            <form action="{{ route('admin.academic-terms.store') }}" method="POST" style="margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid #e2e8f0;">
+                @csrf
+                <h4 style="font-size: 0.95rem; font-weight: 700; color: #1e293b; margin: 0 0 0.75rem 0;">
+                    {{ __('messages.create_academic_term') }}
+                </h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem;">
+                    <div class="form-group">
+                        <label for="term_academic_year" class="form-label">{{ __('messages.academic_year') }} *</label>
+                        <input type="text" id="term_academic_year" name="academic_year" class="form-control" required maxlength="20" placeholder="{{ __('messages.academic_year_placeholder') }}" value="{{ old('academic_year') }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="term_semester" class="form-label">{{ __('messages.semester') }} *</label>
+                        <select id="term_semester" name="semester" class="form-control" required>
+                            <option value="1" {{ old('semester') == 1 ? 'selected' : '' }}>{{ __('messages.semester_1') }}</option>
+                            <option value="2" {{ old('semester') == 2 ? 'selected' : '' }}>{{ __('messages.semester_2') }}</option>
+                            <option value="3" {{ old('semester') == 3 ? 'selected' : '' }}>{{ __('messages.semester_3') }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="term_name" class="form-label">{{ __('messages.term_name') }}</label>
+                        <input type="text" id="term_name" name="name" class="form-control" maxlength="100" placeholder="2025-2026 — Semester 1" value="{{ old('name') }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="term_name_kh" class="form-label">{{ __('messages.term_name_kh') }}</label>
+                        <input type="text" id="term_name_kh" name="name_kh" class="form-control" maxlength="100" placeholder="ឆ្នាំសិក្សា 2025-2026 — ឆមាសទី ១" value="{{ old('name_kh') }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="term_start_date" class="form-label">{{ __('messages.start_date') }}</label>
+                        <input type="date" id="term_start_date" name="start_date" class="form-control" value="{{ old('start_date') }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="term_end_date" class="form-label">{{ __('messages.end_date') }}</label>
+                        <input type="date" id="term_end_date" name="end_date" class="form-control" value="{{ old('end_date') }}">
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem;">
+                    <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; margin: 0; font-size: 0.88rem; color: #1e293b;">
+                        <input type="checkbox" name="set_active" value="1" {{ old('set_active') ? 'checked' : '' }}>
+                        <span>{{ __('messages.set_as_active_term') }}</span>
+                    </label>
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        {{ __('messages.save') }}
+                    </button>
+                </div>
+            </form>
+
+            <div style="overflow-x: auto; width: 100%;">
+                <table class="table" style="width: 100%; border-collapse: collapse; font-size: 0.88rem;">
+                    <thead>
+                        <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: left;">
+                            <th style="padding: 0.65rem;">{{ __('messages.academic_term') }}</th>
+                            <th style="padding: 0.65rem;">{{ __('messages.start_date') }} - {{ __('messages.end_date') }}</th>
+                            <th style="padding: 0.65rem;">{{ __('messages.term_schedules_count') }}</th>
+                            <th style="padding: 0.65rem;">{{ __('messages.status') }}</th>
+                            <th style="padding: 0.65rem; text-align: right;">{{ __('messages.actions') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($academicTerms as $term)
+                            <tr style="border-bottom: 1px solid #e2e8f0;">
+                                <td style="padding: 0.65rem;">
+                                    <div style="font-weight: 700; color: #1e293b;">{{ $term->display_name }}</div>
+                                    <div style="font-size: 0.78rem; color: #64748b;">{{ $term->academic_year }} · {{ __('messages.semester_number', ['number' => $term->semester]) }}</div>
+                                </td>
+                                <td style="padding: 0.65rem; color: #475569;">
+                                    @if ($term->start_date || $term->end_date)
+                                        {{ $term->start_date?->format('d/m/Y') ?? '-' }} - {{ $term->end_date?->format('d/m/Y') ?? '-' }}
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                                <td style="padding: 0.65rem;">
+                                    <span class="badge" style="background: #f1f5f9; color: #334155;">{{ $term->schedules_count }}</span>
+                                </td>
+                                <td style="padding: 0.65rem;">
+                                    @if ($term->is_active)
+                                        <span class="badge" style="background: #e6f4ea; color: #137333;">{{ __('messages.active_badge') }}</span>
+                                    @else
+                                        <span class="badge" style="background: #f1f5f9; color: #64748b;">{{ __('messages.archived_term_badge') }}</span>
+                                    @endif
+                                </td>
+                                <td style="padding: 0.65rem; text-align: right; white-space: nowrap;">
+                                    @if (!$term->is_active)
+                                        <form action="{{ route('admin.academic-terms.activate', $term) }}" method="POST" onsubmit="return confirm('{{ __('messages.term_switch_confirm') }}');" style="display: inline;">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="btn btn-sm" style="background: #34a853; color: #ffffff; border-radius: 4px; padding: 0.28rem 0.65rem; font-size: 0.78rem; margin-right: 4px;">
+                                                {{ __('messages.activate_term') }}
+                                            </button>
+                                        </form>
+                                        @if ($term->schedules_count === 0)
+                                            <form action="{{ route('admin.academic-terms.destroy', $term) }}" method="POST" onsubmit="return confirm('{{ __('messages.confirm_delete') }}');" style="display: inline;">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm" style="background: #ea4335; color: #ffffff; border-radius: 4px; padding: 0.28rem 0.65rem; font-size: 0.78rem;">
+                                                    {{ __('messages.delete') }}
+                                                </button>
+                                            </form>
+                                        @endif
+                                    @else
+                                        <span style="font-size: 0.78rem; color: #137333; font-weight: 600;">{{ __('messages.active_badge') }}</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" style="padding: 1.5rem; text-align: center; color: #94a3b8;">
+                                    {{ __('messages.empty_data') }}
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <!-- Section Header with Title, Filter & Add New Button -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
             <div>
@@ -952,10 +1176,20 @@
             </div>
 
             <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-                <!-- Filter by Class and Day -->
-                <form action="{{ route('admin.dashboard') }}" method="GET" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <!-- Filter by Term, Class, and Day -->
+                <form action="{{ route('admin.dashboard') }}" method="GET" style="display: flex; gap: 0.5rem; flex-wrap: wrap; max-width: 100%;">
                     <input type="hidden" name="tab" value="schedules">
-                    <select name="schedule_class_id" class="form-control" style="width: 160px; font-size: 0.85rem;">
+                    @if ($academicTerms->isNotEmpty())
+                        <select name="schedule_term_id" class="form-control" style="width: 195px; max-width: 100%; font-size: 0.85rem;">
+                            <option value="all" {{ $selectedScheduleTermParam === 'all' ? 'selected' : '' }}>-- {{ __('messages.all_terms') }} --</option>
+                            @foreach ($academicTerms as $term)
+                                <option value="{{ $term->id }}" {{ (string) $selectedScheduleTermParam === (string) $term->id ? 'selected' : '' }}>
+                                    {{ $term->display_name }} @if($term->is_active) ({{ __('messages.active_badge') }}) @endif
+                                </option>
+                            @endforeach
+                        </select>
+                    @endif
+                    <select name="schedule_class_id" class="form-control" style="width: 160px; max-width: 100%; font-size: 0.85rem;">
                         <option value="">-- គ្រប់ថ្នាក់ --</option>
                         @foreach ($classes as $c)
                             <option value="{{ $c->id }}" {{ request('schedule_class_id') == $c->id ? 'selected' : '' }}>
@@ -963,7 +1197,7 @@
                             </option>
                         @endforeach
                     </select>
-                    <select name="schedule_day" class="form-control" style="width: 140px; font-size: 0.85rem;">
+                    <select name="schedule_day" class="form-control" style="width: 140px; max-width: 100%; font-size: 0.85rem;">
                         <option value="">-- គ្រប់ថ្ងៃ --</option>
                         @foreach ($days as $d)
                             <option value="{{ $d }}" {{ request('schedule_day') == $d ? 'selected' : '' }}>
@@ -972,16 +1206,16 @@
                         @endforeach
                     </select>
                     <button type="submit" class="btn btn-secondary btn-sm">ចម្រាញ់</button>
-                    @if (request()->hasAny(['schedule_class_id', 'schedule_day']))
+                    @if (request()->hasAny(['schedule_term_id', 'schedule_class_id', 'schedule_day']))
                         <a href="{{ route('admin.dashboard') }}#schedules" class="btn btn-sm" style="background: #e2e8f0; color: #475569;">កំណត់ឡើងវិញ</a>
                     @endif
                 </form>
 
-                <a href="{{ route('schedules.print', array_filter(['class_id' => request('schedule_class_id'), 'day_of_week' => request('schedule_day')])) }}" target="_blank" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+                <a href="{{ route('schedules.print', array_filter(['term_id' => $selectedScheduleTermParam !== '' ? $selectedScheduleTermParam : null, 'class_id' => request('schedule_class_id'), 'day_of_week' => request('schedule_day')])) }}" target="_blank" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
                     <span>{{ __('messages.print_schedule') }}</span>
                 </a>
 
-                <a href="{{ route('admin.schedules.export', array_filter(['schedule_class_id' => request('schedule_class_id'), 'schedule_day' => request('schedule_day')])) }}" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
+                <a href="{{ route('admin.schedules.export', array_filter(['schedule_term_id' => $selectedScheduleTermParam !== '' ? $selectedScheduleTermParam : null, 'schedule_class_id' => request('schedule_class_id'), 'schedule_day' => request('schedule_day')])) }}" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 6px;">
                     <span>{{ __('messages.export_csv') }}</span>
                 </a>
 
@@ -1014,6 +1248,18 @@
 
             <form action="{{ route('admin.schedules.store') }}" method="POST">
                 @csrf
+                @if ($academicTerms->isNotEmpty())
+                    <div class="form-group" style="margin-bottom: 0.75rem;">
+                        <label for="sch_term_id" class="form-label">{{ __('messages.academic_term') }}</label>
+                        <select name="academic_term_id" id="sch_term_id" class="form-control">
+                            @foreach ($academicTerms as $term)
+                                <option value="{{ $term->id }}" {{ old('academic_term_id', $selectedScheduleTermId ?? $activeTerm?->id) == $term->id ? 'selected' : '' }}>
+                                    {{ $term->display_name }} @if($term->is_active) ({{ __('messages.active_badge') }}) @endif
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
                     <div class="form-group">
                         <label for="sch_class_id" class="form-label">{{ __('messages.classes') }} *</label>
@@ -1123,6 +1369,18 @@
             <form id="edit-schedule-form" action="#" method="POST">
                 @csrf
                 @method('PUT')
+                @if ($academicTerms->isNotEmpty())
+                    <div class="form-group" style="margin-bottom: 0.75rem;">
+                        <label for="edit_sch_term_id" class="form-label">{{ __('messages.academic_term') }}</label>
+                        <select name="academic_term_id" id="edit_sch_term_id" class="form-control">
+                            @foreach ($academicTerms as $term)
+                                <option value="{{ $term->id }}">
+                                    {{ $term->display_name }} @if($term->is_active) ({{ __('messages.active_badge') }}) @endif
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
                     <div class="form-group">
                         <label for="edit_sch_class_id" class="form-label">{{ __('messages.classes') }} *</label>
@@ -1253,6 +1511,9 @@
                                     <strong>{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</strong>
                                     <div style="font-size: 0.78rem; color: #64748b;">
                                         {{ $sch->schoolClass->department->code ?? '' }}
+                                        @if ($sch->academicTerm)
+                                            · <span class="badge" style="background: #f1f5f9; color: #475569; font-size: 0.72rem;">{{ $sch->academicTerm->display_name }}</span>
+                                        @endif
                                     </div>
                                 </td>
                                 <td style="padding: 0.75rem; font-weight: 600; color: #1e293b;">
@@ -1270,6 +1531,7 @@
                                         class="btn btn-sm edit-schedule-btn"
                                         style="background: #f59e0b; color: #ffffff; border-radius: 4px; padding: 0.3rem 0.65rem; font-size: 0.8rem; margin-right: 4px;"
                                         data-action="{{ route('admin.schedules.update', $sch) }}"
+                                        data-term-id="{{ $sch->academic_term_id ?? '' }}"
                                         data-class-id="{{ $sch->class_id }}"
                                         data-teacher-id="{{ $sch->teacher_id }}"
                                         data-subject="{{ $sch->subject }}"
@@ -1735,6 +1997,10 @@ document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.edit-schedule-btn').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 editForm.action = btn.dataset.action;
+                const editTermSelect = document.getElementById('edit_sch_term_id');
+                if (editTermSelect) {
+                    editTermSelect.value = btn.dataset.termId || '';
+                }
                 document.getElementById('edit_sch_class_id').value = btn.dataset.classId || '';
                 document.getElementById('edit_sch_teacher_id').value = btn.dataset.teacherId || '';
                 document.getElementById('edit_sch_subject').value = btn.dataset.subject || '';
@@ -1773,6 +2039,51 @@ document.addEventListener('DOMContentLoaded', function () {
                 const base = link.dataset.baseUrl;
                 link.href = classId ? (base + '?class_id=' + encodeURIComponent(classId)) : base;
             });
+        });
+    }
+
+    const bulkActionSelect = document.getElementById('bulk_student_action');
+    const bulkTargetWrapper = document.getElementById('bulk_target_class_wrapper');
+    const bulkTargetSelect = document.getElementById('bulk_target_class_id');
+    if (bulkActionSelect && bulkTargetWrapper && bulkTargetSelect) {
+        const togglePromoteTarget = function () {
+            const isPromote = bulkActionSelect.value === 'promote';
+            bulkTargetWrapper.style.display = isPromote ? 'block' : 'none';
+            bulkTargetSelect.required = isPromote;
+            if (!isPromote) {
+                bulkTargetSelect.value = '';
+            }
+        };
+        togglePromoteTarget();
+        bulkActionSelect.addEventListener('change', togglePromoteTarget);
+    }
+
+    const transferCard = document.getElementById('transfer-student-card');
+    const transferForm = document.getElementById('transfer-student-form');
+    const transferNameDisplay = document.getElementById('transfer-student-name-display');
+    const transferClassSelect = document.getElementById('transfer_student_class_id');
+    if (transferCard && transferForm) {
+        document.querySelectorAll('.transfer-student-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                transferForm.action = btn.dataset.action;
+                if (transferNameDisplay) {
+                    transferNameDisplay.textContent = btn.dataset.studentName || '';
+                }
+                if (transferClassSelect) {
+                    transferClassSelect.value = btn.dataset.currentClassId || '';
+                }
+                transferCard.style.display = 'block';
+                transferCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+        });
+
+        ['close-transfer-student-btn', 'cancel-transfer-student-btn'].forEach(function (id) {
+            const closeBtn = document.getElementById(id);
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function () {
+                    transferCard.style.display = 'none';
+                });
+            }
         });
     }
 });

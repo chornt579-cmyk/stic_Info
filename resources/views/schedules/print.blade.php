@@ -122,6 +122,9 @@
         <header class="doc-header">
             <h1>{{ __('messages.institute_name') }}</h1>
             <p><strong>{{ __('messages.printable_timetable_title') }}</strong> — {{ $subtitle }}</p>
+            @if (isset($selectedTerm) && $selectedTerm)
+                <p><strong>{{ __('messages.academic_term') }}:</strong> {{ $selectedTerm->display_name }}</p>
+            @endif
             <p>{{ __('messages.printed_at') }}: {{ now()->timezone('Asia/Phnom_Penh')->format('d/m/Y H:i') }}</p>
         </header>
 

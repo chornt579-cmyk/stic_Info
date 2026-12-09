@@ -1,0 +1,535 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AcademicTerm;
+use App\Models\Department;
+use App\Models\Room;
+use App\Models\Schedule;
+use App\Models\SchoolClass;
+use App\Models\User;
+use App\Services\TimetableConflictService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+
+class StudentPromotionAndAcademicTermsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected User $admin;
+    protected User $teacher;
+    protected User $student1;
+    protected User $student2;
+    protected Department $itDept;
+    protected Department $ceDept;
+    protected SchoolClass $itYear1;
+    protected SchoolClass $itYear2;
+    protected SchoolClass $ceYear1;
+    protected Room $room1;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->itDept = Department::create([
+            'name' => 'Information Technology',
+            'name_kh' => 'បច្ចេកវិទ្យាព័ត៌មាន',
+            'code' => 'IT',
+        ]);
+
+        $this->ceDept = Department::create([
+            'name' => 'Civil Engineering',
+            'name_kh' => 'វិស្វកម្មសំណង់',
+            'code' => 'CE',
+        ]);
+
+        $this->itYear1 = SchoolClass::create([
+            'department_id' => $this->itDept->id,
+            'name' => 'IT Year 1 Morning',
+            'name_kh' => 'IT ឆ្នាំ១ ព្រឹក',
+            'year' => 1,
+            'shift' => 'morning',
+            'room' => '101',
+        ]);
+
+        $this->itYear2 = SchoolClass::create([
+            'department_id' => $this->itDept->id,
+            'name' => 'IT Year 2 Morning',
+            'name_kh' => 'IT ឆ្នាំ២ ព្រឹក',
+            'year' => 2,
+            'shift' => 'morning',
+            'room' => '102',
+        ]);
+
+        $this->ceYear1 = SchoolClass::create([
+            'department_id' => $this->ceDept->id,
+            'name' => 'CE Year 1 Afternoon',
+            'name_kh' => 'CE ឆ្នាំ១ រសៀល',
+            'year' => 1,
+            'shift' => 'afternoon',
+            'room' => '201',
+        ]);
+
+        $this->room1 = Room::create([
+            'name' => 'Lab 101',
+            'building' => 'Building A',
+            'room_type' => 'lab',
+            'capacity' => 35,
+        ]);
+
+        $this->admin = User::forceCreate([
+            'name' => 'Admin Promo',
+            'email' => 'admin.promo@stic.edu.kh',
+            'password' => Hash::make('password123'),
+            'role' => 'admin',
+            'status' => 'active',
+            'approved_at' => now(),
+        ]);
+
+        $this->teacher = User::forceCreate([
+            'name' => 'Teacher Sokha',
+            'email' => 'teacher.sokha@stic.edu.kh',
+            'password' => Hash::make('password123'),
+            'role' => 'teacher',
+            'status' => 'active',
+            'department_id' => $this->itDept->id,
+            'approved_at' => now(),
+        ]);
+
+        $this->student1 = User::forceCreate([
+            'name' => 'Student One',
+            'email' => 'student1.promo@stic.edu.kh',
+            'password' => Hash::make('password123'),
+            'role' => 'student',
+            'status' => 'active',
+            'department_id' => $this->itDept->id,
+            'class_id' => $this->itYear1->id,
+        ]);
+
+        $this->student2 = User::forceCreate([
+            'name' => 'Student Two',
+            'email' => 'student2.promo@stic.edu.kh',
+            'password' => Hash::make('password123'),
+            'role' => 'student',
+            'status' => 'active',
+            'department_id' => $this->itDept->id,
+            'class_id' => $this->itYear1->id,
+        ]);
+    }
+
+    public function test_admin_can_bulk_promote_students_to_target_class_and_sync_department_with_audit_log(): void
+    {
+        $otherClassStudent = User::forceCreate([
+            'name' => 'Other Class Student',
+            'email' => 'other.promo@stic.edu.kh',
+            'password' => Hash::make('password123'),
+            'role' => 'student',
+            'status' => 'active',
+            'department_id' => $this->ceDept->id,
+            'class_id' => $this->ceYear1->id,
+        ]);
+
+        Schedule::create([
+            'class_id' => $this->itYear1->id,
+            'teacher_id' => $this->teacher->id,
+            'room_id' => $this->room1->id,
+            'subject' => 'Year 1 Intro Subject',
+            'day_of_week' => 'monday',
+            'shift' => 'morning',
+            'start_time' => '08:00',
+            'end_time' => '10:00',
+        ]);
+
+        Schedule::create([
+            'class_id' => $this->itYear2->id,
+            'teacher_id' => $this->teacher->id,
+            'room_id' => $this->room1->id,
+            'subject' => 'Year 2 Advanced Laravel',
+            'day_of_week' => 'tuesday',
+            'shift' => 'morning',
+            'start_time' => '08:00',
+            'end_time' => '10:00',
+        ]);
+
+        $response = $this->actingAs($this->admin)->post(route('admin.students.bulk-class-action'), [
+            'class_id' => $this->itYear1->id,
+            'action' => 'promote',
+            'target_class_id' => $this->itYear2->id,
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+        $response->assertSessionHas('active_tab', 'students');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $this->student1->id,
+            'class_id' => $this->itYear2->id,
+            'department_id' => $this->itDept->id,
+            'status' => 'active',
+        ]);
+        $this->assertDatabaseHas('users', [
+            'id' => $this->student2->id,
+            'class_id' => $this->itYear2->id,
+            'department_id' => $this->itDept->id,
+            'status' => 'active',
+        ]);
+        $this->assertDatabaseHas('users', [
+            'id' => $otherClassStudent->id,
+            'class_id' => $this->ceYear1->id,
+            'department_id' => $this->ceDept->id,
+        ]);
+        $this->assertDatabaseHas('users', [
+            'id' => $this->teacher->id,
+            'status' => 'active',
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'students.bulk_promote',
+            'user_id' => $this->admin->id,
+        ]);
+
+        // Promoted student immediately sees Year 2 timetable instead of Year 1 timetable
+        $studentDashboard = $this->actingAs($this->student1->fresh())->get(route('student.dashboard'));
+        $studentDashboard->assertOk();
+        $studentDashboard->assertSee('Year 2 Advanced Laravel');
+        $studentDashboard->assertDontSee('Year 1 Intro Subject');
+    }
+
+    public function test_bulk_promote_rejects_same_source_and_target_class_and_blocks_non_admins(): void
+    {
+        $this->actingAs($this->student1)->post(route('admin.students.bulk-class-action'), [
+            'class_id' => $this->itYear1->id,
+            'action' => 'promote',
+            'target_class_id' => $this->itYear2->id,
+        ])->assertForbidden();
+
+        $this->actingAs($this->teacher)->post(route('admin.students.bulk-class-action'), [
+            'class_id' => $this->itYear1->id,
+            'action' => 'promote',
+            'target_class_id' => $this->itYear2->id,
+        ])->assertForbidden();
+
+        $sameClassRes = $this->actingAs($this->admin)->post(route('admin.students.bulk-class-action'), [
+            'class_id' => $this->itYear1->id,
+            'action' => 'promote',
+            'target_class_id' => $this->itYear1->id,
+        ]);
+        $sameClassRes->assertSessionHasErrors('target_class_id');
+
+        $missingTargetRes = $this->actingAs($this->admin)->post(route('admin.students.bulk-class-action'), [
+            'class_id' => $this->itYear1->id,
+            'action' => 'promote',
+        ]);
+        $missingTargetRes->assertSessionHasErrors('target_class_id');
+
+        $emptySourceRes = $this->actingAs($this->admin)->post(route('admin.students.bulk-class-action'), [
+            'class_id' => $this->itYear2->id,
+            'action' => 'promote',
+            'target_class_id' => $this->ceYear1->id,
+        ]);
+        $emptySourceRes->assertRedirect();
+        $emptySourceRes->assertSessionHas('error');
+    }
+
+    public function test_admin_can_transfer_individual_student_class_and_guards_non_students(): void
+    {
+        $this->actingAs($this->student1)->patch(route('admin.students.transfer-class', $this->student1), [
+            'class_id' => $this->ceYear1->id,
+        ])->assertForbidden();
+
+        $transferRes = $this->actingAs($this->admin)->patch(route('admin.students.transfer-class', $this->student1), [
+            'class_id' => $this->ceYear1->id,
+        ]);
+        $transferRes->assertRedirect();
+        $transferRes->assertSessionHas('success');
+        $transferRes->assertSessionHas('active_tab', 'students');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $this->student1->id,
+            'class_id' => $this->ceYear1->id,
+            'department_id' => $this->ceDept->id,
+        ]);
+        // Student 2 stays in IT Year 1
+        $this->assertDatabaseHas('users', [
+            'id' => $this->student2->id,
+            'class_id' => $this->itYear1->id,
+            'department_id' => $this->itDept->id,
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'student.class_transferred',
+            'model_id' => $this->student1->id,
+        ]);
+
+        // Transferring to the same class returns error
+        $sameRes = $this->actingAs($this->admin)->patch(route('admin.students.transfer-class', $this->student1), [
+            'class_id' => $this->ceYear1->id,
+        ]);
+        $sameRes->assertRedirect();
+        $sameRes->assertSessionHas('error');
+
+        // Transferring a teacher account is rejected
+        $teacherRes = $this->actingAs($this->admin)->patch(route('admin.students.transfer-class', $this->teacher), [
+            'class_id' => $this->ceYear1->id,
+        ]);
+        $teacherRes->assertRedirect();
+        $teacherRes->assertSessionHas('error');
+    }
+
+    public function test_admin_can_create_activate_and_delete_academic_terms_with_guards(): void
+    {
+        $this->actingAs($this->student1)->post(route('admin.academic-terms.store'), [
+            'academic_year' => '2025-2026',
+            'semester' => 1,
+        ])->assertForbidden();
+
+        // First term created automatically becomes active when no active term exists
+        $createTerm1 = $this->actingAs($this->admin)->post(route('admin.academic-terms.store'), [
+            'academic_year' => '2025-2026',
+            'semester' => 1,
+            'name' => '2025-2026 — Semester 1',
+            'name_kh' => 'ឆ្នាំសិក្សា 2025-2026 — ឆមាសទី ១',
+            'start_date' => '2025-11-01',
+            'end_date' => '2026-03-31',
+        ]);
+        $createTerm1->assertRedirect();
+        $createTerm1->assertSessionHas('success');
+
+        $term1 = AcademicTerm::where('academic_year', '2025-2026')->where('semester', 1)->firstOrFail();
+        $this->assertTrue($term1->is_active);
+
+        // Duplicate (academic_year, semester) rejected
+        $dupRes = $this->actingAs($this->admin)->post(route('admin.academic-terms.store'), [
+            'academic_year' => '2025-2026',
+            'semester' => 1,
+        ]);
+        $dupRes->assertSessionHasErrors('semester');
+
+        // Create second term (inactive)
+        $createTerm2 = $this->actingAs($this->admin)->post(route('admin.academic-terms.store'), [
+            'academic_year' => '2025-2026',
+            'semester' => 2,
+            'name' => '2025-2026 — Semester 2',
+            'name_kh' => 'ឆ្នាំសិក្សា 2025-2026 — ឆមាសទី ២',
+        ]);
+        $createTerm2->assertSessionHas('success');
+
+        $term2 = AcademicTerm::where('academic_year', '2025-2026')->where('semester', 2)->firstOrFail();
+        $this->assertFalse($term2->is_active);
+
+        // Cannot delete active term1
+        $deleteActiveRes = $this->actingAs($this->admin)->delete(route('admin.academic-terms.destroy', $term1));
+        $deleteActiveRes->assertSessionHas('error');
+        $this->assertDatabaseHas('academic_terms', ['id' => $term1->id, 'deleted_at' => null]);
+
+        // Attach a schedule to inactive term2 -> deleting term2 must be blocked
+        $sch = Schedule::create([
+            'academic_term_id' => $term2->id,
+            'class_id' => $this->itYear1->id,
+            'teacher_id' => $this->teacher->id,
+            'room_id' => $this->room1->id,
+            'subject' => 'Term 2 Subject',
+            'day_of_week' => 'monday',
+            'shift' => 'morning',
+            'start_time' => '08:00',
+            'end_time' => '10:00',
+        ]);
+
+        $deleteWithSchedulesRes = $this->actingAs($this->admin)->delete(route('admin.academic-terms.destroy', $term2));
+        $deleteWithSchedulesRes->assertSessionHas('error');
+        $this->assertDatabaseHas('academic_terms', ['id' => $term2->id, 'deleted_at' => null]);
+
+        // Activate term2 -> term1 becomes inactive automatically
+        $activateRes = $this->actingAs($this->admin)->patch(route('admin.academic-terms.activate', $term2));
+        $activateRes->assertSessionHas('success');
+        $this->assertFalse($term1->fresh()->is_active);
+        $this->assertTrue($term2->fresh()->is_active);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'academic_term.activated',
+            'model_id' => $term2->id,
+        ]);
+
+        // Empty inactive term1 can now be deleted cleanly
+        $deleteTerm1Res = $this->actingAs($this->admin)->delete(route('admin.academic-terms.destroy', $term1));
+        $deleteTerm1Res->assertSessionHas('success');
+        $this->assertSoftDeleted('academic_terms', ['id' => $term1->id]);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'academic_term.deleted',
+        ]);
+
+        // Clean up unused variable warning check
+        $this->assertNotNull($sch->id);
+    }
+
+    public function test_timetable_conflict_engine_scopes_conflicts_by_academic_term(): void
+    {
+        $term1 = AcademicTerm::create([
+            'academic_year' => '2025-2026',
+            'semester' => 1,
+            'name' => '2025-2026 — Semester 1',
+        ]);
+        $term2 = AcademicTerm::create([
+            'academic_year' => '2025-2026',
+            'semester' => 2,
+            'name' => '2025-2026 — Semester 2',
+        ]);
+
+        /** @var TimetableConflictService $service */
+        $service = app(TimetableConflictService::class);
+
+        // Slot in Term 1: Teacher, Class, Room on Monday 08:00-10:00
+        $slotTerm1 = $service->createScheduleSafely([
+            'academic_term_id' => $term1->id,
+            'class_id' => $this->itYear1->id,
+            'teacher_id' => $this->teacher->id,
+            'room_id' => $this->room1->id,
+            'subject' => 'Web Dev Sem 1',
+            'day_of_week' => 'monday',
+            'shift' => 'morning',
+            'start_time' => '08:00',
+            'end_time' => '10:00',
+        ]);
+        $this->assertNotNull($slotTerm1->id);
+
+        // Exact same Teacher, Class, Room, Monday 08:00-10:00 in Term 2 MUST SUCCEED
+        $slotTerm2 = $service->createScheduleSafely([
+            'academic_term_id' => $term2->id,
+            'class_id' => $this->itYear1->id,
+            'teacher_id' => $this->teacher->id,
+            'room_id' => $this->room1->id,
+            'subject' => 'Web Dev Sem 2',
+            'day_of_week' => 'monday',
+            'shift' => 'morning',
+            'start_time' => '08:00',
+            'end_time' => '10:00',
+        ]);
+        $this->assertNotNull($slotTerm2->id);
+
+        // Overlapping slot inside the SAME Term 2 MUST FAIL
+        $this->expectException(ValidationException::class);
+
+        $service->createScheduleSafely([
+            'academic_term_id' => $term2->id,
+            'class_id' => $this->itYear2->id,
+            'teacher_id' => $this->teacher->id,
+            'room_id' => $this->room1->id,
+            'subject' => 'Overlap Sem 2',
+            'day_of_week' => 'monday',
+            'shift' => 'morning',
+            'start_time' => '09:00',
+            'end_time' => '11:00',
+        ]);
+    }
+
+    public function test_student_teacher_print_and_csv_export_respect_active_and_selected_academic_term(): void
+    {
+        $term1 = AcademicTerm::activateTerm(AcademicTerm::create([
+            'academic_year' => '2025-2026',
+            'semester' => 1,
+            'name' => '2025-2026 — Semester 1',
+            'name_kh' => 'ឆ្នាំសិក្សា 2025-2026 — ឆមាសទី ១',
+        ]));
+
+        $term2 = AcademicTerm::create([
+            'academic_year' => '2025-2026',
+            'semester' => 2,
+            'name' => '2025-2026 — Semester 2',
+            'name_kh' => 'ឆ្នាំសិក្សា 2025-2026 — ឆមាសទី ២',
+        ]);
+
+        Schedule::create([
+            'academic_term_id' => $term1->id,
+            'class_id' => $this->itYear1->id,
+            'teacher_id' => $this->teacher->id,
+            'room_id' => $this->room1->id,
+            'subject' => 'Subject Sem 1',
+            'day_of_week' => 'monday',
+            'shift' => 'morning',
+            'start_time' => '08:00',
+            'end_time' => '10:00',
+        ]);
+
+        Schedule::create([
+            'academic_term_id' => $term2->id,
+            'class_id' => $this->itYear1->id,
+            'teacher_id' => $this->teacher->id,
+            'room_id' => $this->room1->id,
+            'subject' => 'Subject Sem 2',
+            'day_of_week' => 'wednesday',
+            'shift' => 'morning',
+            'start_time' => '08:00',
+            'end_time' => '10:00',
+        ]);
+
+        // With Term 1 active: Student, Teacher, Print, and CSV show only Term 1
+        $this->actingAs($this->student1)->get(route('student.dashboard'))
+            ->assertOk()
+            ->assertSee('Subject Sem 1')
+            ->assertDontSee('Subject Sem 2');
+
+        $this->actingAs($this->teacher)->get(route('teacher.dashboard'))
+            ->assertOk()
+            ->assertSee('Subject Sem 1')
+            ->assertDontSee('Subject Sem 2');
+
+        $this->actingAs($this->student1)->get(route('schedules.print'))
+            ->assertOk()
+            ->assertSee('Subject Sem 1')
+            ->assertDontSee('Subject Sem 2');
+
+        $csvTerm1 = $this->actingAs($this->admin)->get(route('admin.schedules.export'))->streamedContent();
+        $this->assertStringContainsString('Subject Sem 1', $csvTerm1);
+        $this->assertStringNotContainsString('Subject Sem 2', $csvTerm1);
+
+        // Activate Term 2 -> Dashboards, Print, and CSV automatically switch to Term 2
+        $this->actingAs($this->admin)->patch(route('admin.academic-terms.activate', $term2))->assertSessionHas('success');
+
+        $this->actingAs($this->student1)->get(route('student.dashboard'))
+            ->assertOk()
+            ->assertSee('Subject Sem 2')
+            ->assertDontSee('Subject Sem 1');
+
+        $this->actingAs($this->teacher)->get(route('teacher.dashboard'))
+            ->assertOk()
+            ->assertSee('Subject Sem 2')
+            ->assertDontSee('Subject Sem 1');
+
+        $this->actingAs($this->student1)->get(route('schedules.print'))
+            ->assertOk()
+            ->assertSee('Subject Sem 2')
+            ->assertDontSee('Subject Sem 1');
+
+        $csvTerm2 = $this->actingAs($this->admin)->get(route('admin.schedules.export'))->streamedContent();
+        $this->assertStringContainsString('Subject Sem 2', $csvTerm2);
+        $this->assertStringNotContainsString('Subject Sem 1', $csvTerm2);
+
+        // Historical term inspection via ?term_id=term1->id works cleanly
+        $this->actingAs($this->student1)->get(route('student.dashboard', ['term_id' => $term1->id]))
+            ->assertOk()
+            ->assertSee('Subject Sem 1')
+            ->assertDontSee('Subject Sem 2');
+    }
+
+    public function test_admin_dashboard_renders_without_forbidden_emojis_with_academic_terms_and_promotion_ui(): void
+    {
+        $term = AcademicTerm::activateTerm(AcademicTerm::create([
+            'academic_year' => '2025-2026',
+            'semester' => 1,
+            'name' => '2025-2026 — Semester 1',
+            'name_kh' => 'ឆ្នាំសិក្សា 2025-2026 — ឆមាសទី ១',
+        ]));
+
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+
+        $response->assertOk();
+        $response->assertSee($term->display_name);
+        $response->assertSee('value="promote"', false);
+        $response->assertSee('transfer-student-btn', false);
+        $response->assertSee('manage-terms-card', false);
+
+        $forbiddenEmojis = ['🛠', '⏳', '📁', '🏫', '🎓', '🚪', '📜', '➕'];
+        foreach ($forbiddenEmojis as $emoji) {
+            $response->assertDontSee($emoji);
+        }
+    }
+}

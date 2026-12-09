@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AcademicTerm;
 use App\Models\Announcement;
 use App\Models\AuditLog;
 use App\Models\Schedule;
@@ -14,11 +15,20 @@ class StudentController extends Controller
     /**
      * Display the Student Portal dashboard.
      */
-    public function dashboard()
+    public function dashboard(Request $request)
     {
         /** @var User $user */
         $user = Auth::user();
         $user->loadMissing(['department', 'schoolClass.department']);
+
+        $academicTerms = AcademicTerm::orderByDesc('is_active')
+            ->orderByDesc('academic_year')
+            ->orderByDesc('semester')
+            ->get();
+        $activeTerm = $academicTerms->firstWhere('is_active', true);
+        $selectedTerm = $request->filled('term_id')
+            ? ($academicTerms->firstWhere('id', $request->integer('term_id')) ?? $activeTerm)
+            : $activeTerm;
 
         // Standardized 7 days of the week (Monday to Sunday)
         $days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
@@ -32,8 +42,9 @@ class StudentController extends Controller
 
         if ($user->class_id) {
             // Eager load teacher with department to prevent N+1 queries
-            $schedules = Schedule::with(['teacher.department', 'roomRelation'])
+            $schedules = Schedule::with(['teacher.department', 'roomRelation', 'academicTerm'])
                 ->where('class_id', $user->class_id)
+                ->forTerm($selectedTerm?->id)
                 ->orderByRaw("CASE day_of_week
                     WHEN 'monday' THEN 1
                     WHEN 'tuesday' THEN 2
@@ -87,6 +98,9 @@ class StudentController extends Controller
             'user',
             'days',
             'today',
+            'academicTerms',
+            'activeTerm',
+            'selectedTerm',
             'schedules',
             'todaySchedules',
             'schedulesByDay',

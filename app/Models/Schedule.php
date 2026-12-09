@@ -11,6 +11,7 @@ class Schedule extends Model
     use HasFactory;
 
     protected $fillable = [
+        'academic_term_id',
         'class_id',
         'teacher_id',
         'room_id',
@@ -21,6 +22,20 @@ class Schedule extends Model
         'start_time',
         'end_time',
     ];
+
+    public function academicTerm(): BelongsTo
+    {
+        return $this->belongsTo(AcademicTerm::class, 'academic_term_id');
+    }
+
+    public function scopeForTerm($query, ?int $termId)
+    {
+        if ($termId !== null) {
+            return $query->where('academic_term_id', $termId);
+        }
+
+        return $query;
+    }
 
     public function schoolClass(): BelongsTo
     {

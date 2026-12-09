@@ -21,10 +21,10 @@ class TimetableConflictService
         return DB::transaction(function () use ($data, $ignoreScheduleId) {
             $this->validateTimeRange($data);
 
-            // Pessimistic row locking on schedules for this day of week to prevent race conditions
-            Schedule::where('day_of_week', $data['day_of_week'])
-                ->lockForUpdate()
-                ->get();
+            // Pessimistic row locking on schedules for this day of week and term to prevent race conditions
+            $lockQuery = Schedule::where('day_of_week', $data['day_of_week']);
+            $this->applyTermScope($lockQuery, $data['academic_term_id'] ?? null);
+            $lockQuery->lockForUpdate()->get();
 
             $this->detectConflicts($data, $ignoreScheduleId);
 
@@ -45,15 +45,31 @@ class TimetableConflictService
         return DB::transaction(function () use ($schedule, $data) {
             $this->validateTimeRange($data);
 
-            Schedule::where('day_of_week', $data['day_of_week'])
-                ->lockForUpdate()
-                ->get();
+            if (!array_key_exists('academic_term_id', $data)) {
+                $data['academic_term_id'] = $schedule->academic_term_id;
+            }
+
+            $lockQuery = Schedule::where('day_of_week', $data['day_of_week']);
+            $this->applyTermScope($lockQuery, $data['academic_term_id']);
+            $lockQuery->lockForUpdate()->get();
 
             $this->detectConflicts($data, $schedule->id);
 
             $schedule->update($data);
             return $schedule;
         });
+    }
+
+    /**
+     * Scope a schedule conflict query to the matching academic term (or legacy null term).
+     */
+    protected function applyTermScope($query, mixed $termId): void
+    {
+        if ($termId !== null && $termId !== '') {
+            $query->where('academic_term_id', (int) $termId);
+        } else {
+            $query->whereNull('academic_term_id');
+        }
     }
 
     /**
@@ -90,6 +106,7 @@ class TimetableConflictService
         $classId = $data['class_id'];
         $dayOfWeek = $data['day_of_week'];
         $shift = $data['shift'];
+        $termId = $data['academic_term_id'] ?? null;
         $roomId = $data['room_id'] ?? null;
         $roomName = $data['room'] ?? null;
         $newStart = $data['start_time'] ?? null;
@@ -113,10 +130,11 @@ class TimetableConflictService
         };
 
         // 1. TEACHER CONFLICT CHECK
-        $teacherConflict = Schedule::where('teacher_id', $teacherId)
+        $teacherQuery = Schedule::where('teacher_id', $teacherId)
             ->where('day_of_week', $dayOfWeek)
-            ->when($ignoreScheduleId, fn($q) => $q->where('id', '!=', $ignoreScheduleId))
-            ->where($timeOverlapQuery)
+            ->when($ignoreScheduleId, fn($q) => $q->where('id', '!=', $ignoreScheduleId));
+        $this->applyTermScope($teacherQuery, $termId);
+        $teacherConflict = $teacherQuery->where($timeOverlapQuery)
             ->with(['schoolClass', 'teacher'])
             ->first();
 
@@ -132,10 +150,11 @@ class TimetableConflictService
         }
 
         // 2. CLASS CONFLICT CHECK
-        $classConflict = Schedule::where('class_id', $classId)
+        $classQuery = Schedule::where('class_id', $classId)
             ->where('day_of_week', $dayOfWeek)
-            ->when($ignoreScheduleId, fn($q) => $q->where('id', '!=', $ignoreScheduleId))
-            ->where($timeOverlapQuery)
+            ->when($ignoreScheduleId, fn($q) => $q->where('id', '!=', $ignoreScheduleId));
+        $this->applyTermScope($classQuery, $termId);
+        $classConflict = $classQuery->where($timeOverlapQuery)
             ->with(['schoolClass', 'teacher'])
             ->first();
 
@@ -151,9 +170,10 @@ class TimetableConflictService
 
         // 3. ROOM CONFLICT CHECK
         if ($roomId || $roomName) {
-            $roomConflict = Schedule::where('day_of_week', $dayOfWeek)
-                ->when($ignoreScheduleId, fn($q) => $q->where('id', '!=', $ignoreScheduleId))
-                ->where(function ($q) use ($roomId, $roomName) {
+            $roomQuery = Schedule::where('day_of_week', $dayOfWeek)
+                ->when($ignoreScheduleId, fn($q) => $q->where('id', '!=', $ignoreScheduleId));
+            $this->applyTermScope($roomQuery, $termId);
+            $roomConflict = $roomQuery->where(function ($q) use ($roomId, $roomName) {
                     if ($roomId) {
                         $q->where('room_id', $roomId);
                     }

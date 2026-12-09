@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AcademicTerm;
 use App\Models\AuditLog;
 use App\Models\Schedule;
 use App\Models\SchoolClass;
@@ -37,8 +38,18 @@ class ScheduleExportController extends Controller
             abort(403, __('messages.account_not_active') ?? 'Account is not active.');
         }
 
-        $query = Schedule::with(['schoolClass.department', 'teacher', 'roomRelation']);
+        $query = Schedule::with(['schoolClass.department', 'teacher', 'roomRelation', 'academicTerm']);
         $subtitle = '';
+
+        if ($user->isAdmin() && $request->query('term_id') === 'all') {
+            $selectedTerm = null;
+        } elseif ($request->filled('term_id')) {
+            $selectedTerm = AcademicTerm::find($request->integer('term_id')) ?? AcademicTerm::active();
+        } else {
+            $selectedTerm = AcademicTerm::active();
+        }
+
+        $query->forTerm($selectedTerm?->id);
 
         if ($user->isStudent()) {
             $query->where('class_id', $user->class_id ?? 0);
@@ -81,6 +92,7 @@ class ScheduleExportController extends Controller
             'schedulesByDay' => $schedulesByDay,
             'totalSchedules' => $schedules->count(),
             'subtitle' => $subtitle,
+            'selectedTerm' => $selectedTerm,
         ]);
     }
 
@@ -90,9 +102,23 @@ class ScheduleExportController extends Controller
      */
     public function exportCsv(Request $request): StreamedResponse
     {
-        $query = Schedule::with(['schoolClass.department', 'teacher', 'roomRelation']);
+        $query = Schedule::with(['schoolClass.department', 'teacher', 'roomRelation', 'academicTerm']);
 
         $filters = [];
+        if ($request->input('schedule_term_id') === 'all') {
+            $filters['academic_term_id'] = 'all';
+        } elseif ($request->filled('schedule_term_id')) {
+            $termId = $request->integer('schedule_term_id');
+            $query->where('academic_term_id', $termId);
+            $filters['academic_term_id'] = $termId;
+        } else {
+            $activeTerm = AcademicTerm::active();
+            if ($activeTerm) {
+                $query->where('academic_term_id', $activeTerm->id);
+                $filters['academic_term_id'] = $activeTerm->id;
+            }
+        }
+
         if ($request->filled('schedule_class_id')) {
             $query->where('class_id', $request->integer('schedule_class_id'));
             $filters['class_id'] = $request->integer('schedule_class_id');
@@ -118,6 +144,7 @@ class ScheduleExportController extends Controller
             fwrite($handle, "\xEF\xBB\xBF");
 
             fputcsv($handle, [
+                __('messages.academic_term'),
                 __('messages.day'),
                 __('messages.shift'),
                 __('messages.start_time'),
@@ -131,6 +158,7 @@ class ScheduleExportController extends Controller
 
             foreach ($schedules as $sch) {
                 fputcsv($handle, [
+                    $sch->academicTerm?->display_name ?? '-',
                     __('messages.' . $sch->day_of_week),
                     ucfirst($sch->shift),
                     $sch->start_time ? substr($sch->start_time, 0, 5) : '',

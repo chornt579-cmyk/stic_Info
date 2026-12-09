@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\SendTelegramNotificationJob;
+use App\Models\AcademicTerm;
 use App\Models\Announcement;
 use App\Models\AuditLog;
 use App\Models\Schedule;
@@ -16,17 +17,27 @@ class TeacherController extends Controller
     /**
      * Display the comprehensive Teacher Dashboard.
      */
-    public function dashboard()
+    public function dashboard(Request $request)
     {
         /** @var User $user */
         $user = Auth::user();
+
+        $academicTerms = AcademicTerm::orderByDesc('is_active')
+            ->orderByDesc('academic_year')
+            ->orderByDesc('semester')
+            ->get();
+        $activeTerm = $academicTerms->firstWhere('is_active', true);
+        $selectedTerm = $request->filled('term_id')
+            ? ($academicTerms->firstWhere('id', $request->integer('term_id')) ?? $activeTerm)
+            : $activeTerm;
 
         // 7 days in standardized order
         $days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
         // Teaching schedules with eager-loaded class and department (N+1 safe)
-        $schedules = Schedule::with(['schoolClass.department', 'roomRelation'])
+        $schedules = Schedule::with(['schoolClass.department', 'roomRelation', 'academicTerm'])
             ->where('teacher_id', $user->id)
+            ->forTerm($selectedTerm?->id)
             ->orderByRaw("CASE day_of_week
                 WHEN 'monday' THEN 1
                 WHEN 'tuesday' THEN 2
@@ -79,6 +90,9 @@ class TeacherController extends Controller
             'user',
             'days',
             'today',
+            'academicTerms',
+            'activeTerm',
+            'selectedTerm',
             'schedules',
             'todaySchedules',
             'schedulesByDay',
