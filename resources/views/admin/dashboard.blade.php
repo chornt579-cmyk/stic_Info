@@ -180,21 +180,6 @@
                     <table class="table" style="width: 100%; border-collapse: collapse;">
                         <thead>
                             <tr style="background: #fef2f2; border-bottom: 2px solid #fecaca; text-align: left;">
-                            <span>សំណើចុះឈ្មោះគ្រូបង្រៀនកំពុងរង់ចាំការអនុម័ត</span>
-                            <span class="badge badge-danger">{{ $pendingTeachers->count() }}</span>
-                        </h2>
-                        <p style="font-size: 0.85rem; color: #64748b; margin-top: 0.2rem;">
-                            ទាមទារការត្រួតពិនិត្យ និងអនុម័តដោយផ្ទាល់ពីអ្នកគ្រប់គ្រង មុនពេលគ្រូបង្រៀនអាចចូលប្រើប្រព័ន្ធ
-                        </p>
-                    </div>
-                    <button type="button" class="btn btn-sm btn-primary quick-jump-btn" data-jump-tab="approvals">
-                        ពិនិត្យសំណើទាំងអស់ &rarr;
-                    </button>
-                </div>
-                <div style="overflow-x: auto; width: 100%;">
-                    <table class="table" style="width: 100%; border-collapse: collapse;">
-                        <thead>
-                            <tr style="background: #fef2f2; border-bottom: 2px solid #fecaca; text-align: left;">
                                 <th style="padding: 0.65rem;">{{ __('messages.full_name') }}</th>
                                 <th style="padding: 0.65rem;">{{ __('messages.email') }}</th>
                                 <th style="padding: 0.65rem;">{{ __('messages.phone') }}</th>
