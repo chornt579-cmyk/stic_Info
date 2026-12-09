@@ -711,4 +711,100 @@ class StudentPromotionAndAcademicTermsTest extends TestCase
         ]);
         Queue::assertPushed(SendTelegramNotificationJob::class);
     }
+
+    public function test_admin_crud_flashes_record_highlight_and_renders_edit_timestamp(): void
+    {
+        // 1. Create a class -> flashes highlighted_record + label in success message
+        $createRes = $this->actingAs($this->admin)->post(route('admin.classes.store'), [
+            'department_id' => $this->itDept->id,
+            'name' => 'IT Year 3 Sem 1 Morning',
+            'name_kh' => 'IT ឆ្នាំទី៣ ឆមាស១ ព្រឹក',
+            'year' => 3,
+            'semester' => 1,
+            'shift' => 'morning',
+            'room' => 'Lab 101',
+            'capacity' => 35,
+        ]);
+
+        $createRes->assertRedirect();
+        $createRes->assertSessionHas('success');
+        $this->assertStringContainsString('IT ឆ្នាំទី៣ ឆមាស១ ព្រឹក', (string) session('success'));
+
+        $createdClass = SchoolClass::where('name', 'IT Year 3 Sem 1 Morning')->firstOrFail();
+        $createRes->assertSessionHas('highlighted_record', function (array $payload) use ($createdClass) {
+            return $payload['type'] === 'class'
+                && (int) $payload['id'] === $createdClass->id
+                && $payload['action'] === 'created';
+        });
+
+        // Follow up by rendering the dashboard with that flashed session data
+        $dashAfterCreate = $this->actingAs($this->admin)
+            ->withSession([
+                'active_tab' => 'classes',
+                'highlighted_record' => session('highlighted_record'),
+            ])
+            ->get(route('admin.dashboard'));
+
+        $dashAfterCreate->assertStatus(200);
+        $dashAfterCreate->assertSee('row-highlight-created', false);
+        $dashAfterCreate->assertSee('data-highlighted-row="1"', false);
+        $dashAfterCreate->assertSee(__('messages.just_created'));
+
+        // 2. Advance clock > 2s and update the class -> flashes updated highlight & timestamp
+        $this->travel(5)->seconds();
+
+        $updateRes = $this->actingAs($this->admin)->put(route('admin.classes.update', $createdClass), [
+            'department_id' => $this->itDept->id,
+            'name' => 'IT Year 3 Sem 1 Morning Updated',
+            'name_kh' => 'IT ឆ្នាំទី៣ ឆមាស១ ព្រឹក (កែថ្មី)',
+            'year' => 3,
+            'semester' => 1,
+            'shift' => 'morning',
+            'room' => 'Lab 102',
+            'capacity' => 40,
+        ]);
+
+        $updateRes->assertRedirect();
+        $updateRes->assertSessionHas('success');
+        $this->assertStringContainsString('IT ឆ្នាំទី៣ ឆមាស១ ព្រឹក (កែថ្មី)', (string) session('success'));
+        $updateRes->assertSessionHas('highlighted_record', function (array $payload) use ($createdClass) {
+            return $payload['type'] === 'class'
+                && (int) $payload['id'] === $createdClass->id
+                && $payload['action'] === 'updated';
+        });
+
+        $dashAfterUpdate = $this->actingAs($this->admin)
+            ->withSession([
+                'active_tab' => 'classes',
+                'highlighted_record' => session('highlighted_record'),
+            ])
+            ->get(route('admin.dashboard'));
+
+        $dashAfterUpdate->assertStatus(200);
+        $dashAfterUpdate->assertSee('row-highlight-updated', false);
+        $dashAfterUpdate->assertSee(__('messages.just_updated'));
+        $dashAfterUpdate->assertSee(__('messages.updated_at_short'));
+
+        // 3. Updating a department and room also flash record highlight metadata
+        $deptUpdate = $this->actingAs($this->admin)->put(route('admin.departments.update', $this->itDept), [
+            'code' => 'IT',
+            'name' => 'Information Technology Updated',
+            'name_kh' => 'បច្ចេកវិទ្យាព័ត៌មាន',
+        ]);
+        $deptUpdate->assertSessionHas('highlighted_record', fn (array $p) => $p['type'] === 'department' && $p['action'] === 'updated');
+
+        $room = \App\Models\Room::create([
+            'name' => 'Room 301',
+            'name_kh' => 'បន្ទប់ ៣០១',
+            'capacity' => 35,
+            'room_type' => 'lecture',
+        ]);
+        $roomUpdate = $this->actingAs($this->admin)->put(route('admin.rooms.update', $room), [
+            'name' => 'Room 301',
+            'name_kh' => 'បន្ទប់ ៣០១ (ថ្មី)',
+            'capacity' => 40,
+            'room_type' => 'lecture',
+        ]);
+        $roomUpdate->assertSessionHas('highlighted_record', fn (array $p) => $p['type'] === 'room' && $p['action'] === 'updated');
+    }
 }

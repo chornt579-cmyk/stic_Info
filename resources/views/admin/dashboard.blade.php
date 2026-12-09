@@ -33,12 +33,77 @@
     .admin-panel .table tbody tr:hover {
         background-color: #f8fafc;
     }
+    .admin-panel .table tbody tr.row-highlight-created {
+        background-color: #ecfdf5 !important;
+        box-shadow: inset 4px 0 0 #10b981;
+    }
+    .admin-panel .table tbody tr.row-highlight-updated {
+        background-color: #fefce8 !important;
+        box-shadow: inset 4px 0 0 #f59e0b;
+    }
+    .admin-panel .table tbody tr.row-editing-active {
+        background-color: #eff6ff !important;
+        box-shadow: inset 4px 0 0 #2563eb;
+    }
+    .badge-just-created {
+        background: #d1fae5;
+        color: #065f46;
+        font-size: 0.7rem;
+        padding: 0.12rem 0.45rem;
+        font-weight: 700;
+        margin-left: 6px;
+    }
+    .badge-just-updated {
+        background: #fef3c7;
+        color: #92400e;
+        font-size: 0.7rem;
+        padding: 0.12rem 0.45rem;
+        font-weight: 700;
+        margin-left: 6px;
+    }
+    .row-timestamp-meta {
+        font-size: 0.74rem;
+        color: #94a3b8;
+        margin-top: 3px;
+    }
+    .row-timestamp-meta.is-edited {
+        color: #b45309;
+    }
+    .edit-target-pill {
+        display: inline-block;
+        background: #fef3c7;
+        color: #92400e;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 0.16rem 0.6rem;
+        border-radius: 999px;
+        margin-left: 0.4rem;
+    }
 </style>
 @endsection
 
 @section('content')
 @php
     $classesByDept = $classes->groupBy('department_id');
+    $highlightedRecord = session('highlighted_record');
+    $recordRowMeta = function ($model, string $type) use ($highlightedRecord): array {
+        $isHighlighted = is_array($highlightedRecord)
+            && ($highlightedRecord['type'] ?? null) === $type
+            && (int) ($highlightedRecord['id'] ?? 0) === (int) $model->id;
+        $hlAction = $highlightedRecord['action'] ?? null;
+        $rowClass = $isHighlighted
+            ? ($hlAction === 'created' ? 'row-highlight-created' : 'row-highlight-updated')
+            : '';
+        $isEdited = $model->created_at
+            && $model->updated_at
+            && $model->updated_at->gt($model->created_at->copy()->addSeconds(2));
+        $timeLabel = $isEdited ? __('messages.updated_at_short') : __('messages.created_at_short');
+        $timeFormatted = ($isEdited ? $model->updated_at : ($model->created_at ?? $model->updated_at))
+            ?->timezone('Asia/Phnom_Penh')
+            ->format('d/m/Y H:i');
+
+        return compact('isHighlighted', 'hlAction', 'rowClass', 'isEdited', 'timeLabel', 'timeFormatted');
+    };
 @endphp
 <div style="margin-bottom: 2rem;">
     <!-- Page Header -->
@@ -527,6 +592,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
                     {{ __('messages.edit_department') }}
+                    <span id="edit-dept-target-label" class="edit-target-pill" style="display: none;"></span>
                 </h3>
             </div>
             <form id="edit-dept-form" action="#" method="POST">
@@ -572,11 +638,24 @@
                     </thead>
                     <tbody>
                         @forelse ($departments as $dept)
-                            <tr style="border-bottom: 1px solid #e2e8f0;">
+                            @php $deptMeta = $recordRowMeta($dept, 'department'); @endphp
+                            <tr id="row-department-{{ $dept->id }}" class="{{ $deptMeta['rowClass'] }}" @if($deptMeta['isHighlighted']) data-highlighted-row="1" @endif style="border-bottom: 1px solid #e2e8f0;">
                                 <td style="padding: 0.75rem; font-weight: 700; color: #1a73e8;">{{ $dept->code }}</td>
                                 <td style="padding: 0.75rem;">
-                                    <div style="font-weight: 600;">{{ $dept->name_kh ?? $dept->name }}</div>
+                                    <div style="font-weight: 600;">
+                                        {{ $dept->name_kh ?? $dept->name }}
+                                        @if ($deptMeta['isHighlighted'])
+                                            <span class="badge {{ $deptMeta['hlAction'] === 'created' ? 'badge-just-created' : 'badge-just-updated' }}">
+                                                {{ $deptMeta['hlAction'] === 'created' ? __('messages.just_created') : __('messages.just_updated') }}
+                                            </span>
+                                        @endif
+                                    </div>
                                     <div style="font-size: 0.8rem; color: #64748b;">{{ $dept->name }}</div>
+                                    @if ($deptMeta['timeFormatted'])
+                                        <div class="row-timestamp-meta {{ $deptMeta['isEdited'] ? 'is-edited' : '' }}">
+                                            {{ $deptMeta['timeLabel'] }}: {{ $deptMeta['timeFormatted'] }}
+                                        </div>
+                                    @endif
                                 </td>
                                 <td style="padding: 0.75rem;">
                                     <span class="badge" style="background: #f1f5f9; color: #334155;">
@@ -743,6 +822,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
                     {{ __('messages.edit_class') }}
+                    <span id="edit-class-target-label" class="edit-target-pill" style="display: none;"></span>
                 </h3>
                 <span style="font-size: 0.78rem; color: #64748b;">
                     {{ __('messages.auto_filled_editable') }}
@@ -850,10 +930,23 @@
                     </thead>
                     <tbody>
                         @forelse ($classes as $c)
-                            <tr style="border-bottom: 1px solid #e2e8f0;">
+                            @php $classMeta = $recordRowMeta($c, 'class'); @endphp
+                            <tr id="row-class-{{ $c->id }}" class="{{ $classMeta['rowClass'] }}" @if($classMeta['isHighlighted']) data-highlighted-row="1" @endif style="border-bottom: 1px solid #e2e8f0;">
                                 <td style="padding: 0.75rem; font-weight: 600;">
-                                    {{ $c->name_kh ?? $c->name }}
+                                    <div>
+                                        {{ $c->name_kh ?? $c->name }}
+                                        @if ($classMeta['isHighlighted'])
+                                            <span class="badge {{ $classMeta['hlAction'] === 'created' ? 'badge-just-created' : 'badge-just-updated' }}">
+                                                {{ $classMeta['hlAction'] === 'created' ? __('messages.just_created') : __('messages.just_updated') }}
+                                            </span>
+                                        @endif
+                                    </div>
                                     <div style="font-size: 0.8rem; color: #64748b;">ឆ្នាំទី {{ $c->year }} · {{ __('messages.semester_number', ['number' => $c->semester ?? 1]) }} ({{ $c->name }})</div>
+                                    @if ($classMeta['timeFormatted'])
+                                        <div class="row-timestamp-meta {{ $classMeta['isEdited'] ? 'is-edited' : '' }}">
+                                            {{ $classMeta['timeLabel'] }}: {{ $classMeta['timeFormatted'] }}
+                                        </div>
+                                    @endif
                                 </td>
                                 <td style="padding: 0.75rem;">
                                     <span class="badge" style="background: #e8f0fe; color: #1a73e8;">
@@ -1609,6 +1702,7 @@
                 <div>
                     <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
                         {{ __('messages.edit_schedule') }}
+                        <span id="edit-schedule-target-label" class="edit-target-pill" style="display: none;"></span>
                     </h3>
                     <span class="badge" style="background: #fef3c7; color: #92400e; font-size: 0.75rem; margin-top: 4px;">
                         ម៉ាស៊ីនទប់ស្កាត់ការជាន់ម៉ោងស្វ័យប្រវត្តិ (Overlap Math Engine)
@@ -1747,9 +1841,15 @@
                     </thead>
                     <tbody>
                         @forelse ($schedules as $sch)
-                            <tr style="border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
+                            @php $schMeta = $recordRowMeta($sch, 'schedule'); @endphp
+                            <tr id="row-schedule-{{ $sch->id }}" class="{{ $schMeta['rowClass'] }}" @if($schMeta['isHighlighted']) data-highlighted-row="1" @endif style="border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
                                 <td style="padding: 0.75rem; white-space: nowrap;">
                                     <strong>{{ __('messages.' . $sch->day_of_week) }}</strong>
+                                    @if ($schMeta['isHighlighted'])
+                                        <span class="badge {{ $schMeta['hlAction'] === 'created' ? 'badge-just-created' : 'badge-just-updated' }}">
+                                            {{ $schMeta['hlAction'] === 'created' ? __('messages.just_created') : __('messages.just_updated') }}
+                                        </span>
+                                    @endif
                                     <div style="display: flex; align-items: center; gap: 4px; margin-top: 3px; flex-wrap: wrap;">
                                         @if($sch->start_time && $sch->end_time)
                                             <span style="font-size: 0.76rem; background: #e8f0fe; color: #1a73e8; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 600;">
@@ -1781,6 +1881,11 @@
                                     <div style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">
                                         {{ $sch->teacher->name ?? '-' }}
                                     </div>
+                                    @if ($schMeta['timeFormatted'])
+                                        <div class="row-timestamp-meta {{ $schMeta['isEdited'] ? 'is-edited' : '' }}">
+                                            {{ $schMeta['timeLabel'] }}: {{ $schMeta['timeFormatted'] }}
+                                        </div>
+                                    @endif
                                 </td>
                                 <td style="padding: 0.75rem;">
                                     @if ($sch->roomRelation)
@@ -1800,6 +1905,7 @@
                                         data-action="{{ route('admin.schedules.update', $sch) }}"
                                         data-term-id="{{ $sch->academic_term_id ?? '' }}"
                                         data-class-id="{{ $sch->class_id }}"
+                                        data-class-name="{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}"
                                         data-teacher-id="{{ $sch->teacher_id }}"
                                         data-subject="{{ $sch->subject }}"
                                         data-day="{{ $sch->day_of_week }}"
@@ -1929,6 +2035,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
                     {{ __('messages.edit_room') }}
+                    <span id="edit-room-target-label" class="edit-target-pill" style="display: none;"></span>
                 </h3>
             </div>
             <form id="edit-room-form" action="#" method="POST">
@@ -2001,11 +2108,24 @@
                     </thead>
                     <tbody>
                         @forelse ($rooms as $r)
-                            <tr style="border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
+                            @php $roomMeta = $recordRowMeta($r, 'room'); @endphp
+                            <tr id="row-room-{{ $r->id }}" class="{{ $roomMeta['rowClass'] }}" @if($roomMeta['isHighlighted']) data-highlighted-row="1" @endif style="border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
                                 <td style="padding: 0.75rem;">
-                                    <strong>{{ $r->name }}</strong>
+                                    <div>
+                                        <strong>{{ $r->name }}</strong>
+                                        @if ($roomMeta['isHighlighted'])
+                                            <span class="badge {{ $roomMeta['hlAction'] === 'created' ? 'badge-just-created' : 'badge-just-updated' }}">
+                                                {{ $roomMeta['hlAction'] === 'created' ? __('messages.just_created') : __('messages.just_updated') }}
+                                            </span>
+                                        @endif
+                                    </div>
                                     @if($r->name_kh && $r->name_kh !== $r->name)
                                         <div style="font-size: 0.78rem; color: #64748b;">{{ $r->name_kh }}</div>
+                                    @endif
+                                    @if ($roomMeta['timeFormatted'])
+                                        <div class="row-timestamp-meta {{ $roomMeta['isEdited'] ? 'is-edited' : '' }}">
+                                            {{ $roomMeta['timeLabel'] }}: {{ $roomMeta['timeFormatted'] }}
+                                        </div>
                                     @endif
                                 </td>
                                 <td style="padding: 0.75rem;">
@@ -2183,6 +2303,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
                     {{ __('messages.edit_announcement') }}
+                    <span id="edit-ann-target-label" class="edit-target-pill" style="display: none;"></span>
                 </h3>
             </div>
 
@@ -2267,9 +2388,17 @@
                     </thead>
                     <tbody>
                         @forelse ($allAnnouncements as $ann)
-                            <tr style="border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
+                            @php $annMeta = $recordRowMeta($ann, 'announcement'); @endphp
+                            <tr id="row-announcement-{{ $ann->id }}" class="{{ $annMeta['rowClass'] }}" @if($annMeta['isHighlighted']) data-highlighted-row="1" @endif style="border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
                                 <td style="padding: 0.75rem; max-width: 320px;">
-                                    <div style="font-weight: 700; color: #1e293b;">{{ $ann->title }}</div>
+                                    <div style="font-weight: 700; color: #1e293b;">
+                                        {{ $ann->title }}
+                                        @if ($annMeta['isHighlighted'])
+                                            <span class="badge {{ $annMeta['hlAction'] === 'created' ? 'badge-just-created' : 'badge-just-updated' }}">
+                                                {{ $annMeta['hlAction'] === 'created' ? __('messages.just_created') : __('messages.just_updated') }}
+                                            </span>
+                                        @endif
+                                    </div>
                                     <div style="font-size: 0.8rem; color: #64748b; margin-top: 2px; line-height: 1.4;">
                                         {{ Str::limit(strip_tags($ann->content), 90) }}
                                     </div>
@@ -2294,7 +2423,12 @@
                                     @endif
                                 </td>
                                 <td style="padding: 0.75rem; color: #64748b; white-space: nowrap;">
-                                    {{ $ann->created_at->timezone('Asia/Phnom_Penh')->format('d/m/Y H:i') }}
+                                    <div>{{ $ann->created_at->timezone('Asia/Phnom_Penh')->format('d/m/Y H:i') }}</div>
+                                    @if ($annMeta['isEdited'] && $annMeta['timeFormatted'])
+                                        <div class="row-timestamp-meta is-edited">
+                                            {{ __('messages.updated_at_short') }}: {{ $annMeta['timeFormatted'] }}
+                                        </div>
+                                    @endif
                                 </td>
                                 <td style="padding: 0.75rem; text-align: right; white-space: nowrap;">
                                     <button
@@ -2410,9 +2544,26 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    function markEditingRow(btn) {
+        document.querySelectorAll('tr.row-editing-active').forEach(function (tr) {
+            tr.classList.remove('row-editing-active');
+        });
+        const row = btn.closest('tr');
+        if (row) {
+            row.classList.add('row-editing-active');
+        }
+    }
+
+    function clearEditingRow() {
+        document.querySelectorAll('tr.row-editing-active').forEach(function (tr) {
+            tr.classList.remove('row-editing-active');
+        });
+    }
+
     const editCard = document.getElementById('edit-schedule-card');
     const editForm = document.getElementById('edit-schedule-form');
     const createCard = document.getElementById('create-schedule-card');
+    const editScheduleTargetLabel = document.getElementById('edit-schedule-target-label');
 
     if (editCard && editForm) {
         document.querySelectorAll('.edit-schedule-btn').forEach(function (btn) {
@@ -2432,6 +2583,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 document.getElementById('edit_sch_room_id').value = btn.dataset.roomId || '';
                 document.getElementById('edit_sch_room_custom').value = btn.dataset.room || '';
 
+                if (editScheduleTargetLabel) {
+                    const labelParts = [btn.dataset.subject || '', btn.dataset.className || ''].filter(Boolean);
+                    editScheduleTargetLabel.textContent = labelParts.join(' · ');
+                    editScheduleTargetLabel.style.display = labelParts.length ? 'inline-block' : 'none';
+                }
+                markEditingRow(btn);
+
                 if (createCard) {
                     createCard.style.display = 'none';
                 }
@@ -2445,6 +2603,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (closeBtn) {
                 closeBtn.addEventListener('click', function () {
                     editCard.style.display = 'none';
+                    clearEditingRow();
                 });
             }
         });
@@ -2512,12 +2671,19 @@ document.addEventListener('DOMContentLoaded', function () {
         const card = document.getElementById(config.cardId);
         const form = document.getElementById(config.formId);
         const siblingCreate = config.createCardId ? document.getElementById(config.createCardId) : null;
+        const targetLabelEl = config.targetLabelId ? document.getElementById(config.targetLabelId) : null;
         if (!card || !form) return;
 
         document.querySelectorAll(config.btnSelector).forEach(function (btn) {
             btn.addEventListener('click', function () {
                 form.action = btn.dataset.action;
                 config.populate(btn);
+                if (targetLabelEl && typeof config.getTargetLabel === 'function') {
+                    const text = config.getTargetLabel(btn) || '';
+                    targetLabelEl.textContent = text;
+                    targetLabelEl.style.display = text ? 'inline-block' : 'none';
+                }
+                markEditingRow(btn);
                 if (siblingCreate) {
                     siblingCreate.style.display = 'none';
                 }
@@ -2531,6 +2697,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (closeBtn) {
                 closeBtn.addEventListener('click', function () {
                     card.style.display = 'none';
+                    clearEditingRow();
                 });
             }
         });
@@ -2542,6 +2709,11 @@ document.addEventListener('DOMContentLoaded', function () {
         createCardId: 'create-dept-card',
         btnSelector: '.edit-dept-btn',
         closeIds: ['cancel-edit-dept-btn'],
+        targetLabelId: 'edit-dept-target-label',
+        getTargetLabel: function (btn) {
+            const name = btn.dataset.nameKh || btn.dataset.name || '';
+            return btn.dataset.code ? `${btn.dataset.code} — ${name}` : name;
+        },
         populate: function (btn) {
             document.getElementById('edit_dept_code').value = btn.dataset.code || '';
             document.getElementById('edit_dept_name').value = btn.dataset.name || '';
@@ -2663,6 +2835,10 @@ document.addEventListener('DOMContentLoaded', function () {
         createCardId: 'create-class-card',
         btnSelector: '.edit-class-btn',
         closeIds: ['cancel-edit-class-btn'],
+        targetLabelId: 'edit-class-target-label',
+        getTargetLabel: function (btn) {
+            return btn.dataset.nameKh || btn.dataset.name || '';
+        },
         populate: function (btn) {
             document.getElementById('edit_cls_dept').value = btn.dataset.departmentId || '';
             document.getElementById('edit_cls_year').value = btn.dataset.year || 1;
@@ -2697,6 +2873,12 @@ document.addEventListener('DOMContentLoaded', function () {
         createCardId: 'create-room-card',
         btnSelector: '.edit-room-btn',
         closeIds: ['cancel-edit-room-btn'],
+        targetLabelId: 'edit-room-target-label',
+        getTargetLabel: function (btn) {
+            return (btn.dataset.nameKh && btn.dataset.nameKh !== btn.dataset.name)
+                ? `${btn.dataset.nameKh} (${btn.dataset.name})`
+                : (btn.dataset.name || '');
+        },
         populate: function (btn) {
             document.getElementById('edit_room_name').value = btn.dataset.name || '';
             document.getElementById('edit_room_name_kh').value = btn.dataset.nameKh || '';
@@ -2713,6 +2895,10 @@ document.addEventListener('DOMContentLoaded', function () {
         createCardId: 'create-announcement-card',
         btnSelector: '.edit-ann-btn',
         closeIds: ['cancel-edit-ann-btn'],
+        targetLabelId: 'edit-ann-target-label',
+        getTargetLabel: function (btn) {
+            return btn.dataset.title || '';
+        },
         populate: function (btn) {
             document.getElementById('edit_ann_title').value = btn.dataset.title || '';
             document.getElementById('edit_ann_target_type').value = btn.dataset.targetType || 'public';
@@ -2724,6 +2910,13 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
     });
+
+    setTimeout(function () {
+        const highlightedRow = document.querySelector('tr[data-highlighted-row="1"]');
+        if (highlightedRow && highlightedRow.offsetParent !== null) {
+            highlightedRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }, 140);
 });
 </script>
 @endsection

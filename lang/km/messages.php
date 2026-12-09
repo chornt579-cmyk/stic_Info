@@ -344,5 +344,10 @@ return [
     'select_room' => 'ជ្រើសរើសបន្ទប់រៀន',
     'year_number' => 'ឆ្នាំទី :number',
     'auto_filled_editable' => 'បំពេញស្វ័យប្រវត្តិ (អាចកែបាន)',
+    'just_created' => 'ទើបបង្កើត',
+    'just_updated' => 'ទើបកែប្រែ',
+    'created_at_short' => 'បង្កើត',
+    'updated_at_short' => 'កែប្រែ',
+    'editing_item' => 'កំពុងកែប្រែ',
 ];
 

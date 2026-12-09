@@ -31,6 +31,30 @@ class AdminController extends Controller
     }
 
     /**
+     * Redirect back to the Admin Dashboard with item name, Phnom Penh timestamp, and row highlight metadata.
+     */
+    private function redirectWithRecordFeedback(
+        string $tab,
+        string $type,
+        int $id,
+        string $action,
+        string $label,
+        string $baseMessage
+    ): \Illuminate\Http\RedirectResponse {
+        $at = now()->timezone('Asia/Phnom_Penh')->format('d/m/Y H:i');
+
+        return $this->backToTab($tab)
+            ->with('success', "{$baseMessage} — «{$label}» ({$at})")
+            ->with('highlighted_record', [
+                'type' => $type,
+                'id' => $id,
+                'action' => $action,
+                'label' => $label,
+                'at' => $at,
+            ]);
+    }
+
+    /**
      * Display the Admin Dashboard with System Stats & Management Tabs.
      */
     public function dashboard(Request $request)
@@ -202,7 +226,14 @@ class AdminController extends Controller
             'code' => $dept->code,
         ]);
 
-        return $this->backToTab('departments')->with('success', 'បានបង្កើតដេប៉ាតឺម៉ង់ថ្មីដោយជោគជ័យ!');
+        return $this->redirectWithRecordFeedback(
+            'departments',
+            'department',
+            $dept->id,
+            'created',
+            $dept->name_kh ?: $dept->name,
+            'បានបង្កើតដេប៉ាតឺម៉ង់ថ្មីដោយជោគជ័យ!'
+        );
     }
 
     public function updateDepartment(Request $request, Department $department)
@@ -220,7 +251,14 @@ class AdminController extends Controller
             'code' => $department->code,
         ]);
 
-        return $this->backToTab('departments')->with('success', 'បានកែប្រែដេប៉ាតឺម៉ង់ដោយជោគជ័យ!');
+        return $this->redirectWithRecordFeedback(
+            'departments',
+            'department',
+            $department->id,
+            'updated',
+            $department->name_kh ?: $department->name,
+            'បានកែប្រែដេប៉ាតឺម៉ង់ដោយជោគជ័យ!'
+        );
     }
 
     public function deleteDepartment(Department $department)
@@ -265,7 +303,14 @@ class AdminController extends Controller
             'department_id' => $class->department_id,
         ]);
 
-        return $this->backToTab('classes')->with('success', 'បានបង្កើតថ្នាក់រៀនថ្មីដោយជោគជ័យ!');
+        return $this->redirectWithRecordFeedback(
+            'classes',
+            'class',
+            $class->id,
+            'created',
+            $class->name_kh ?: $class->name,
+            'បានបង្កើតថ្នាក់រៀនថ្មីដោយជោគជ័យ!'
+        );
     }
 
     public function updateClass(Request $request, SchoolClass $class)
@@ -290,7 +335,14 @@ class AdminController extends Controller
             'name' => $class->name,
         ]);
 
-        return $this->backToTab('classes')->with('success', 'បានកែប្រែថ្នាក់រៀនដោយជោគជ័យ!');
+        return $this->redirectWithRecordFeedback(
+            'classes',
+            'class',
+            $class->id,
+            'updated',
+            $class->name_kh ?: $class->name,
+            'បានកែប្រែថ្នាក់រៀនដោយជោគជ័យ!'
+        );
     }
 
     public function deleteClass(SchoolClass $class)
@@ -730,7 +782,14 @@ class AdminController extends Controller
             return $created;
         });
 
-        return $this->backToTab('schedules')->with('success', __('messages.academic_term_created_success'));
+        return $this->redirectWithRecordFeedback(
+            'schedules',
+            'academic_term',
+            $term->id,
+            'created',
+            $term->display_name,
+            __('messages.academic_term_created_success')
+        );
     }
 
     public function activateAcademicTerm(AcademicTerm $academicTerm)
@@ -798,6 +857,8 @@ class AdminController extends Controller
 
         $schedule = $conflictService->createScheduleSafely($validated);
 
+        $schedule->loadMissing('schoolClass');
+
         AuditLog::record('schedule.created', $schedule, [
             'academic_term_id' => $schedule->academic_term_id,
             'class_id' => $schedule->class_id,
@@ -809,7 +870,14 @@ class AdminController extends Controller
             'room' => $schedule->display_room,
         ]);
 
-        return $this->backToTab('schedules')->with('success', __('messages.schedule_created_success'));
+        return $this->redirectWithRecordFeedback(
+            'schedules',
+            'schedule',
+            $schedule->id,
+            'created',
+            trim($schedule->subject . ' · ' . ($schedule->schoolClass?->name_kh ?? $schedule->schoolClass?->name ?? '')),
+            __('messages.schedule_created_success')
+        );
     }
 
     public function updateSchedule(
@@ -900,7 +968,14 @@ class AdminController extends Controller
             ]);
         }
 
-        return $this->backToTab('schedules')->with('success', __('messages.schedule_updated_success'));
+        return $this->redirectWithRecordFeedback(
+            'schedules',
+            'schedule',
+            $updated->id,
+            'updated',
+            trim($updated->subject . ' · ' . ($updated->schoolClass?->name_kh ?? $updated->schoolClass?->name ?? '')),
+            __('messages.schedule_updated_success')
+        );
     }
 
     public function deleteSchedule(Schedule $schedule)
@@ -944,7 +1019,14 @@ class AdminController extends Controller
             'capacity' => $room->capacity,
         ]);
 
-        return $this->backToTab('rooms')->with('success', __('messages.room_created_success'));
+        return $this->redirectWithRecordFeedback(
+            'rooms',
+            'room',
+            $room->id,
+            'created',
+            $room->display_name,
+            __('messages.room_created_success')
+        );
     }
 
     public function updateRoom(Request $request, Room $room)
@@ -987,7 +1069,14 @@ class AdminController extends Controller
             ]);
         });
 
-        return $this->backToTab('rooms')->with('success', __('messages.room_updated_success'));
+        return $this->redirectWithRecordFeedback(
+            'rooms',
+            'room',
+            $room->id,
+            'updated',
+            $room->display_name,
+            __('messages.room_updated_success')
+        );
     }
 
     public function deleteRoom(Room $room)
@@ -1040,7 +1129,14 @@ class AdminController extends Controller
             ]);
         }
 
-        return $this->backToTab('announcements')->with('success', 'បានប្រកាសដំណឹងដោយជោគជ័យ!');
+        return $this->redirectWithRecordFeedback(
+            'announcements',
+            'announcement',
+            $announcement->id,
+            'created',
+            $announcement->title,
+            'បានប្រកាសដំណឹងដោយជោគជ័យ!'
+        );
     }
 
     public function updateAnnouncement(Request $request, Announcement $announcement)
@@ -1087,7 +1183,14 @@ class AdminController extends Controller
             ]);
         }
 
-        return $this->backToTab('announcements')->with('success', __('messages.announcement_updated_success'));
+        return $this->redirectWithRecordFeedback(
+            'announcements',
+            'announcement',
+            $announcement->id,
+            'updated',
+            $announcement->title,
+            __('messages.announcement_updated_success')
+        );
     }
 
     public function deleteAnnouncement(Announcement $announcement)

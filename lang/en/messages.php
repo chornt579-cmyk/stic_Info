@@ -344,5 +344,10 @@ return [
     'select_room' => 'Select Room',
     'year_number' => 'Year :number',
     'auto_filled_editable' => 'Auto-filled (editable)',
+    'just_created' => 'Just Created',
+    'just_updated' => 'Just Updated',
+    'created_at_short' => 'Created',
+    'updated_at_short' => 'Updated',
+    'editing_item' => 'Editing',
 ];
 
