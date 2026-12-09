@@ -362,5 +362,11 @@ return [
     'teacher_free_new_badge' => 'គ្រូថ្មី / ទំនេរ (0 វគ្គ)',
     'teacher_teaching_slots_badge' => ':count វគ្គបង្រៀន',
     'teacher_other_slots_same_day' => 'មានម៉ោងផ្សេងថ្ងៃដដែល',
+    'copy_message' => 'ចម្លងសារ',
+    'copied_message' => 'បានចម្លង!',
+    'open_telegram_share' => 'ផ្ញើចូល Telegram',
+    'quick_share_telegram_title' => 'រួចរាល់សម្រាប់ចែករំលែកទៅក្រុមថ្នាក់ Telegram',
+    'quick_share_telegram_hint' => 'ចុច «ចម្លងសារ» ដើម្បី Paste ឬចុច «ផ្ញើចូល Telegram» ដើម្បីបើកកម្មវិធី Telegram រួចជ្រើសរើសក្រុមថ្នាក់ផ្ញើភ្លាមៗ។',
+    'fill_title_content_first' => 'សូមបំពេញចំណងជើង និងខ្លឹមសារជាមុនសិន!',
 ];
 

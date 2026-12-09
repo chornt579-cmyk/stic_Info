@@ -362,5 +362,11 @@ return [
     'teacher_free_new_badge' => 'New / Available (0 slots)',
     'teacher_teaching_slots_badge' => ':count teaching slot(s)',
     'teacher_other_slots_same_day' => 'Other slots same day',
+    'copy_message' => 'Copy Message',
+    'copied_message' => 'Copied!',
+    'open_telegram_share' => 'Open in Telegram',
+    'quick_share_telegram_title' => 'Ready to Share to Class Telegram Group',
+    'quick_share_telegram_hint' => 'Click Copy Message to paste anywhere, or Open in Telegram to pick a class group and send immediately.',
+    'fill_title_content_first' => 'Please enter a title and content first!',
 ];
 

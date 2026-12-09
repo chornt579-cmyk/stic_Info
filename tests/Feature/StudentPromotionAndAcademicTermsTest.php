@@ -917,4 +917,39 @@ class StudentPromotionAndAcademicTermsTest extends TestCase
         $response->assertDontSee('12:00 - 13:00');
         $response->assertSee('row-timestamp-meta is-created', false);
     }
+
+    public function test_announcement_publish_and_update_flash_quick_share_payload_and_render_telegram_share_controls(): void
+    {
+        Queue::fake();
+
+        $res = $this->actingAs($this->admin)->post(route('admin.announcements.store'), [
+            'title' => 'Class Exam Room Change',
+            'content' => 'Please come to Lab 102 at 8:00 AM.',
+            'target_type' => 'class',
+            'target_id' => $this->itYear1->id,
+            'send_telegram' => 0,
+        ]);
+
+        $res->assertRedirect();
+        $res->assertSessionHas('quick_share_announcement', function (array $payload) {
+            return $payload['title'] === 'Class Exam Room Change'
+                && str_contains($payload['audience'], 'IT ឆ្នាំ១ ព្រឹក')
+                && str_contains($payload['text'], 'Class Exam Room Change')
+                && str_contains($payload['text'], 'Please come to Lab 102 at 8:00 AM.');
+        });
+
+        $dash = $this->actingAs($this->admin)
+            ->withSession([
+                'active_tab' => 'announcements',
+                'quick_share_announcement' => session('quick_share_announcement'),
+            ])
+            ->get(route('admin.dashboard'));
+
+        $dash->assertStatus(200);
+        $dash->assertSee('quick-share-announcement-card', false);
+        $dash->assertSee('copy-ann-btn', false);
+        $dash->assertSee('telegram-ann-btn', false);
+        $dash->assertSee('create-ann-copy-btn', false);
+        $dash->assertSee('create-ann-telegram-btn', false);
+    }
 }

@@ -1131,6 +1131,45 @@ class AdminController extends Controller
     // ANNOUNCEMENTS
     // ==========================================
 
+    private function resolveAnnouncementAudienceLabel(Announcement $announcement): string
+    {
+        return match ($announcement->target_type) {
+            'class' => (function () use ($announcement) {
+                $cls = $announcement->target_id ? SchoolClass::find($announcement->target_id) : null;
+                return $cls ? ($cls->name_kh ?? $cls->name) : 'តាមថ្នាក់រៀន';
+            })(),
+            'dept_students' => (function () use ($announcement) {
+                $dept = $announcement->target_id ? Department::find($announcement->target_id) : null;
+                return $dept ? (($dept->name_kh ?? $dept->name) . ' (សិស្ស)') : 'តាមដេប៉ាតឺម៉ង់ (សិស្ស)';
+            })(),
+            'dept_teachers' => (function () use ($announcement) {
+                $dept = $announcement->target_id ? Department::find($announcement->target_id) : null;
+                return $dept ? (($dept->name_kh ?? $dept->name) . ' (គ្រូ)') : 'តាមដេប៉ាតឺម៉ង់ (គ្រូ)';
+            })(),
+            'all_students' => 'សិស្ស/និស្សិតទាំងអស់',
+            'all_teachers' => 'គ្រូបង្រៀនទាំងអស់',
+            default => 'សាធារណៈ (ទាំងអស់គ្នា)',
+        };
+    }
+
+    private function buildAnnouncementShareText(Announcement $announcement): string
+    {
+        $announcement->loadMissing('author:id,name');
+        $audience = $this->resolveAnnouncementAudienceLabel($announcement);
+        $authorName = $announcement->author?->name ?? 'Admin STIC';
+        $timestamp = ($announcement->updated_at ?? $announcement->created_at ?? now())
+            ->timezone('Asia/Phnom_Penh')
+            ->format('d/m/Y g:i A');
+
+        return "សេចក្ដីជូនដំណឹង — STIC Info\n"
+            . "--------------------\n"
+            . "ចំណងជើង៖ {$announcement->title}\n"
+            . "គោលដៅ៖ {$audience}\n\n"
+            . "{$announcement->content}\n\n"
+            . "--------------------\n"
+            . "ផ្សាយដោយ៖ {$authorName} · {$timestamp}";
+    }
+
     public function storeAnnouncement(Request $request)
     {
         $validated = $request->validate([
@@ -1163,6 +1202,8 @@ class AdminController extends Controller
             ]);
         }
 
+        $announcement->loadMissing('author:id,name');
+
         return $this->redirectWithRecordFeedback(
             'announcements',
             'announcement',
@@ -1170,7 +1211,12 @@ class AdminController extends Controller
             'created',
             $announcement->title,
             'បានប្រកាសដំណឹងដោយជោគជ័យ!'
-        );
+        )->with('quick_share_announcement', [
+            'id' => $announcement->id,
+            'title' => $announcement->title,
+            'audience' => $this->resolveAnnouncementAudienceLabel($announcement),
+            'text' => $this->buildAnnouncementShareText($announcement),
+        ]);
     }
 
     public function updateAnnouncement(Request $request, Announcement $announcement)
@@ -1217,6 +1263,8 @@ class AdminController extends Controller
             ]);
         }
 
+        $announcement->loadMissing('author:id,name');
+
         return $this->redirectWithRecordFeedback(
             'announcements',
             'announcement',
@@ -1224,7 +1272,12 @@ class AdminController extends Controller
             'updated',
             $announcement->title,
             __('messages.announcement_updated_success')
-        );
+        )->with('quick_share_announcement', [
+            'id' => $announcement->id,
+            'title' => $announcement->title,
+            'audience' => $this->resolveAnnouncementAudienceLabel($announcement),
+            'text' => $this->buildAnnouncementShareText($announcement),
+        ]);
     }
 
     public function deleteAnnouncement(Announcement $announcement)

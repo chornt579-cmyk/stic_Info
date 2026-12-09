@@ -199,6 +199,9 @@
 @section('content')
 @php
     $classesByDept = $classes->groupBy('department_id');
+    $deptLookup = $departments->keyBy('id');
+    $classLookup = $classes->keyBy('id');
+    $quickShareAnnouncement = session('quick_share_announcement');
     $highlightedRecord = session('highlighted_record');
     $recordRowMeta = function ($model, string $type) use ($highlightedRecord): array {
         $isHighlighted = is_array($highlightedRecord)
@@ -2393,6 +2396,36 @@
             </button>
         </div>
 
+        <!-- Quick Share Banner shown immediately after publishing/updating an announcement -->
+        @if (is_array($quickShareAnnouncement) && !empty($quickShareAnnouncement['text']))
+            <div id="quick-share-announcement-card" class="card" style="background: #f0f9ff; padding: 1.15rem 1.35rem; border-radius: 10px; margin-bottom: 1.25rem; border: 1px solid #7dd3fc; border-left: 4px solid #0284c7; max-width: 100%;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.65rem;">
+                    <div style="min-width: 0;">
+                        <div style="font-size: 0.95rem; font-weight: 700; color: #0c4a6e;">
+                            {{ __('messages.quick_share_telegram_title') }}
+                            @if (!empty($quickShareAnnouncement['audience']))
+                                <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 0.75rem; margin-left: 6px;">
+                                    {{ $quickShareAnnouncement['audience'] }}
+                                </span>
+                            @endif
+                        </div>
+                        <p style="font-size: 0.8rem; color: #0369a1; margin: 0.2rem 0 0 0;">
+                            {{ __('messages.quick_share_telegram_hint') }}
+                        </p>
+                    </div>
+                    <div style="display: inline-flex; flex-wrap: wrap; gap: 0.5rem;">
+                        <button type="button" class="btn btn-sm btn-secondary copy-ann-btn" data-share-text="{{ $quickShareAnnouncement['text'] }}">
+                            {{ __('messages.copy_message') }}
+                        </button>
+                        <button type="button" class="btn btn-sm telegram-ann-btn" style="background: #0088cc; color: #ffffff;" data-share-text="{{ $quickShareAnnouncement['text'] }}">
+                            {{ __('messages.open_telegram_share') }}
+                        </button>
+                    </div>
+                </div>
+                <pre style="margin: 0; padding: 0.7rem 0.85rem; background: #ffffff; border: 1px solid #bae6fd; border-radius: 8px; font-family: inherit; font-size: 0.8rem; color: #334155; max-height: 120px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;">{{ $quickShareAnnouncement['text'] }}</pre>
+            </div>
+        @endif
+
         <!-- Collapsible Create Announcement Form -->
         <div id="create-announcement-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #dbeafe; box-shadow: 0 4px 12px rgba(48, 58, 152, 0.06); {{ $errors->hasAny(['title', 'content', 'target_type', 'target_id']) ? 'display: block;' : 'display: none;' }}">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
@@ -2479,13 +2512,23 @@
                     </div>
                 </div>
 
-                <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.25rem;">
-                    <button type="button" class="btn btn-secondary close-create-btn" data-target="create-announcement-card">
-                        {{ __('messages.cancel') }}
-                    </button>
-                    <button type="submit" class="btn btn-primary">
-                        ផ្សាយដំណឹង & បញ្ជូន Alerts
-                    </button>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem;">
+                    <div style="display: inline-flex; flex-wrap: wrap; gap: 0.5rem;">
+                        <button type="button" id="create-ann-copy-btn" class="btn btn-sm btn-outline">
+                            {{ __('messages.copy_message') }}
+                        </button>
+                        <button type="button" id="create-ann-telegram-btn" class="btn btn-sm" style="background: #0088cc; color: #ffffff;">
+                            {{ __('messages.open_telegram_share') }}
+                        </button>
+                    </div>
+                    <div style="display: inline-flex; flex-wrap: wrap; gap: 0.75rem;">
+                        <button type="button" class="btn btn-secondary close-create-btn" data-target="create-announcement-card">
+                            {{ __('messages.cancel') }}
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            ផ្សាយដំណឹង & បញ្ជូន Alerts
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -2580,7 +2623,25 @@
                     </thead>
                     <tbody>
                         @forelse ($allAnnouncements as $ann)
-                            @php $annMeta = $recordRowMeta($ann, 'announcement'); @endphp
+                            @php
+                                $annMeta = $recordRowMeta($ann, 'announcement');
+                                $annAudience = match ($ann->target_type) {
+                                    'class' => ($cObj = $classLookup->get($ann->target_id)) ? ($cObj->name_kh ?? $cObj->name) : 'តាមថ្នាក់រៀន',
+                                    'dept_students' => ($dObj = $deptLookup->get($ann->target_id)) ? (($dObj->name_kh ?? $dObj->name) . ' (សិស្ស)') : 'តាមដេប៉ាតឺម៉ង់ (សិស្ស)',
+                                    'dept_teachers' => ($dObj = $deptLookup->get($ann->target_id)) ? (($dObj->name_kh ?? $dObj->name) . ' (គ្រូ)') : 'តាមដេប៉ាតឺម៉ង់ (គ្រូ)',
+                                    'all_students' => 'សិស្ស/និស្សិតទាំងអស់',
+                                    'all_teachers' => 'គ្រូបង្រៀនទាំងអស់',
+                                    default => 'សាធារណៈ (ទាំងអស់គ្នា)',
+                                };
+                                $annTimeStr = ($ann->updated_at ?? $ann->created_at)?->timezone('Asia/Phnom_Penh')->format('d/m/Y g:i A') ?? '';
+                                $annShareText = "សេចក្ដីជូនដំណឹង — STIC Info\n"
+                                    . "--------------------\n"
+                                    . "ចំណងជើង៖ {$ann->title}\n"
+                                    . "គោលដៅ៖ {$annAudience}\n\n"
+                                    . strip_tags((string) $ann->content) . "\n\n"
+                                    . "--------------------\n"
+                                    . "ផ្សាយដោយ៖ " . ($ann->author ? $ann->author->name : 'Admin STIC') . ($annTimeStr !== '' ? " · {$annTimeStr}" : '');
+                            @endphp
                             <tr id="row-announcement-{{ $ann->id }}" class="{{ $annMeta['rowClass'] }}" @if($annMeta['isHighlighted']) data-highlighted-row="1" @endif style="border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
                                 <td style="padding: 0.75rem; max-width: 320px;">
                                     <div style="font-weight: 700; color: #1e293b;">
@@ -2627,6 +2688,22 @@
                                     @endif
                                 </td>
                                 <td style="padding: 0.75rem; text-align: right; white-space: nowrap;">
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm copy-ann-btn"
+                                        style="background: #e2e8f0; color: #1e293b; border-radius: 4px; padding: 0.3rem 0.6rem; font-size: 0.78rem; margin-right: 4px;"
+                                        data-share-text="{{ $annShareText }}"
+                                    >
+                                        {{ __('messages.copy_message') }}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm telegram-ann-btn"
+                                        style="background: #0088cc; color: #ffffff; border-radius: 4px; padding: 0.3rem 0.6rem; font-size: 0.78rem; margin-right: 4px;"
+                                        data-share-text="{{ $annShareText }}"
+                                    >
+                                        Telegram
+                                    </button>
                                     <button
                                         type="button"
                                         class="btn btn-sm edit-ann-btn"
@@ -3485,6 +3562,123 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
     });
+
+    const annShareTexts = {
+        copiedLabel: {{ \Illuminate\Support\Js::from(__('messages.copied_message')) }},
+        fillFirstMsg: {{ \Illuminate\Support\Js::from(__('messages.fill_title_content_first')) }},
+        shareBaseUrl: {{ \Illuminate\Support\Js::from(route('home') . '#announcements') }},
+        authorName: {{ \Illuminate\Support\Js::from(auth()->user()?->name ?? 'Admin STIC') }}
+    };
+
+    function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text).catch(function () {
+                return fallbackCopyText(text);
+            });
+        }
+        return Promise.resolve(fallbackCopyText(text));
+    }
+
+    function fallbackCopyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand('copy');
+        } finally {
+            document.body.removeChild(ta);
+        }
+    }
+
+    function flashCopiedState(btn) {
+        if (!btn) return;
+        const originalText = btn.dataset.originalLabel || btn.textContent;
+        btn.dataset.originalLabel = originalText;
+        btn.textContent = annShareTexts.copiedLabel;
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(function () {
+            btn.textContent = originalText;
+        }, 1800);
+    }
+
+    function openTelegramAppWithText(text) {
+        copyTextToClipboard(text);
+        const shareText = text.length > 1400 ? text.slice(0, 1397) + '...' : text;
+        const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(annShareTexts.shareBaseUrl)}&text=${encodeURIComponent(shareText)}`;
+        window.open(tgUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    document.querySelectorAll('.copy-ann-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const text = btn.dataset.shareText || '';
+            if (!text) return;
+            copyTextToClipboard(text).then(function () {
+                flashCopiedState(btn);
+            });
+        });
+    });
+
+    document.querySelectorAll('.telegram-ann-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const text = btn.dataset.shareText || '';
+            if (!text) return;
+            openTelegramAppWithText(text);
+        });
+    });
+
+    function buildDraftAnnouncementShareText() {
+        const titleEl = document.getElementById('ann-title');
+        const contentEl = document.getElementById('ann-content');
+        const typeEl = document.getElementById('ann-target-type');
+        const targetIdEl = document.getElementById('ann-target-id');
+        const title = titleEl ? titleEl.value.trim() : '';
+        const content = contentEl ? contentEl.value.trim() : '';
+
+        if (!title || !content) {
+            alert(annShareTexts.fillFirstMsg);
+            return null;
+        }
+
+        const typeVal = typeEl ? typeEl.value : 'public';
+        let audience = typeEl && typeEl.selectedIndex >= 0
+            ? typeEl.options[typeEl.selectedIndex].textContent.trim()
+            : 'សាធារណៈ';
+        if ((typeVal === 'class' || typeVal === 'dept_students' || typeVal === 'dept_teachers') && targetIdEl && targetIdEl.value && targetIdEl.selectedIndex >= 0) {
+            audience = targetIdEl.options[targetIdEl.selectedIndex].textContent.trim();
+        }
+
+        return `សេចក្ដីជូនដំណឹង — STIC Info\n`
+            + `--------------------\n`
+            + `ចំណងជើង៖ ${title}\n`
+            + `គោលដៅ៖ ${audience}\n\n`
+            + `${content}\n\n`
+            + `--------------------\n`
+            + `ផ្សាយដោយ៖ ${annShareTexts.authorName}`;
+    }
+
+    const createAnnCopyBtn = document.getElementById('create-ann-copy-btn');
+    if (createAnnCopyBtn) {
+        createAnnCopyBtn.addEventListener('click', function () {
+            const draft = buildDraftAnnouncementShareText();
+            if (!draft) return;
+            copyTextToClipboard(draft).then(function () {
+                flashCopiedState(createAnnCopyBtn);
+            });
+        });
+    }
+
+    const createAnnTelegramBtn = document.getElementById('create-ann-telegram-btn');
+    if (createAnnTelegramBtn) {
+        createAnnTelegramBtn.addEventListener('click', function () {
+            const draft = buildDraftAnnouncementShareText();
+            if (!draft) return;
+            openTelegramAppWithText(draft);
+        });
+    }
 
     setTimeout(function () {
         const highlightedRow = document.querySelector('tr[data-highlighted-row="1"]');
