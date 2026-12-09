@@ -2,6 +2,40 @@
 
 @section('title', __('messages.admin_dashboard_title') . ' — ' . config('app.name'))
 
+@section('styles')
+<style>
+    #admin-tabs-nav {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    #admin-tabs-nav::-webkit-scrollbar {
+        display: none;
+    }
+    #admin-tabs-nav .admin-tab-btn {
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 0.52rem 0.9rem;
+        font-size: 0.88rem;
+    }
+    .admin-panel .badge {
+        white-space: nowrap;
+        line-height: 1.35;
+    }
+    .admin-panel .table th {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #475569;
+        white-space: nowrap;
+    }
+    .admin-panel .table td {
+        vertical-align: middle;
+    }
+    .admin-panel .table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+</style>
+@endsection
+
 @section('content')
 @php
     $classesByDept = $classes->groupBy('department_id');
@@ -885,9 +919,7 @@
                 <table class="table" style="width: 100%; border-collapse: collapse;">
                     <thead>
                         <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: left;">
-                            <th style="padding: 0.75rem;">{{ __('messages.full_name') }}</th>
-                            <th style="padding: 0.75rem;">{{ __('messages.email') }}</th>
-                            <th style="padding: 0.75rem;">{{ __('messages.phone') }}</th>
+                            <th style="padding: 0.75rem;">{{ __('messages.teachers') }}</th>
                             <th style="padding: 0.75rem;">{{ __('messages.departments') }}</th>
                             <th style="padding: 0.75rem;">ថ្នាក់បង្រៀន (Assigned Classes)</th>
                             <th style="padding: 0.75rem;">{{ __('messages.status') }}</th>
@@ -897,23 +929,32 @@
                     <tbody>
                         @forelse ($teachers as $t)
                             <tr style="border-bottom: 1px solid #e2e8f0;">
-                                <td style="padding: 0.75rem; font-weight: 600;">{{ $t->name }}</td>
-                                <td style="padding: 0.75rem;">{{ $t->email }}</td>
-                                <td style="padding: 0.75rem;">{{ $t->phone ?? '-' }}</td>
                                 <td style="padding: 0.75rem;">
-                                    <span class="badge" style="background: #e8f0fe; color: #1a73e8;">
-                                        {{ $t->department ? ($t->department->name_kh ?? $t->department->name) : '-' }}
-                                    </span>
+                                    <div style="font-weight: 700; color: #1e293b;">{{ $t->name }}</div>
+                                    <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
+                                        {{ $t->email }}@if($t->phone) · {{ $t->phone }}@endif
+                                    </div>
+                                </td>
+                                <td style="padding: 0.75rem;">
+                                    @if ($t->department)
+                                        <span class="badge" style="background: #e8f0fe; color: #1a73e8;" title="{{ $t->department->name_kh ?? $t->department->name }}">
+                                            {{ $t->department->code }}
+                                        </span>
+                                    @else
+                                        <span style="color: #94a3b8;">-</span>
+                                    @endif
                                 </td>
                                 <td style="padding: 0.75rem;">
                                     @if ($t->teachingClasses->isEmpty())
-                                        <span style="color: #94a3b8; font-size: 0.85rem;">មិនទាន់ចាត់តាំង</span>
+                                        <span style="color: #94a3b8; font-size: 0.84rem;">មិនទាន់ចាត់តាំង</span>
                                     @else
-                                        @foreach ($t->teachingClasses as $tc)
-                                            <span class="badge badge-student" style="font-size: 0.75rem; margin-right: 4px;">
-                                                {{ $tc->name_kh ?? $tc->name }}
-                                            </span>
-                                        @endforeach
+                                        <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                                            @foreach ($t->teachingClasses as $tc)
+                                                <span class="badge badge-student" style="font-size: 0.74rem; padding: 0.2rem 0.55rem;">
+                                                    {{ $tc->name_kh ?? $tc->name }}
+                                                </span>
+                                            @endforeach
+                                        </div>
                                     @endif
                                 </td>
                                 <td style="padding: 0.75rem;">
@@ -921,9 +962,24 @@
                                         {{ __('messages.status_' . $t->status) }}
                                     </span>
                                 </td>
-                                <td style="padding: 0.75rem; text-align: right;">
-                                    <div style="display: inline-flex; gap: 6px;">
-                                        @if ($t->status === 'active')
+                                <td style="padding: 0.75rem; text-align: right; white-space: nowrap;">
+                                    <div style="display: inline-flex; gap: 6px; align-items: center;">
+                                        @if ($t->status === 'pending')
+                                            <form action="{{ route('admin.teachers.approve', $t) }}" method="POST">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit" class="btn btn-sm" style="background: #34a853; color: #ffffff; padding: 0.3rem 0.65rem; font-size: 0.8rem; border-radius: 4px;">
+                                                    {{ __('messages.approve') }}
+                                                </button>
+                                            </form>
+                                            <form action="{{ route('admin.teachers.reject', $t) }}" method="POST" onsubmit="return confirm('តើអ្នកប្រាកដជាចង់បដិសេធគ្រូបង្រៀនរូបនេះមែនទេ?');">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit" class="btn btn-sm" style="background: #ea4335; color: #ffffff; padding: 0.3rem 0.65rem; font-size: 0.8rem; border-radius: 4px;">
+                                                    {{ __('messages.reject') }}
+                                                </button>
+                                            </form>
+                                        @elseif ($t->status === 'active')
                                             <form action="{{ route('admin.users.status', $t) }}" method="POST">
                                                 @csrf
                                                 @method('PATCH')
@@ -947,7 +1003,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" style="padding: 2.5rem; text-align: center; color: #94a3b8;">
+                                <td colspan="5" style="padding: 2.5rem; text-align: center; color: #94a3b8;">
                                     {{ __('messages.empty_data') }}
                                 </td>
                             </tr>
@@ -1127,9 +1183,7 @@
                 <table class="table" style="width: 100%; border-collapse: collapse;">
                     <thead>
                         <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: left;">
-                            <th style="padding: 0.75rem;">{{ __('messages.full_name') }}</th>
-                            <th style="padding: 0.75rem;">{{ __('messages.email') }}</th>
-                            <th style="padding: 0.75rem;">{{ __('messages.phone') }}</th>
+                            <th style="padding: 0.75rem;">{{ __('messages.students') }}</th>
                             <th style="padding: 0.75rem;">{{ __('messages.departments') }}</th>
                             <th style="padding: 0.75rem;">{{ __('messages.classes') }}</th>
                             <th style="padding: 0.75rem;">{{ __('messages.status') }}</th>
@@ -1139,9 +1193,12 @@
                     <tbody>
                         @forelse ($students as $st)
                             <tr style="border-bottom: 1px solid #e2e8f0;">
-                                <td style="padding: 0.75rem; font-weight: 600;">{{ $st->name }}</td>
-                                <td style="padding: 0.75rem;">{{ $st->email }}</td>
-                                <td style="padding: 0.75rem;">{{ $st->phone ?? '-' }}</td>
+                                <td style="padding: 0.75rem;">
+                                    <div style="font-weight: 700; color: #1e293b;">{{ $st->name }}</div>
+                                    <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
+                                        {{ $st->email }}@if($st->phone) · {{ $st->phone }}@endif
+                                    </div>
+                                </td>
                                 <td style="padding: 0.75rem;">
                                     <span class="badge" style="background: #e8f0fe; color: #1a73e8;">
                                         {{ $st->department ? $st->department->code : '-' }}
@@ -1178,7 +1235,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" style="padding: 2.5rem; text-align: center; color: #94a3b8;">
+                                <td colspan="5" style="padding: 2.5rem; text-align: center; color: #94a3b8;">
                                     {{ __('messages.empty_data') }}
                                 </td>
                             </tr>
