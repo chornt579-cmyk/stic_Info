@@ -90,42 +90,49 @@
     .day-pills {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: 0.45rem;
         margin-bottom: 1rem;
+        width: 100%;
     }
     .day-pill {
-        padding: 0.4rem 0.9rem;
-        border-radius: 20px;
+        padding: 0.38rem 0.85rem;
+        border-radius: 999px;
         border: 1px solid var(--border);
         background: #ffffff;
         cursor: pointer;
-        font-size: 0.85rem;
-        font-weight: 500;
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
         color: var(--text-main);
-        transition: all 0.2s;
+        transition: all 0.16s ease;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
     .day-pill:hover {
         border-color: var(--primary);
         color: var(--primary);
+    }
+    .day-pill.is-today {
+        border-color: #21865b;
+        color: #166534;
+        background: #f0fdf4;
     }
     .day-pill.active {
         background: var(--primary);
         color: #ffffff;
         border-color: var(--primary);
     }
-    .day-pill.is-today {
-        position: relative;
-    }
-    .day-pill.is-today::after {
-        content: "•";
-        color: var(--secondary);
-        font-size: 1.2rem;
-        position: absolute;
-        top: -4px;
-        right: 4px;
-    }
-    .day-pill.active.is-today::after {
-        color: #ffffff;
+    @media (max-width: 900px) {
+        .day-pills {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding-bottom: 2px;
+        }
+        .day-pills::-webkit-scrollbar {
+            display: none;
+        }
     }
     .schedule-day-block {
         margin-bottom: 1.5rem;
@@ -241,7 +248,7 @@
                                     @if($sch->start_time && $sch->end_time)
                                         <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
                                     @endif
-                                    <span class="schedule-shift-pill">{{ ucfirst($sch->shift) }}</span>
+                                    <span class="schedule-shift-pill">{{ __('messages.shift_' . $sch->shift) }}</span>
                                 </div>
                                 <div class="schedule-item-main">
                                     <div class="schedule-item-subject">{{ $sch->subject }}</div>
@@ -307,21 +314,22 @@
                         {{ __('messages.empty_data') }}
                     </p>
                 @else
-                    <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
                         @foreach ($internalAnnouncements as $ann)
-                            <div class="announcement-item" data-dismissible-announcement="{{ $ann->id }}">
-                                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
-                                    <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--dark);">
-                                        {{ $ann->title }}
-                                    </h4>
+                            <div class="portal-announcement-item" data-dismissible-announcement="{{ $ann->id }}">
+                                <div class="portal-announcement-meta">
+                                    <span class="badge" style="background: #fef6e9; color: #b45309; font-size: 0.72rem;">{{ __('messages.internal_announcements') }}</span>
                                     <button type="button" data-dismiss-ann="{{ $ann->id }}" title="{{ __('messages.dismiss_announcement') }}" aria-label="{{ __('messages.dismiss_announcement') }}" style="background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 2px 4px; border-radius: 4px; display: inline-flex; align-items: center; flex-shrink: 0;">
                                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                                     </button>
                                 </div>
-                                <p style="font-size: 0.85rem; color: var(--text-main); margin-bottom: 0.4rem; white-space: pre-line;">
+                                <h4 style="font-size: 0.94rem; font-weight: 700; margin: 0 0 0.3rem 0; color: var(--dark); line-height: 1.45;">
+                                    {{ $ann->title }}
+                                </h4>
+                                <p style="font-size: 0.84rem; color: var(--text-main); margin-bottom: 0.45rem; white-space: pre-line; line-height: 1.55;">
                                     {{ $ann->content }}
                                 </p>
-                                <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">
+                                <span style="font-size: 0.74rem; color: var(--text-muted); display: block;">
                                      {{ $ann->author->name ?? 'Admin' }} · {{ $ann->created_at->diffForHumans() }}
                                 </span>
                             </div>
@@ -343,11 +351,11 @@
                     គ្របដណ្ដប់ទាំង ៧ ថ្ងៃក្នុងសប្ដាហ៍ ទាំងថ្នាក់ធម្មតា និងវគ្គបច្ចេកទេសចុងសប្ដាហ៍
                 </p>
             </div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <div class="portal-weekly-toolbar">
                 @if (isset($academicTerms) && $academicTerms->count() > 1)
-                    <form method="GET" action="{{ route('teacher.dashboard') }}" style="margin: 0;">
+                    <form method="GET" action="{{ route('teacher.dashboard') }}" class="portal-term-form">
                         <input type="hidden" name="tab" value="tab-weekly">
-                        <select name="term_id" onchange="this.form.submit()" class="form-control" aria-label="{{ __('messages.select_term') }}" style="max-width: 240px; font-size: 0.85rem;">
+                        <select name="term_id" onchange="this.form.submit()" class="form-control portal-term-select" aria-label="{{ __('messages.select_term') }}">
                             @foreach ($academicTerms as $term)
                                 <option value="{{ $term->id }}" {{ isset($selectedTerm) && $selectedTerm->id === $term->id ? 'selected' : '' }}>
                                     {{ $term->display_name }} @if($term->is_active) ({{ __('messages.active_badge') }}) @endif
@@ -356,8 +364,9 @@
                         </select>
                     </form>
                 @endif
-                <a href="{{ route('schedules.print', isset($selectedTerm) && $selectedTerm ? ['term_id' => $selectedTerm->id] : []) }}" target="_blank" class="btn btn-secondary btn-sm">
-                    {{ __('messages.print_schedule') }}
+                <a href="{{ route('schedules.print', isset($selectedTerm) && $selectedTerm ? ['term_id' => $selectedTerm->id] : []) }}" target="_blank" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                    <span>{{ __('messages.print_schedule') }}</span>
                 </a>
             </div>
             <!-- Day Filter Pills -->
@@ -411,7 +420,7 @@
                                         @if($sch->start_time && $sch->end_time)
                                             <span class="schedule-time-pill">{{ substr($sch->start_time, 0, 5) }} - {{ substr($sch->end_time, 0, 5) }}</span>
                                         @endif
-                                        <span class="schedule-shift-pill">{{ ucfirst($sch->shift) }}</span>
+                                        <span class="schedule-shift-pill">{{ __('messages.shift_' . $sch->shift) }}</span>
                                     </div>
                                     <div class="schedule-item-main">
                                         <div class="schedule-item-subject">{{ $sch->subject }}</div>
