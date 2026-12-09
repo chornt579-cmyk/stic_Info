@@ -337,5 +337,9 @@ return [
     'room_updated_success' => 'Room updated successfully!',
     'room_schedule_slots_header' => 'Scheduled Slots',
     'schedule_slots_unit' => 'slot(s)',
+    'edit_announcement' => 'Edit Announcement',
+    'announcement_updated_success' => 'Announcement updated successfully!',
+    'resend_telegram_announcement' => 'Re-send updated announcement notice to Telegram',
+    'resend_telegram_announcement_hint' => 'Leave unchecked for minor typo edits. Check only for important changes to notify the Telegram group.',
 ];
 

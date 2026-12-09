@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\SendTelegramNotificationJob;
 use App\Models\AcademicTerm;
+use App\Models\Announcement;
 use App\Models\Department;
 use App\Models\Room;
 use App\Models\Schedule;
@@ -11,6 +13,7 @@ use App\Models\User;
 use App\Services\TimetableConflictService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -643,5 +646,69 @@ class StudentPromotionAndAcademicTermsTest extends TestCase
             'semester' => 2,
             'capacity' => 40,
         ]);
+    }
+
+    public function test_admin_can_update_announcement_with_optional_telegram_rebroadcast(): void
+    {
+        Queue::fake();
+
+        $announcement = Announcement::create([
+            'author_id' => $this->admin->id,
+            'title' => 'Original Title',
+            'content' => 'Original body text.',
+            'target_type' => 'public',
+            'target_id' => null,
+            'is_telegram_sent' => true,
+        ]);
+
+        // Non-admin blocked
+        $this->actingAs($this->student1)->put(route('admin.announcements.update', $announcement), [
+            'title' => 'Hacked',
+            'content' => 'Hacked',
+            'target_type' => 'public',
+        ])->assertForbidden();
+
+        // Minor typo edit without send_telegram: updates DB & logs audit, does NOT spam Telegram
+        $typoEdit = $this->actingAs($this->admin)->put(route('admin.announcements.update', $announcement), [
+            'title' => 'Corrected Title',
+            'content' => 'Corrected body text.',
+            'target_type' => 'all_students',
+            'target_id' => $this->itDept->id,
+        ]);
+        $typoEdit->assertRedirect();
+        $typoEdit->assertSessionHas('active_tab', 'announcements');
+        $typoEdit->assertSessionHas('success');
+
+        $this->assertDatabaseHas('announcements', [
+            'id' => $announcement->id,
+            'title' => 'Corrected Title',
+            'content' => 'Corrected body text.',
+            'target_type' => 'all_students',
+            'target_id' => null,
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'announcement.updated',
+            'model_id' => $announcement->id,
+        ]);
+        Queue::assertNothingPushed();
+
+        // Major update WITH send_telegram=1: updates DB & dispatches Telegram job
+        $majorEdit = $this->actingAs($this->admin)->put(route('admin.announcements.update', $announcement), [
+            'title' => 'Urgent Schedule Change',
+            'content' => 'Exam moved to Friday.',
+            'target_type' => 'class',
+            'target_id' => $this->itYear1->id,
+            'send_telegram' => 1,
+        ]);
+        $majorEdit->assertRedirect();
+        $majorEdit->assertSessionHas('success');
+
+        $this->assertDatabaseHas('announcements', [
+            'id' => $announcement->id,
+            'title' => 'Urgent Schedule Change',
+            'target_type' => 'class',
+            'target_id' => $this->itYear1->id,
+        ]);
+        Queue::assertPushed(SendTelegramNotificationJob::class);
     }
 }

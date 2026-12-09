@@ -1043,6 +1043,53 @@ class AdminController extends Controller
         return $this->backToTab('announcements')->with('success', 'បានប្រកាសដំណឹងដោយជោគជ័យ!');
     }
 
+    public function updateAnnouncement(Request $request, Announcement $announcement)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'content' => 'required|string',
+            'target_type' => 'required|in:public,all_students,class,dept_students,all_teachers,dept_teachers',
+            'target_id' => 'nullable|integer',
+            'send_telegram' => 'nullable|boolean',
+        ]);
+
+        $before = [
+            'title' => $announcement->title,
+            'target_type' => $announcement->target_type,
+            'target_id' => $announcement->target_id,
+        ];
+
+        $targetId = in_array($validated['target_type'], ['public', 'all_students', 'all_teachers'], true)
+            ? null
+            : ($validated['target_id'] ?? null);
+
+        $announcement->update([
+            'title' => strip_tags($validated['title']),
+            'content' => strip_tags($validated['content']),
+            'target_type' => $validated['target_type'],
+            'target_id' => $targetId,
+        ]);
+
+        AuditLog::record('announcement.updated', $announcement, [
+            'before' => $before,
+            'after' => [
+                'title' => $announcement->title,
+                'target_type' => $announcement->target_type,
+                'target_id' => $announcement->target_id,
+            ],
+        ]);
+
+        if ($request->boolean('send_telegram')) {
+            SendTelegramNotificationJob::dispatch($announcement);
+            AuditLog::record('telegram.broadcast_dispatched', $announcement, [
+                'title' => $announcement->title,
+                'reason' => 'announcement_updated',
+            ]);
+        }
+
+        return $this->backToTab('announcements')->with('success', __('messages.announcement_updated_success'));
+    }
+
     public function deleteAnnouncement(Announcement $announcement)
     {
         $announcement->delete();

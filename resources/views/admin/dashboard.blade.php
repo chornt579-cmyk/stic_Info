@@ -2113,6 +2113,82 @@
             </form>
         </div>
 
+        <!-- Collapsible Edit Announcement Form -->
+        <div id="edit-announcement-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #fde68a; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08); display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
+                    {{ __('messages.edit_announcement') }}
+                </h3>
+                <button type="button" class="btn btn-sm btn-secondary" id="close-edit-ann-btn">
+                    {{ __('messages.cancel') }}
+                </button>
+            </div>
+
+            <form id="edit-announcement-form" action="#" method="POST">
+                @csrf
+                @method('PUT')
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+                    <div class="form-group">
+                        <label for="edit_ann_title" class="form-label">{{ __('messages.announcement_title') }} *</label>
+                        <input type="text" id="edit_ann_title" name="title" class="form-control" required maxlength="255">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_ann_target_type" class="form-label">{{ __('messages.target_audience') }} *</label>
+                        <select id="edit_ann_target_type" name="target_type" class="form-control" required>
+                            <option value="public">សាធារណៈ (ទំព័រដើម & ទាំងអស់គ្នា)</option>
+                            <option value="all_students">សិស្ស/និស្សិតទាំងអស់ (All Students)</option>
+                            <option value="all_teachers">គ្រូបង្រៀនទាំងអស់ (All Teachers)</option>
+                            <option value="dept_students">តាមដេប៉ាតឺម៉ង់សិស្ស (Dept Students)</option>
+                            <option value="dept_teachers">តាមដេប៉ាតឺម៉ង់គ្រូ (Dept Teachers)</option>
+                            <option value="class">តាមថ្នាក់រៀនជាក់លាក់ (Specific Class)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit_ann_target_id" class="form-label">ដេប៉ាតឺម៉ង់ ឬ ថ្នាក់រៀនគោលដៅ (Target ID)</label>
+                        <select id="edit_ann_target_id" name="target_id" class="form-control">
+                            <option value="">-- គ្មាន / គ្រប់គ្នា --</option>
+                            <optgroup label="ដេប៉ាតឺម៉ង់ (Departments)">
+                                @foreach ($departments as $dept)
+                                    <option value="{{ $dept->id }}">{{ $dept->code }} - {{ $dept->name_kh ?? $dept->name }}</option>
+                                @endforeach
+                            </optgroup>
+                            <optgroup label="ថ្នាក់រៀន (Classes)">
+                                @foreach ($classes as $c)
+                                    <option value="{{ $c->id }}">{{ $c->name_kh ?? $c->name }}</option>
+                                @endforeach
+                            </optgroup>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 0.5rem;">
+                    <label for="edit_ann_content" class="form-label">{{ __('messages.announcement_content') }} *</label>
+                    <textarea id="edit_ann_content" name="content" class="form-control" rows="4" required></textarea>
+                </div>
+
+                <div style="margin-top: 0.75rem; padding: 0.75rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+                    <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer; margin: 0;">
+                        <input type="checkbox" id="edit_ann_send_telegram" name="send_telegram" value="1" style="margin-top: 3px;">
+                        <span>
+                            <strong style="font-size: 0.88rem; color: #1e293b;">{{ __('messages.resend_telegram_announcement') }}</strong>
+                            <span style="display: block; font-size: 0.78rem; color: #64748b;">{{ __('messages.resend_telegram_announcement_hint') }}</span>
+                        </span>
+                    </label>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem;">
+                    <button type="button" class="btn btn-secondary" id="cancel-edit-ann-btn">
+                        {{ __('messages.cancel') }}
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        {{ __('messages.update') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+
         <!-- Announcements Table (Full-Width 100%) -->
         <div class="card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px;">
             <div style="overflow-x: auto; width: 100%;">
@@ -2158,7 +2234,19 @@
                                 <td style="padding: 0.75rem; color: #64748b; white-space: nowrap;">
                                     {{ $ann->created_at->timezone('Asia/Phnom_Penh')->format('d/m/Y H:i') }}
                                 </td>
-                                <td style="padding: 0.75rem; text-align: right;">
+                                <td style="padding: 0.75rem; text-align: right; white-space: nowrap;">
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm edit-ann-btn"
+                                        style="background: #f59e0b; color: #ffffff; border-radius: 4px; padding: 0.3rem 0.65rem; font-size: 0.8rem; margin-right: 4px;"
+                                        data-action="{{ route('admin.announcements.update', $ann) }}"
+                                        data-title="{{ $ann->title }}"
+                                        data-content="{{ $ann->content }}"
+                                        data-target-type="{{ $ann->target_type }}"
+                                        data-target-id="{{ $ann->target_id ?? '' }}"
+                                    >
+                                        {{ __('messages.edit') }}
+                                    </button>
                                     <form action="{{ route('admin.announcements.destroy', $ann) }}" method="POST" onsubmit="return confirm('តើអ្នកពិតជាចង់លុបសេចក្តីជូនដំណឹងនេះមែនទេ?');" style="display: inline;">
                                         @csrf
                                         @method('DELETE')
@@ -2432,6 +2520,24 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('edit_room_floor').value = btn.dataset.floor || '';
             document.getElementById('edit_room_capacity').value = btn.dataset.capacity || 35;
             document.getElementById('edit_room_type').value = btn.dataset.roomType || '';
+        }
+    });
+
+    wireEditCard({
+        cardId: 'edit-announcement-card',
+        formId: 'edit-announcement-form',
+        createCardId: 'create-announcement-card',
+        btnSelector: '.edit-ann-btn',
+        closeIds: ['close-edit-ann-btn', 'cancel-edit-ann-btn'],
+        populate: function (btn) {
+            document.getElementById('edit_ann_title').value = btn.dataset.title || '';
+            document.getElementById('edit_ann_target_type').value = btn.dataset.targetType || 'public';
+            document.getElementById('edit_ann_target_id').value = btn.dataset.targetId || '';
+            document.getElementById('edit_ann_content').value = btn.dataset.content || '';
+            const resendCb = document.getElementById('edit_ann_send_telegram');
+            if (resendCb) {
+                resendCb.checked = false;
+            }
         }
     });
 });

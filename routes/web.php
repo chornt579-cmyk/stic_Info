@@ -106,6 +106,7 @@ Route::middleware('auth')->group(function () {
 
         // Announcements (with throttle: max 10 per hour as requested by governance)
         Route::post('/announcements', [AdminController::class, 'storeAnnouncement'])->name('announcements.store')->middleware('throttle:10,60');
+        Route::put('/announcements/{announcement}', [AdminController::class, 'updateAnnouncement'])->name('announcements.update')->middleware('throttle:10,60');
         Route::delete('/announcements/{announcement}', [AdminController::class, 'deleteAnnouncement'])->name('announcements.destroy');
     });
 });
