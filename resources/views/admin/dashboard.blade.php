@@ -644,14 +644,17 @@
 
         <!-- Collapsible Create Class Form -->
         <div id="create-class-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #dbeafe; box-shadow: 0 4px 12px rgba(48, 58, 152, 0.06); {{ $errors->hasAny(['department_id', 'name', 'name_kh', 'year', 'shift', 'room', 'capacity']) ? 'display: block;' : 'display: none;' }}">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
                     {{ __('messages.create') }} {{ __('messages.classes') }}
                 </h3>
+                <span style="font-size: 0.78rem; color: #64748b;">
+                    {{ __('messages.auto_filled_editable') }}
+                </span>
             </div>
             <form action="{{ route('admin.classes.store') }}" method="POST">
                 @csrf
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; align-items: end;">
                     <div class="form-group">
                         <label for="cls-dept" class="form-label">{{ __('messages.departments') }} *</label>
                         <select id="cls-dept" name="department_id" class="form-control" required>
@@ -694,12 +697,9 @@
                         </select>
                     </div>
                 </div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; align-items: end; margin-top: 0.75rem;">
                     <div class="form-group">
-                        <label for="cls-name" class="form-label">
-                            {{ __('messages.class_name') }} (English) *
-                            <span style="font-weight: 400; font-size: 0.75rem; color: #64748b;">— {{ __('messages.auto_filled_editable') }}</span>
-                        </label>
+                        <label for="cls-name" class="form-label">{{ __('messages.class_name') }} (English) *</label>
                         <input type="text" id="cls-name" name="name" class="form-control" required placeholder="IT Year 1 Sem 1 Morning" value="{{ old('name') }}">
                     </div>
                     <div class="form-group">
@@ -717,7 +717,7 @@
                                     data-floor="{{ $r->floor ?? '' }}"
                                     {{ old('room') == $r->name ? 'selected' : '' }}
                                 >
-                                    {{ $r->display_name }} ({{ $r->capacity }})
+                                    {{ $r->display_name }} · {{ $r->capacity }}
                                 </option>
                             @endforeach
                         </select>
@@ -740,15 +740,18 @@
 
         <!-- Collapsible Edit Class Form -->
         <div id="edit-class-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #fde68a; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08); display: none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
                     {{ __('messages.edit_class') }}
                 </h3>
+                <span style="font-size: 0.78rem; color: #64748b;">
+                    {{ __('messages.auto_filled_editable') }}
+                </span>
             </div>
             <form id="edit-class-form" action="#" method="POST">
                 @csrf
                 @method('PUT')
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; align-items: end;">
                     <div class="form-group">
                         <label for="edit_cls_dept" class="form-label">{{ __('messages.departments') }} *</label>
                         <select id="edit_cls_dept" name="department_id" class="form-control" required>
@@ -787,12 +790,9 @@
                         </select>
                     </div>
                 </div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; align-items: end; margin-top: 0.75rem;">
                     <div class="form-group">
-                        <label for="edit_cls_name" class="form-label">
-                            {{ __('messages.class_name') }} (English) *
-                            <span style="font-weight: 400; font-size: 0.75rem; color: #64748b;">— {{ __('messages.auto_filled_editable') }}</span>
-                        </label>
+                        <label for="edit_cls_name" class="form-label">{{ __('messages.class_name') }} (English) *</label>
                         <input type="text" id="edit_cls_name" name="name" class="form-control" required>
                     </div>
                     <div class="form-group">
@@ -809,7 +809,7 @@
                                     data-capacity="{{ $r->capacity }}"
                                     data-floor="{{ $r->floor ?? '' }}"
                                 >
-                                    {{ $r->display_name }} ({{ $r->capacity }})
+                                    {{ $r->display_name }} · {{ $r->capacity }}
                                 </option>
                             @endforeach
                         </select>
