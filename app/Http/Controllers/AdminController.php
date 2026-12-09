@@ -71,6 +71,8 @@ class AdminController extends Controller
             ->withCount('students')
             ->orderBy('department_id')
             ->orderBy('year')
+            ->orderBy('semester')
+            ->orderByRaw("CASE shift WHEN 'morning' THEN 1 WHEN 'afternoon' THEN 2 WHEN 'evening' THEN 3 ELSE 4 END")
             ->get();
 
         // 5. Teachers Directory & All Active Teachers for Schedule Dropdown
@@ -247,11 +249,14 @@ class AdminController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'name_kh' => ['nullable', 'string', 'max:255'],
             'year' => ['required', 'integer', 'min:1', 'max:5'],
+            'semester' => ['nullable', 'integer', 'in:1,2'],
             'shift' => ['required', 'in:morning,afternoon,evening'],
             'room' => ['nullable', 'string', 'max:50'],
             'floor' => ['nullable', 'string', 'max:20'],
             'capacity' => ['nullable', 'integer', 'min:1'],
         ]);
+
+        $validated['semester'] = (int) ($validated['semester'] ?? 1);
 
         $class = SchoolClass::create($validated);
 
@@ -270,11 +275,14 @@ class AdminController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'name_kh' => ['nullable', 'string', 'max:255'],
             'year' => ['required', 'integer', 'min:1', 'max:5'],
+            'semester' => ['nullable', 'integer', 'in:1,2'],
             'shift' => ['required', 'in:morning,afternoon,evening'],
             'room' => ['nullable', 'string', 'max:50'],
             'floor' => ['nullable', 'string', 'max:20'],
             'capacity' => ['nullable', 'integer', 'min:1'],
         ]);
+
+        $validated['semester'] = (int) ($validated['semester'] ?? $class->semester ?? 1);
 
         $class->update($validated);
 

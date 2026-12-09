@@ -3,6 +3,9 @@
 @section('title', __('messages.admin_dashboard_title') . ' — ' . config('app.name'))
 
 @section('content')
+@php
+    $classesByDept = $classes->groupBy('department_id');
+@endphp
 <div style="margin-bottom: 2rem;">
     <!-- Page Header -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
@@ -607,17 +610,24 @@
                     </div>
                     <div class="form-group">
                         <label for="cls-name" class="form-label">{{ __('messages.class_name') }} (English) *</label>
-                        <input type="text" id="cls-name" name="name" class="form-control" required placeholder="IT Year 1 Morning" value="{{ old('name') }}">
+                        <input type="text" id="cls-name" name="name" class="form-control" required placeholder="IT Year 1 Sem 1 Morning" value="{{ old('name') }}">
                     </div>
                     <div class="form-group">
                         <label for="cls-name-kh" class="form-label">{{ __('messages.class_name_kh') }}</label>
-                        <input type="text" id="cls-name-kh" name="name_kh" class="form-control" placeholder="IT ឆ្នាំ១ ព្រឹក" value="{{ old('name_kh') }}">
+                        <input type="text" id="cls-name-kh" name="name_kh" class="form-control" placeholder="IT ឆ្នាំទី១ ឆមាស១ ព្រឹក" value="{{ old('name_kh') }}">
                     </div>
                 </div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-top: 0.75rem;">
                     <div class="form-group">
                         <label for="cls-year" class="form-label">{{ __('messages.year') }} (1-5) *</label>
                         <input type="number" id="cls-year" name="year" class="form-control" min="1" max="5" value="{{ old('year', 1) }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cls-semester" class="form-label">{{ __('messages.semester') }} *</label>
+                        <select id="cls-semester" name="semester" class="form-control" required>
+                            <option value="1" {{ old('semester', 1) == 1 ? 'selected' : '' }}>{{ __('messages.semester_1') }}</option>
+                            <option value="2" {{ old('semester') == 2 ? 'selected' : '' }}>{{ __('messages.semester_2') }}</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label for="cls-shift" class="form-label">{{ __('messages.shift') }} *</label>
@@ -666,7 +676,7 @@
                             <tr style="border-bottom: 1px solid #e2e8f0;">
                                 <td style="padding: 0.75rem; font-weight: 600;">
                                     {{ $c->name_kh ?? $c->name }}
-                                    <div style="font-size: 0.8rem; color: #64748b;">ឆ្នាំទី {{ $c->year }} ({{ $c->name }})</div>
+                                    <div style="font-size: 0.8rem; color: #64748b;">ឆ្នាំទី {{ $c->year }} · {{ __('messages.semester_number', ['number' => $c->semester ?? 1]) }} ({{ $c->name }})</div>
                                 </td>
                                 <td style="padding: 0.75rem;">
                                     <span class="badge" style="background: #e8f0fe; color: #1a73e8;">
@@ -831,12 +841,17 @@
                             </option>
                         @endforeach
                     </select>
-                    <select name="student_class_id" class="form-control" style="width: 185px; max-width: 100%;">
+                    <select name="student_class_id" class="form-control" style="width: 215px; max-width: 100%;">
                         <option value="">-- {{ __('messages.all_classes') }} --</option>
-                        @foreach ($classes as $c)
-                            <option value="{{ $c->id }}" {{ request('student_class_id') == $c->id ? 'selected' : '' }}>
-                                {{ $c->name_kh ?? $c->name }} ({{ $c->department->code ?? '' }})
-                            </option>
+                        @foreach ($classesByDept as $deptId => $deptClasses)
+                            @php $grpDept = $deptClasses->first()?->department; @endphp
+                            <optgroup label="{{ $grpDept?->code ?? 'DEPT' }} — {{ $grpDept?->name_kh ?? $grpDept?->name ?? '' }}">
+                                @foreach ($deptClasses as $c)
+                                    <option value="{{ $c->id }}" {{ request('student_class_id') == $c->id ? 'selected' : '' }}>
+                                        {{ $c->name_kh ?? $c->name }}
+                                    </option>
+                                @endforeach
+                            </optgroup>
                         @endforeach
                     </select>
                     <button type="submit" class="btn btn-primary btn-sm">ស្វែងរក</button>
@@ -871,10 +886,15 @@
                     @csrf
                     <select name="class_id" id="bulk_student_class_id" class="form-control" required style="flex: 1 1 200px; min-width: 0; max-width: 100%;">
                         <option value="">-- {{ __('messages.select_class') }} --</option>
-                        @foreach ($classes as $c)
-                            <option value="{{ $c->id }}">
-                                {{ $c->name_kh ?? $c->name }} ({{ $c->department->code ?? '' }} - ឆ្នាំទី {{ $c->year }})
-                            </option>
+                        @foreach ($classesByDept as $deptId => $deptClasses)
+                            @php $grpDept = $deptClasses->first()?->department; @endphp
+                            <optgroup label="{{ $grpDept?->code ?? 'DEPT' }} — {{ $grpDept?->name_kh ?? $grpDept?->name ?? '' }}">
+                                @foreach ($deptClasses as $c)
+                                    <option value="{{ $c->id }}">
+                                        {{ $c->name_kh ?? $c->name }}
+                                    </option>
+                                @endforeach
+                            </optgroup>
                         @endforeach
                     </select>
 
@@ -888,10 +908,15 @@
                     <div id="bulk_target_class_wrapper" style="flex: 1 1 220px; min-width: 0; max-width: 100%;">
                         <select name="target_class_id" id="bulk_target_class_id" class="form-control" style="width: 100%;">
                             <option value="">-- {{ __('messages.select_target_class') }} --</option>
-                            @foreach ($classes as $c)
-                                <option value="{{ $c->id }}">
-                                    {{ $c->name_kh ?? $c->name }} ({{ $c->department->code ?? '' }} - ឆ្នាំទី {{ $c->year }})
-                                </option>
+                            @foreach ($classesByDept as $deptId => $deptClasses)
+                                @php $grpDept = $deptClasses->first()?->department; @endphp
+                                <optgroup label="{{ $grpDept?->code ?? 'DEPT' }} — {{ $grpDept?->name_kh ?? $grpDept?->name ?? '' }}">
+                                    @foreach ($deptClasses as $c)
+                                        <option value="{{ $c->id }}">
+                                            {{ $c->name_kh ?? $c->name }}
+                                        </option>
+                                    @endforeach
+                                </optgroup>
                             @endforeach
                         </select>
                     </div>
@@ -927,10 +952,15 @@
                     <div class="form-group" style="flex: 1 1 260px; margin-bottom: 0; min-width: 0; max-width: 100%;">
                         <label for="transfer_student_class_id" class="form-label">{{ __('messages.select_target_class') }} *</label>
                         <select name="class_id" id="transfer_student_class_id" class="form-control" required>
-                            @foreach ($classes as $c)
-                                <option value="{{ $c->id }}">
-                                    {{ $c->name_kh ?? $c->name }} ({{ $c->department->code ?? '' }} - ឆ្នាំទី {{ $c->year }})
-                                </option>
+                            @foreach ($classesByDept as $deptId => $deptClasses)
+                                @php $grpDept = $deptClasses->first()?->department; @endphp
+                                <optgroup label="{{ $grpDept?->code ?? 'DEPT' }} — {{ $grpDept?->name_kh ?? $grpDept?->name ?? '' }}">
+                                    @foreach ($deptClasses as $c)
+                                        <option value="{{ $c->id }}">
+                                            {{ $c->name_kh ?? $c->name }}
+                                        </option>
+                                    @endforeach
+                                </optgroup>
                             @endforeach
                         </select>
                     </div>
@@ -1189,12 +1219,17 @@
                             @endforeach
                         </select>
                     @endif
-                    <select name="schedule_class_id" class="form-control" style="width: 160px; max-width: 100%; font-size: 0.85rem;">
+                    <select name="schedule_class_id" class="form-control" style="width: 195px; max-width: 100%; font-size: 0.85rem;">
                         <option value="">-- គ្រប់ថ្នាក់ --</option>
-                        @foreach ($classes as $c)
-                            <option value="{{ $c->id }}" {{ request('schedule_class_id') == $c->id ? 'selected' : '' }}>
-                                {{ $c->name_kh ?? $c->name }}
-                            </option>
+                        @foreach ($classesByDept as $deptId => $deptClasses)
+                            @php $grpDept = $deptClasses->first()?->department; @endphp
+                            <optgroup label="{{ $grpDept?->code ?? 'DEPT' }} — {{ $grpDept?->name_kh ?? $grpDept?->name ?? '' }}">
+                                @foreach ($deptClasses as $c)
+                                    <option value="{{ $c->id }}" {{ request('schedule_class_id') == $c->id ? 'selected' : '' }}>
+                                        {{ $c->name_kh ?? $c->name }}
+                                    </option>
+                                @endforeach
+                            </optgroup>
                         @endforeach
                     </select>
                     <select name="schedule_day" class="form-control" style="width: 140px; max-width: 100%; font-size: 0.85rem;">
@@ -1265,10 +1300,15 @@
                         <label for="sch_class_id" class="form-label">{{ __('messages.classes') }} *</label>
                         <select name="class_id" id="sch_class_id" class="form-control" required>
                             <option value="">-- {{ __('messages.select_class') }} --</option>
-                            @foreach ($classes as $c)
-                                <option value="{{ $c->id }}" {{ old('class_id') == $c->id ? 'selected' : '' }}>
-                                    {{ $c->name_kh ?? $c->name }} ({{ $c->department->code ?? '' }} - ឆ្នាំទី {{ $c->year }})
-                                </option>
+                            @foreach ($classesByDept as $deptId => $deptClasses)
+                                @php $grpDept = $deptClasses->first()?->department; @endphp
+                                <optgroup label="{{ $grpDept?->code ?? 'DEPT' }} — {{ $grpDept?->name_kh ?? $grpDept?->name ?? '' }}">
+                                    @foreach ($deptClasses as $c)
+                                        <option value="{{ $c->id }}" {{ old('class_id') == $c->id ? 'selected' : '' }}>
+                                            {{ $c->name_kh ?? $c->name }}
+                                        </option>
+                                    @endforeach
+                                </optgroup>
                             @endforeach
                         </select>
                     </div>
@@ -1385,10 +1425,15 @@
                     <div class="form-group">
                         <label for="edit_sch_class_id" class="form-label">{{ __('messages.classes') }} *</label>
                         <select name="class_id" id="edit_sch_class_id" class="form-control" required>
-                            @foreach ($classes as $c)
-                                <option value="{{ $c->id }}">
-                                    {{ $c->name_kh ?? $c->name }} ({{ $c->department->code ?? '' }} - ឆ្នាំទី {{ $c->year }})
-                                </option>
+                            @foreach ($classesByDept as $deptId => $deptClasses)
+                                @php $grpDept = $deptClasses->first()?->department; @endphp
+                                <optgroup label="{{ $grpDept?->code ?? 'DEPT' }} — {{ $grpDept?->name_kh ?? $grpDept?->name ?? '' }}">
+                                    @foreach ($deptClasses as $c)
+                                        <option value="{{ $c->id }}">
+                                            {{ $c->name_kh ?? $c->name }}
+                                        </option>
+                                    @endforeach
+                                </optgroup>
                             @endforeach
                         </select>
                     </div>

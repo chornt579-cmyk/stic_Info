@@ -27,7 +27,11 @@ class AuthController extends Controller
             return redirect()->route('dashboard');
         }
 
-        $departments = Department::with('classes')->get();
+        $departments = Department::with(['classes' => function ($query) {
+            $query->orderBy('year')
+                ->orderBy('semester')
+                ->orderByRaw("CASE shift WHEN 'morning' THEN 1 WHEN 'afternoon' THEN 2 WHEN 'evening' THEN 3 ELSE 4 END");
+        }])->get();
         return view('auth.login', compact('departments'));
     }
 

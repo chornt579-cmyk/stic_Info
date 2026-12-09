@@ -532,4 +532,41 @@ class StudentPromotionAndAcademicTermsTest extends TestCase
             $response->assertDontSee($emoji);
         }
     }
+
+    public function test_admin_can_create_class_with_year_and_semester(): void
+    {
+        $resExplicit = $this->actingAs($this->admin)->post(route('admin.classes.store'), [
+            'department_id' => $this->itDept->id,
+            'name' => 'IT Year 3 Sem 2 Morning',
+            'name_kh' => 'IT ឆ្នាំទី៣ ឆមាស២ ព្រឹក',
+            'year' => 3,
+            'semester' => 2,
+            'shift' => 'morning',
+        ]);
+        $resExplicit->assertRedirect();
+        $resExplicit->assertSessionHas('success');
+
+        $this->assertDatabaseHas('classes', [
+            'name' => 'IT Year 3 Sem 2 Morning',
+            'year' => 3,
+            'semester' => 2,
+        ]);
+
+        // Omitting semester defaults cleanly to 1
+        $resDefault = $this->actingAs($this->admin)->post(route('admin.classes.store'), [
+            'department_id' => $this->itDept->id,
+            'name' => 'IT Year 4 Sem 1 Evening',
+            'name_kh' => 'IT ឆ្នាំទី៤ ឆមាស១ យប់',
+            'year' => 4,
+            'shift' => 'evening',
+        ]);
+        $resDefault->assertRedirect();
+        $resDefault->assertSessionHas('success');
+
+        $this->assertDatabaseHas('classes', [
+            'name' => 'IT Year 4 Sem 1 Evening',
+            'year' => 4,
+            'semester' => 1,
+        ]);
+    }
 }

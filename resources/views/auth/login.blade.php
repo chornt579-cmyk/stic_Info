@@ -11,10 +11,17 @@
     foreach ($departments as $dept) {
         foreach ($dept->classes as $c) {
             $shiftLabel = __('messages.shift_' . $c->shift);
+            $rawName = $c->name_kh ?? $c->name;
+            $hasShiftInName = str_contains($rawName, 'ព្រឹក')
+                || str_contains($rawName, 'រសៀល')
+                || str_contains($rawName, 'យប់')
+                || stripos($rawName, 'morning') !== false
+                || stripos($rawName, 'afternoon') !== false
+                || stripos($rawName, 'evening') !== false;
             $classesJson[] = [
                 'id' => $c->id,
                 'department_id' => $dept->id,
-                'label' => ($c->name_kh ?? $c->name) . ' (' . $shiftLabel . ')',
+                'label' => $hasShiftInName ? $rawName : ($rawName . ' (' . $shiftLabel . ')'),
             ];
         }
     }

@@ -19,11 +19,23 @@ class SchoolClass extends Model
         'name',
         'name_kh',
         'year',
+        'semester',
         'shift',
         'room',
         'floor',
         'capacity',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'year' => 'integer',
+            'semester' => 'integer',
+        ];
+    }
 
     public function department(): BelongsTo
     {
