@@ -349,5 +349,18 @@ return [
     'created_at_short' => 'បង្កើត',
     'updated_at_short' => 'កែប្រែ',
     'editing_item' => 'កំពុងកែប្រែ',
+    'teacher_availability_title' => 'ពិនិត្យភាពទំនេររបស់គ្រូបង្រៀនតាមថ្ងៃ និងម៉ោង',
+    'teacher_availability_hint' => 'ចុចលើឈ្មោះគ្រូណាមួយដែលទំនេរ ដើម្បីជ្រើសរើសបញ្ចូលក្នុងកាលវិភាគភ្លាមៗ។',
+    'teacher_filter_all' => 'ទាំងអស់',
+    'teacher_status_new_unassigned' => 'គ្រូថ្មី / ០ វគ្គ',
+    'teacher_status_available' => 'ទំនេរម៉ោងនេះ',
+    'teacher_status_busy' => 'ជាប់បង្រៀន',
+    'teacher_same_dept_only' => 'ដេប៉ាតឺម៉ង់ដូចថ្នាក់',
+    'teacher_weekly_schedule_title' => 'កាលវិភាគកំពុងបង្រៀនរបស់គ្រូដែលបានជ្រើស',
+    'teacher_no_schedules_yet' => 'គ្រូរូបនេះមិនទាន់មានម៉ោងបង្រៀនក្នុងឆមាសនេះទេ (ទំនេរគ្រប់ថ្ងៃ)។',
+    'teacher_no_matching_filter' => 'មិនមានគ្រូត្រូវតាមតម្រងដែលបានជ្រើសឡើយ។',
+    'teacher_free_new_badge' => 'គ្រូថ្មី / ទំនេរ (0 វគ្គ)',
+    'teacher_teaching_slots_badge' => ':count វគ្គបង្រៀន',
+    'teacher_other_slots_same_day' => 'មានម៉ោងផ្សេងថ្ងៃដដែល',
 ];
 

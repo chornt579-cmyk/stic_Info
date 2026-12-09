@@ -79,6 +79,107 @@
         border-radius: 999px;
         margin-left: 0.4rem;
     }
+    .teacher-avail-panel {
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: 10px;
+        border: 1px solid #dbeafe;
+        background: #f8fafc;
+        min-width: 0;
+        max-width: 100%;
+    }
+    .teacher-avail-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.65rem;
+    }
+    .teacher-avail-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+        margin-bottom: 0.75rem;
+    }
+    .teacher-avail-filter-btn {
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #475569;
+        border-radius: 999px;
+        padding: 0.24rem 0.68rem;
+        font-size: 0.76rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .teacher-avail-filter-btn.is-active {
+        background: #1a73e8;
+        border-color: #1a73e8;
+        color: #ffffff;
+    }
+    .teacher-avail-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+        gap: 0.55rem;
+        max-height: 240px;
+        overflow-y: auto;
+        padding-right: 2px;
+    }
+    .teacher-chip {
+        text-align: left;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0.55rem 0.7rem;
+        background: #ffffff;
+        cursor: pointer;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        min-width: 0;
+        width: 100%;
+    }
+    .teacher-chip:hover {
+        border-color: #93c5fd;
+        box-shadow: 0 2px 6px rgba(26, 115, 232, 0.08);
+    }
+    .teacher-chip--new {
+        border-left: 4px solid #10b981;
+    }
+    .teacher-chip--available {
+        border-left: 4px solid #1a73e8;
+    }
+    .teacher-chip--busy {
+        border-left: 4px solid #ef4444;
+        background: #fef2f2;
+        opacity: 0.92;
+    }
+    .teacher-chip.is-selected {
+        outline: 2px solid #1a73e8;
+        background: #eff6ff;
+    }
+    .teacher-schedule-preview {
+        margin-top: 0.75rem;
+        padding-top: 0.7rem;
+        border-top: 1px dashed #cbd5e1;
+        font-size: 0.8rem;
+    }
+    .teacher-slot-pill {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.3rem;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 0.25rem 0.55rem;
+        font-size: 0.76rem;
+        color: #334155;
+    }
+    .teacher-slot-pill.is-conflict {
+        border-color: #fca5a5;
+        background: #fef2f2;
+        color: #991b1b;
+    }
 </style>
 @endsection
 
@@ -1061,6 +1162,17 @@
                                             @endforeach
                                         </div>
                                     @endif
+                                    <div style="margin-top: 5px;">
+                                        @if ($t->status === 'active' && (int) ($t->active_term_schedules_count ?? 0) === 0)
+                                            <span class="badge" style="background: #d1fae5; color: #065f46; font-size: 0.72rem; padding: 0.14rem 0.5rem;">
+                                                {{ __('messages.teacher_free_new_badge') }}
+                                            </span>
+                                        @elseif ((int) ($t->active_term_schedules_count ?? 0) > 0)
+                                            <span class="badge" style="background: #e8f0fe; color: #1e40af; font-size: 0.72rem; padding: 0.14rem 0.5rem;">
+                                                {{ __('messages.teacher_teaching_slots_badge', ['count' => $t->active_term_schedules_count]) }}
+                                            </span>
+                                        @endif
+                                    </div>
                                 </td>
                                 <td style="padding: 0.75rem;">
                                     <span class="badge badge-{{ $t->status }}">
@@ -1221,7 +1333,7 @@
                                 @php $grpDept = $deptClasses->first()?->department; @endphp
                                 <optgroup label="{{ $grpDept?->code ?? 'DEPT' }} — {{ $grpDept?->name_kh ?? $grpDept?->name ?? '' }}">
                                     @foreach ($deptClasses as $c)
-                                        <option value="{{ $c->id }}">
+                                        <option value="{{ $c->id }}" data-department-id="{{ $c->department_id }}">
                                             {{ $c->name_kh ?? $c->name }}
                                         </option>
                                     @endforeach
@@ -1262,7 +1374,7 @@
                                 @php $grpDept = $deptClasses->first()?->department; @endphp
                                 <optgroup label="{{ $grpDept?->code ?? 'DEPT' }} — {{ $grpDept?->name_kh ?? $grpDept?->name ?? '' }}">
                                     @foreach ($deptClasses as $c)
-                                        <option value="{{ $c->id }}">
+                                        <option value="{{ $c->id }}" data-department-id="{{ $c->department_id }}">
                                             {{ $c->name_kh ?? $c->name }}
                                         </option>
                                     @endforeach
@@ -1610,7 +1722,7 @@
                                 @php $grpDept = $deptClasses->first()?->department; @endphp
                                 <optgroup label="{{ $grpDept?->code ?? 'DEPT' }} — {{ $grpDept?->name_kh ?? $grpDept?->name ?? '' }}">
                                     @foreach ($deptClasses as $c)
-                                        <option value="{{ $c->id }}" {{ old('class_id') == $c->id ? 'selected' : '' }}>
+                                        <option value="{{ $c->id }}" data-department-id="{{ $c->department_id }}" {{ old('class_id') == $c->id ? 'selected' : '' }}>
                                             {{ $c->name_kh ?? $c->name }}
                                         </option>
                                     @endforeach
@@ -1685,6 +1797,33 @@
                     </div>
                 </div>
 
+                <!-- Live Teacher Availability Assistant (Create Schedule) -->
+                <div class="teacher-avail-panel" id="create-teacher-avail-panel">
+                    <div class="teacher-avail-header">
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.9rem; color: var(--stic-primary-dark);">
+                                {{ __('messages.teacher_availability_title') }}
+                            </div>
+                            <div style="font-size: 0.77rem; color: #64748b;">
+                                {{ __('messages.teacher_availability_hint') }}
+                            </div>
+                        </div>
+                        <span id="create-teacher-slot-badge" class="badge" style="background: #e8f0fe; color: #1a73e8; font-size: 0.76rem;"></span>
+                    </div>
+                    <div class="teacher-avail-filters">
+                        <button type="button" class="teacher-avail-filter-btn is-active" data-create-avail-filter="all">{{ __('messages.teacher_filter_all') }}</button>
+                        <button type="button" class="teacher-avail-filter-btn" data-create-avail-filter="new_free">{{ __('messages.teacher_status_new_unassigned') }}</button>
+                        <button type="button" class="teacher-avail-filter-btn" data-create-avail-filter="available">{{ __('messages.teacher_status_available') }}</button>
+                        <button type="button" class="teacher-avail-filter-btn" data-create-avail-filter="busy">{{ __('messages.teacher_status_busy') }}</button>
+                        <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: #475569; margin: 0 0 0 auto; cursor: pointer;">
+                            <input type="checkbox" id="create-avail-same-dept">
+                            <span>{{ __('messages.teacher_same_dept_only') }}</span>
+                        </label>
+                    </div>
+                    <div id="create-teacher-avail-list" class="teacher-avail-grid"></div>
+                    <div id="create-teacher-schedule-preview" class="teacher-schedule-preview" style="display: none;"></div>
+                </div>
+
                 <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem;">
                     <button type="button" class="btn btn-secondary close-create-btn" data-target="create-schedule-card">
                         {{ __('messages.cancel') }}
@@ -1733,7 +1872,7 @@
                                 @php $grpDept = $deptClasses->first()?->department; @endphp
                                 <optgroup label="{{ $grpDept?->code ?? 'DEPT' }} — {{ $grpDept?->name_kh ?? $grpDept?->name ?? '' }}">
                                     @foreach ($deptClasses as $c)
-                                        <option value="{{ $c->id }}">
+                                        <option value="{{ $c->id }}" data-department-id="{{ $c->department_id }}">
                                             {{ $c->name_kh ?? $c->name }}
                                         </option>
                                     @endforeach
@@ -1803,6 +1942,33 @@
                         <label for="edit_sch_room_custom" class="form-label">{{ __('messages.room') }} (Custom)</label>
                         <input type="text" name="room" id="edit_sch_room_custom" class="form-control">
                     </div>
+                </div>
+
+                <!-- Live Teacher Availability Assistant (Edit Schedule) -->
+                <div class="teacher-avail-panel" id="edit-teacher-avail-panel">
+                    <div class="teacher-avail-header">
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.9rem; color: #b45309;">
+                                {{ __('messages.teacher_availability_title') }}
+                            </div>
+                            <div style="font-size: 0.77rem; color: #64748b;">
+                                {{ __('messages.teacher_availability_hint') }}
+                            </div>
+                        </div>
+                        <span id="edit-teacher-slot-badge" class="badge" style="background: #fef3c7; color: #92400e; font-size: 0.76rem;"></span>
+                    </div>
+                    <div class="teacher-avail-filters">
+                        <button type="button" class="teacher-avail-filter-btn is-active" data-edit-avail-filter="all">{{ __('messages.teacher_filter_all') }}</button>
+                        <button type="button" class="teacher-avail-filter-btn" data-edit-avail-filter="new_free">{{ __('messages.teacher_status_new_unassigned') }}</button>
+                        <button type="button" class="teacher-avail-filter-btn" data-edit-avail-filter="available">{{ __('messages.teacher_status_available') }}</button>
+                        <button type="button" class="teacher-avail-filter-btn" data-edit-avail-filter="busy">{{ __('messages.teacher_status_busy') }}</button>
+                        <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: #475569; margin: 0 0 0 auto; cursor: pointer;">
+                            <input type="checkbox" id="edit-avail-same-dept">
+                            <span>{{ __('messages.teacher_same_dept_only') }}</span>
+                        </label>
+                    </div>
+                    <div id="edit-teacher-avail-list" class="teacher-avail-grid"></div>
+                    <div id="edit-teacher-schedule-preview" class="teacher-schedule-preview" style="display: none;"></div>
                 </div>
 
                 <div style="margin-top: 0.75rem; padding: 0.75rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
@@ -1903,6 +2069,7 @@
                                         class="btn btn-sm edit-schedule-btn"
                                         style="background: #f59e0b; color: #ffffff; border-radius: 4px; padding: 0.3rem 0.65rem; font-size: 0.8rem; margin-right: 4px;"
                                         data-action="{{ route('admin.schedules.update', $sch) }}"
+                                        data-schedule-id="{{ $sch->id }}"
                                         data-term-id="{{ $sch->academic_term_id ?? '' }}"
                                         data-class-id="{{ $sch->class_id }}"
                                         data-class-name="{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}"
@@ -2560,6 +2727,369 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    @php
+        $availDayLabels = collect($days)->mapWithKeys(fn ($d) => [$d => __('messages.' . $d)])->all();
+        $availShiftLabels = [
+            'morning' => __('messages.shift_morning'),
+            'afternoon' => __('messages.shift_afternoon'),
+            'evening' => __('messages.shift_evening'),
+        ];
+        $availTexts = [
+            'newLabel' => __('messages.teacher_status_new_unassigned'),
+            'availLabel' => __('messages.teacher_status_available'),
+            'busyLabel' => __('messages.teacher_status_busy'),
+            'weeklyTitle' => __('messages.teacher_weekly_schedule_title'),
+            'noSchedulesYet' => __('messages.teacher_no_schedules_yet'),
+            'noMatching' => __('messages.teacher_no_matching_filter'),
+            'otherSameDay' => __('messages.teacher_other_slots_same_day'),
+            'allLabel' => __('messages.teacher_filter_all'),
+        ];
+    @endphp
+    const teacherAvailData = {{ \Illuminate\Support\Js::from($teacherAvailabilityData) }};
+    const availDayLabels = {{ \Illuminate\Support\Js::from($availDayLabels) }};
+    const availShiftLabels = {{ \Illuminate\Support\Js::from($availShiftLabels) }};
+    const availTexts = {{ \Illuminate\Support\Js::from($availTexts) }};
+
+    function escHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function formatSlotTime(slot) {
+        if (slot.start_time && slot.end_time) {
+            return `${slot.start_time}-${slot.end_time}`;
+        }
+        return availShiftLabels[slot.shift] || slot.shift || '';
+    }
+
+    function isSlotConflict(slot, day, shift, startTime, endTime) {
+        if (slot.day_of_week !== day) {
+            return false;
+        }
+        if (startTime && endTime) {
+            if (slot.start_time && slot.end_time) {
+                return slot.start_time < endTime && slot.end_time > startTime;
+            }
+            return slot.shift === shift;
+        }
+        return slot.shift === shift;
+    }
+
+    function wireTeacherAvailability(cfg) {
+        const termEl = document.getElementById(cfg.termId);
+        const classEl = document.getElementById(cfg.classId);
+        const teacherEl = document.getElementById(cfg.teacherId);
+        const dayEl = document.getElementById(cfg.dayId);
+        const shiftEl = document.getElementById(cfg.shiftId);
+        const startEl = document.getElementById(cfg.startId);
+        const endEl = document.getElementById(cfg.endId);
+        const listEl = document.getElementById(cfg.listId);
+        const previewEl = document.getElementById(cfg.previewId);
+        const slotBadgeEl = document.getElementById(cfg.slotBadgeId);
+        const sameDeptEl = document.getElementById(cfg.sameDeptId);
+        const filterBtns = Array.from(document.querySelectorAll(`[${cfg.filterAttr}]`));
+
+        if (!teacherEl || !dayEl || !shiftEl || !listEl) {
+            return { refresh: function () {}, setIgnoreScheduleId: function () {} };
+        }
+
+        const defaultPlaceholder = teacherEl.options[0] && teacherEl.options[0].value === ''
+            ? teacherEl.options[0].textContent
+            : '-- Select Teacher --';
+
+        let activeFilter = 'all';
+        let ignoreScheduleId = null;
+
+        const computeGroups = function () {
+            const selectedTerm = termEl ? String(termEl.value || '') : '';
+            const day = dayEl.value || 'monday';
+            const shift = shiftEl.value || 'morning';
+            const startTime = startEl ? startEl.value : '';
+            const endTime = endEl ? endEl.value : '';
+
+            const scopedSchedules = (teacherAvailData.schedules || []).filter(function (s) {
+                if (ignoreScheduleId && Number(s.id) === Number(ignoreScheduleId)) {
+                    return false;
+                }
+                if (!termEl) {
+                    return true;
+                }
+                const slotTerm = s.academic_term_id === null || s.academic_term_id === undefined ? '' : String(s.academic_term_id);
+                return slotTerm === selectedTerm;
+            });
+
+            const byTeacher = {};
+            scopedSchedules.forEach(function (s) {
+                if (!byTeacher[s.teacher_id]) {
+                    byTeacher[s.teacher_id] = [];
+                }
+                byTeacher[s.teacher_id].push(s);
+            });
+
+            return (teacherAvailData.teachers || []).map(function (t) {
+                const slots = byTeacher[t.id] || [];
+                const conflicts = slots.filter(function (s) {
+                    return isSlotConflict(s, day, shift, startTime, endTime);
+                });
+                const sameDayOther = slots.filter(function (s) {
+                    return s.day_of_week === day && conflicts.indexOf(s) === -1;
+                });
+
+                let status = 'available';
+                if (conflicts.length > 0) {
+                    status = 'busy';
+                } else if (slots.length === 0) {
+                    status = 'new_free';
+                }
+
+                return {
+                    teacher: t,
+                    slots: slots,
+                    conflicts: conflicts,
+                    sameDayOther: sameDayOther,
+                    status: status
+                };
+            });
+        };
+
+        const syncSelectOptions = function (items) {
+            const currentVal = String(teacherEl.value || '');
+            const groups = {
+                new_free: items.filter(function (i) { return i.status === 'new_free'; }),
+                available: items.filter(function (i) { return i.status === 'available'; }),
+                busy: items.filter(function (i) { return i.status === 'busy'; })
+            };
+
+            teacherEl.innerHTML = '';
+            const blank = document.createElement('option');
+            blank.value = '';
+            blank.textContent = defaultPlaceholder;
+            teacherEl.appendChild(blank);
+
+            [
+                { key: 'new_free', label: availTexts.newLabel },
+                { key: 'available', label: availTexts.availLabel },
+                { key: 'busy', label: availTexts.busyLabel }
+            ].forEach(function (grp) {
+                if (groups[grp.key].length === 0) {
+                    return;
+                }
+                const og = document.createElement('optgroup');
+                og.label = `${grp.label} (${groups[grp.key].length})`;
+                groups[grp.key].forEach(function (item) {
+                    const opt = document.createElement('option');
+                    opt.value = item.teacher.id;
+                    const deptTxt = item.teacher.dept_code ? ` (${item.teacher.dept_code})` : '';
+                    const extraTxt = item.status === 'busy'
+                        ? ` — ${item.conflicts.map(function (c) { return formatSlotTime(c); }).join(', ')}`
+                        : (item.slots.length === 0 ? ' — 0' : ` — ${item.slots.length}`);
+                    opt.textContent = `${item.teacher.name}${deptTxt}${extraTxt}`;
+                    og.appendChild(opt);
+                });
+                teacherEl.appendChild(og);
+            });
+
+            if (currentVal !== '') {
+                teacherEl.value = currentVal;
+            }
+        };
+
+        const renderPreview = function (items) {
+            if (!previewEl) {
+                return;
+            }
+            const selectedId = String(teacherEl.value || '');
+            if (selectedId === '') {
+                previewEl.style.display = 'none';
+                previewEl.innerHTML = '';
+                return;
+            }
+            const found = items.find(function (i) { return String(i.teacher.id) === selectedId; });
+            if (!found) {
+                previewEl.style.display = 'none';
+                return;
+            }
+
+            const dayOrder = { monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6, sunday: 7 };
+            const sortedSlots = found.slots.slice().sort(function (a, b) {
+                const d = (dayOrder[a.day_of_week] || 9) - (dayOrder[b.day_of_week] || 9);
+                return d !== 0 ? d : String(a.start_time || '').localeCompare(String(b.start_time || ''));
+            });
+
+            const conflictSet = new Set(found.conflicts.map(function (c) { return c.id; }));
+
+            let html = `<div style="font-weight: 700; color: #1e293b; margin-bottom: 0.45rem;">${escHtml(availTexts.weeklyTitle)}: <span style="color: #1a73e8;">${escHtml(found.teacher.name)}</span></div>`;
+            if (sortedSlots.length === 0) {
+                html += `<div style="color: #065f46; font-weight: 600;">${escHtml(availTexts.noSchedulesYet)}</div>`;
+            } else {
+                html += '<div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">';
+                sortedSlots.forEach(function (s) {
+                    const cls = conflictSet.has(s.id) ? 'teacher-slot-pill is-conflict' : 'teacher-slot-pill';
+                    const dayTxt = availDayLabels[s.day_of_week] || s.day_of_week;
+                    const timeTxt = formatSlotTime(s);
+                    const roomTxt = s.room ? ` · ${s.room}` : '';
+                    html += `<span class="${cls}"><strong>${escHtml(dayTxt)}</strong> ${escHtml(timeTxt)} · ${escHtml(s.class_name)} · ${escHtml(s.subject)}${escHtml(roomTxt)}</span>`;
+                });
+                html += '</div>';
+            }
+
+            previewEl.innerHTML = html;
+            previewEl.style.display = 'block';
+        };
+
+        const render = function () {
+            const allItems = computeGroups();
+            syncSelectOptions(allItems);
+
+            const day = dayEl.value || 'monday';
+            const shift = shiftEl.value || 'morning';
+            const startTime = startEl ? startEl.value : '';
+            const endTime = endEl ? endEl.value : '';
+            if (slotBadgeEl) {
+                const tRange = (startTime && endTime) ? `${startTime}-${endTime}` : (availShiftLabels[shift] || shift);
+                slotBadgeEl.textContent = `${availDayLabels[day] || day} · ${tRange}`;
+            }
+
+            let selectedDeptId = '';
+            if (classEl && classEl.selectedIndex >= 0) {
+                selectedDeptId = String(classEl.options[classEl.selectedIndex].dataset.departmentId || '');
+            }
+            const sameDeptOnly = sameDeptEl && sameDeptEl.checked && selectedDeptId !== '';
+
+            const deptScoped = sameDeptOnly
+                ? allItems.filter(function (i) { return String(i.teacher.department_id || '') === selectedDeptId; })
+                : allItems;
+
+            const counts = {
+                all: deptScoped.length,
+                new_free: deptScoped.filter(function (i) { return i.status === 'new_free'; }).length,
+                available: deptScoped.filter(function (i) { return i.status === 'available'; }).length,
+                busy: deptScoped.filter(function (i) { return i.status === 'busy'; }).length
+            };
+
+            const btnLabels = {
+                all: `${availTexts.allLabel} (${counts.all})`,
+                new_free: `${availTexts.newLabel} (${counts.new_free})`,
+                available: `${availTexts.availLabel} (${counts.available})`,
+                busy: `${availTexts.busyLabel} (${counts.busy})`
+            };
+            filterBtns.forEach(function (b) {
+                const f = b.getAttribute(cfg.filterAttr);
+                b.textContent = btnLabels[f] || b.textContent;
+                b.classList.toggle('is-active', f === activeFilter);
+            });
+
+            const filtered = activeFilter === 'all'
+                ? deptScoped
+                : deptScoped.filter(function (i) { return i.status === activeFilter; });
+
+            const selectedTeacherId = String(teacherEl.value || '');
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 0.75rem; color: #64748b; font-size: 0.82rem;">${escHtml(availTexts.noMatching)}</div>`;
+            } else {
+                listEl.innerHTML = filtered.map(function (item) {
+                    const t = item.teacher;
+                    const chipModifier = item.status === 'new_free'
+                        ? 'teacher-chip--new'
+                        : (item.status === 'busy' ? 'teacher-chip--busy' : 'teacher-chip--available');
+                    const isSelected = selectedTeacherId === String(t.id) ? 'is-selected' : '';
+                    const deptBadge = t.dept_code
+                        ? `<span class="badge" style="background: #e8f0fe; color: #1a73e8; font-size: 0.68rem; padding: 0.1rem 0.4rem;">${escHtml(t.dept_code)}</span>`
+                        : '';
+
+                    let statusLine = '';
+                    if (item.status === 'new_free') {
+                        statusLine = `<div style="font-size: 0.72rem; color: #065f46; font-weight: 600; margin-top: 3px;">${escHtml(availTexts.newLabel)}${t.created_at ? ' · ' + escHtml(t.created_at) : ''}</div>`;
+                    } else if (item.status === 'busy') {
+                        const firstConf = item.conflicts[0];
+                        statusLine = `<div style="font-size: 0.72rem; color: #b91c1c; font-weight: 600; margin-top: 3px;">${escHtml(formatSlotTime(firstConf))} · ${escHtml(firstConf.class_name)}</div>`;
+                    } else {
+                        const sameDayNote = item.sameDayOther.length > 0
+                            ? ` · ${escHtml(availTexts.otherSameDay)}: ${item.sameDayOther.map(function (s) { return escHtml(formatSlotTime(s)); }).join(', ')}`
+                            : '';
+                        statusLine = `<div style="font-size: 0.72rem; color: #1e40af; font-weight: 600; margin-top: 3px;">${escHtml(availTexts.availLabel)} (${item.slots.length})${sameDayNote}</div>`;
+                    }
+
+                    return `<button type="button" class="teacher-chip ${chipModifier} ${isSelected}" data-pick-teacher-id="${t.id}">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px;">
+                            <span style="font-weight: 700; font-size: 0.83rem; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escHtml(t.name)}</span>
+                            ${deptBadge}
+                        </div>
+                        ${statusLine}
+                    </button>`;
+                }).join('');
+
+                listEl.querySelectorAll('[data-pick-teacher-id]').forEach(function (chipBtn) {
+                    chipBtn.addEventListener('click', function () {
+                        teacherEl.value = chipBtn.getAttribute('data-pick-teacher-id') || '';
+                        render();
+                    });
+                });
+            }
+
+            renderPreview(allItems);
+        };
+
+        filterBtns.forEach(function (b) {
+            b.addEventListener('click', function () {
+                activeFilter = b.getAttribute(cfg.filterAttr) || 'all';
+                render();
+            });
+        });
+
+        [termEl, classEl, teacherEl, dayEl, shiftEl, startEl, endEl, sameDeptEl].forEach(function (el) {
+            if (el) {
+                el.addEventListener('change', render);
+                if (el.type === 'time') {
+                    el.addEventListener('input', render);
+                }
+            }
+        });
+
+        render();
+
+        return {
+            refresh: render,
+            setIgnoreScheduleId: function (id) {
+                ignoreScheduleId = id || null;
+                render();
+            }
+        };
+    }
+
+    wireTeacherAvailability({
+        termId: 'sch_term_id',
+        classId: 'sch_class_id',
+        teacherId: 'sch_teacher_id',
+        dayId: 'sch_day',
+        shiftId: 'sch_shift',
+        startId: 'sch_start_time',
+        endId: 'sch_end_time',
+        listId: 'create-teacher-avail-list',
+        previewId: 'create-teacher-schedule-preview',
+        slotBadgeId: 'create-teacher-slot-badge',
+        sameDeptId: 'create-avail-same-dept',
+        filterAttr: 'data-create-avail-filter'
+    });
+
+    const editTeacherAvail = wireTeacherAvailability({
+        termId: 'edit_sch_term_id',
+        classId: 'edit_sch_class_id',
+        teacherId: 'edit_sch_teacher_id',
+        dayId: 'edit_sch_day',
+        shiftId: 'edit_sch_shift',
+        startId: 'edit_sch_start_time',
+        endId: 'edit_sch_end_time',
+        listId: 'edit-teacher-avail-list',
+        previewId: 'edit-teacher-schedule-preview',
+        slotBadgeId: 'edit-teacher-slot-badge',
+        sameDeptId: 'edit-avail-same-dept',
+        filterAttr: 'data-edit-avail-filter'
+    });
+
     const editCard = document.getElementById('edit-schedule-card');
     const editForm = document.getElementById('edit-schedule-form');
     const createCard = document.getElementById('create-schedule-card');
@@ -2589,6 +3119,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     editScheduleTargetLabel.style.display = labelParts.length ? 'inline-block' : 'none';
                 }
                 markEditingRow(btn);
+                editTeacherAvail.setIgnoreScheduleId(btn.dataset.scheduleId || null);
 
                 if (createCard) {
                     createCard.style.display = 'none';

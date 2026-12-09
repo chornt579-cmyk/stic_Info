@@ -102,13 +102,46 @@ class AdminController extends Controller
         // 5. Teachers Directory & All Active Teachers for Schedule Dropdown
         $allTeachers = User::where('role', 'teacher')
             ->where('status', 'active')
+            ->with('department:id,code,name,name_kh')
             ->orderBy('name')
             ->get();
 
         $teachers = User::where('role', 'teacher')
             ->with(['department', 'teachingClasses'])
+            ->withCount(['schedules as active_term_schedules_count' => function ($q) use ($activeTerm) {
+                if ($activeTerm) {
+                    $q->where('academic_term_id', $activeTerm->id);
+                }
+            }])
             ->latest()
             ->paginate(15, ['*'], 'teachers_page');
+
+        // Single eager-loaded query powering live Teacher Availability Assistant
+        $allTermSchedules = Schedule::with(['schoolClass:id,name,name_kh,department_id', 'roomRelation:id,name,name_kh'])
+            ->get(['id', 'academic_term_id', 'teacher_id', 'class_id', 'room_id', 'room', 'subject', 'day_of_week', 'shift', 'start_time', 'end_time']);
+
+        $teacherAvailabilityData = [
+            'teachers' => $allTeachers->map(fn ($t) => [
+                'id' => $t->id,
+                'name' => $t->name,
+                'department_id' => $t->department_id,
+                'dept_code' => $t->department?->code ?? '',
+                'dept_name' => $t->department?->name_kh ?? $t->department?->name ?? '',
+                'created_at' => $t->created_at?->timezone('Asia/Phnom_Penh')->format('d/m/Y') ?? '',
+            ])->values()->all(),
+            'schedules' => $allTermSchedules->map(fn ($s) => [
+                'id' => $s->id,
+                'academic_term_id' => $s->academic_term_id,
+                'teacher_id' => $s->teacher_id,
+                'day_of_week' => $s->day_of_week,
+                'shift' => $s->shift,
+                'start_time' => $s->start_time ? substr($s->start_time, 0, 5) : '',
+                'end_time' => $s->end_time ? substr($s->end_time, 0, 5) : '',
+                'subject' => $s->subject,
+                'class_name' => $s->schoolClass?->name_kh ?? $s->schoolClass?->name ?? '',
+                'room' => $s->roomRelation?->name ?? $s->room ?? '',
+            ])->values()->all(),
+        ];
 
         // 6. Rooms for Timetable Booking
         $rooms = Room::withCount('schedules')->orderBy('name')->get();
@@ -202,7 +235,8 @@ class AdminController extends Controller
             'auditLogs',
             'schedules',
             'announcements',
-            'allAnnouncements'
+            'allAnnouncements',
+            'teacherAvailabilityData'
         ));
     }
 

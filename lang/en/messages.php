@@ -349,5 +349,18 @@ return [
     'created_at_short' => 'Created',
     'updated_at_short' => 'Updated',
     'editing_item' => 'Editing',
+    'teacher_availability_title' => 'Live Teacher Availability by Day & Time',
+    'teacher_availability_hint' => 'Click any available or new teacher chip to select them into the schedule immediately.',
+    'teacher_filter_all' => 'All',
+    'teacher_status_new_unassigned' => 'New / 0 Slots',
+    'teacher_status_available' => 'Available Now',
+    'teacher_status_busy' => 'Busy (Conflict)',
+    'teacher_same_dept_only' => 'Same Dept as Class',
+    'teacher_weekly_schedule_title' => 'Selected Teacher Current Schedule',
+    'teacher_no_schedules_yet' => 'This teacher has no scheduled classes in this semester yet (available all week).',
+    'teacher_no_matching_filter' => 'No teachers match the selected filter.',
+    'teacher_free_new_badge' => 'New / Available (0 slots)',
+    'teacher_teaching_slots_badge' => ':count teaching slot(s)',
+    'teacher_other_slots_same_day' => 'Other slots same day',
 ];
 

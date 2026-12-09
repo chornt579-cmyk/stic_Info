@@ -807,4 +807,70 @@ class StudentPromotionAndAcademicTermsTest extends TestCase
         ]);
         $roomUpdate->assertSessionHas('highlighted_record', fn (array $p) => $p['type'] === 'room' && $p['action'] === 'updated');
     }
+
+    public function test_admin_dashboard_exposes_teacher_availability_and_workload_data(): void
+    {
+        $busyTeacher = User::create([
+            'name' => 'Busy Teacher',
+            'email' => 'busy.teacher@stic.edu.kh',
+            'password' => bcrypt('password123'),
+            'department_id' => $this->itDept->id,
+        ]);
+        $busyTeacher->role = 'teacher';
+        $busyTeacher->status = 'active';
+        $busyTeacher->save();
+
+        $newTeacher = User::create([
+            'name' => 'Brand New Teacher',
+            'email' => 'new.teacher@stic.edu.kh',
+            'password' => bcrypt('password123'),
+            'department_id' => $this->itDept->id,
+        ]);
+        $newTeacher->role = 'teacher';
+        $newTeacher->status = 'active';
+        $newTeacher->save();
+
+        $activeTerm = AcademicTerm::create([
+            'academic_year' => '2026-2027',
+            'semester' => 1,
+            'name' => '2026-2027 — Semester 1',
+            'name_kh' => 'ឆ្នាំសិក្សា 2026-2027 — ឆមាសទី ១',
+            'is_active' => true,
+        ]);
+
+        Schedule::create([
+            'academic_term_id' => $activeTerm->id,
+            'class_id' => $this->itYear1->id,
+            'teacher_id' => $busyTeacher->id,
+            'subject' => 'Web Programming',
+            'day_of_week' => 'monday',
+            'shift' => 'morning',
+            'start_time' => '08:00',
+            'end_time' => '11:00',
+            'room' => 'Lab 101',
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+        $response->assertStatus(200);
+
+        $response->assertViewHas('teacherAvailabilityData', function (array $data) use ($busyTeacher, $newTeacher, $activeTerm) {
+            $teacherIds = collect($data['teachers'])->pluck('id')->all();
+            $hasBusy = in_array($busyTeacher->id, $teacherIds, true);
+            $hasNew = in_array($newTeacher->id, $teacherIds, true);
+            $hasSlot = collect($data['schedules'])->contains(function (array $s) use ($busyTeacher, $activeTerm) {
+                return (int) $s['teacher_id'] === $busyTeacher->id
+                    && (int) $s['academic_term_id'] === $activeTerm->id
+                    && $s['day_of_week'] === 'monday'
+                    && $s['start_time'] === '08:00'
+                    && $s['end_time'] === '11:00';
+            });
+
+            return $hasBusy && $hasNew && $hasSlot;
+        });
+
+        $response->assertSee('create-teacher-avail-list', false);
+        $response->assertSee('edit-teacher-avail-list', false);
+        $response->assertSee(__('messages.teacher_free_new_badge'));
+        $response->assertSee(__('messages.teacher_teaching_slots_badge', ['count' => 1]));
+    }
 }
