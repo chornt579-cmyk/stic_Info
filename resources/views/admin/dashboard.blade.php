@@ -24,14 +24,14 @@
     .admin-panel .table th {
         font-size: 0.82rem;
         font-weight: 700;
-        color: #475569;
+        color: var(--stic-muted);
         white-space: nowrap;
     }
     .admin-panel .table td {
         vertical-align: middle;
     }
     .admin-panel .table tbody tr:hover {
-        background-color: #f8fafc;
+        background-color: var(--stic-surface-muted);
     }
     .admin-panel .table tbody tr.row-highlight-created {
         background-color: #ecfdf5 !important;
@@ -80,7 +80,7 @@
     .row-timestamp-meta.is-edited {
         background: #fffbeb;
         color: #b45309;
-        border: 1px solid #fde68a;
+        border: 1px solid rgba(245, 158, 11, 0.45);
     }
     .edit-target-pill {
         display: inline-block;
@@ -96,8 +96,8 @@
         margin-top: 1rem;
         padding: 1rem;
         border-radius: 10px;
-        border: 1px solid #dbeafe;
-        background: #f8fafc;
+        border: 1px solid var(--stic-border);
+        background: var(--stic-surface-muted);
         min-width: 0;
         max-width: 100%;
     }
@@ -117,9 +117,9 @@
         margin-bottom: 0.75rem;
     }
     .teacher-avail-filter-btn {
-        border: 1px solid #cbd5e1;
-        background: #ffffff;
-        color: #475569;
+        border: 1px solid var(--stic-border);
+        background: var(--stic-surface);
+        color: var(--stic-muted);
         border-radius: 999px;
         padding: 0.24rem 0.68rem;
         font-size: 0.76rem;
@@ -128,8 +128,8 @@
         transition: all 0.15s ease;
     }
     .teacher-avail-filter-btn.is-active {
-        background: #1a73e8;
-        border-color: #1a73e8;
+        background: var(--stic-primary);
+        border-color: var(--stic-primary);
         color: #ffffff;
     }
     .teacher-avail-grid {
@@ -142,17 +142,18 @@
     }
     .teacher-chip {
         text-align: left;
-        border: 1px solid #e2e8f0;
+        border: 1px solid var(--stic-border);
         border-radius: 8px;
         padding: 0.55rem 0.7rem;
-        background: #ffffff;
+        background: var(--stic-surface);
+        color: var(--stic-text);
         cursor: pointer;
         transition: border-color 0.15s ease, box-shadow 0.15s ease;
         min-width: 0;
         width: 100%;
     }
     .teacher-chip:hover {
-        border-color: #93c5fd;
+        border-color: var(--stic-primary-light);
         box-shadow: 0 2px 6px rgba(26, 115, 232, 0.08);
     }
     .teacher-chip--new {
@@ -167,13 +168,13 @@
         opacity: 0.92;
     }
     .teacher-chip.is-selected {
-        outline: 2px solid #1a73e8;
+        outline: 2px solid var(--stic-primary);
         background: #eff6ff;
     }
     .teacher-schedule-preview {
         margin-top: 0.75rem;
         padding-top: 0.7rem;
-        border-top: 1px dashed #cbd5e1;
+        border-top: 1px dashed var(--stic-border);
         font-size: 0.8rem;
     }
     .teacher-slot-pill {
@@ -181,17 +182,59 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 0.3rem;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+        background: var(--stic-surface);
+        border: 1px solid var(--stic-border);
         border-radius: 6px;
         padding: 0.25rem 0.55rem;
         font-size: 0.76rem;
-        color: #334155;
+        color: var(--stic-text);
     }
     .teacher-slot-pill.is-conflict {
         border-color: #fca5a5;
         background: #fef2f2;
         color: #991b1b;
+    }
+    html[data-theme="dark"] .admin-panel .table tbody tr.row-highlight-created {
+        background-color: rgba(16, 185, 129, 0.16) !important;
+    }
+    html[data-theme="dark"] .admin-panel .table tbody tr.row-highlight-updated {
+        background-color: rgba(245, 158, 11, 0.15) !important;
+    }
+    html[data-theme="dark"] .admin-panel .table tbody tr.row-editing-active {
+        background-color: rgba(59, 130, 246, 0.16) !important;
+    }
+    html[data-theme="dark"] .badge-just-created {
+        background: rgba(16, 185, 129, 0.2);
+        color: #6ee7b7;
+    }
+    html[data-theme="dark"] .badge-just-updated {
+        background: rgba(245, 158, 11, 0.2);
+        color: #fcd34d;
+    }
+    html[data-theme="dark"] .row-timestamp-meta.is-created {
+        background: rgba(16, 185, 129, 0.16);
+        color: #6ee7b7;
+        border-color: rgba(16, 185, 129, 0.35);
+    }
+    html[data-theme="dark"] .row-timestamp-meta.is-edited {
+        background: rgba(245, 158, 11, 0.16);
+        color: #fcd34d;
+        border-color: rgba(245, 158, 11, 0.35);
+    }
+    html[data-theme="dark"] .edit-target-pill {
+        background: rgba(245, 158, 11, 0.2);
+        color: #fcd34d;
+    }
+    html[data-theme="dark"] .teacher-chip--busy {
+        background: rgba(239, 68, 68, 0.14);
+    }
+    html[data-theme="dark"] .teacher-chip.is-selected {
+        background: rgba(59, 130, 246, 0.18);
+    }
+    html[data-theme="dark"] .teacher-slot-pill.is-conflict {
+        border-color: rgba(248, 113, 113, 0.45);
+        background: rgba(239, 68, 68, 0.18);
+        color: #fca5a5;
     }
 </style>
 @endsection
@@ -226,16 +269,16 @@
     <!-- Page Header -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
         <div>
-            <h1 style="font-size: 1.35rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 8px;">
+            <h1 style="font-size: 1.35rem; font-weight: 700; color: var(--stic-text); display: flex; align-items: center; gap: 8px;">
                 {{ __('messages.admin_dashboard_title') }}
             </h1>
-            <p style="color: #64748b; font-size: 0.86rem; margin-top: 0.15rem;">
+            <p style="color: var(--stic-muted); font-size: 0.86rem; margin-top: 0.15rem;">
                 {{ __('messages.institute_name') }}
             </p>
         </div>
         <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
             @if ($activeTerm)
-                <span class="badge" style="background: #e8f0fe; color: #1a73e8; font-size: 0.78rem; padding: 0.32rem 0.75rem; font-weight: 600;">
+                <span class="badge adm-badge-blue" style=" font-size: 0.78rem; padding: 0.32rem 0.75rem; font-weight: 600;">
                     {{ __('messages.active_academic_term') }}: {{ $activeTerm->display_name }}
                 </span>
             @endif
@@ -246,7 +289,7 @@
     </div>
 
     <!-- TABS SUB-NAVIGATION -->
-    <div id="admin-tabs-nav" data-active-tab="{{ session('active_tab', '') }}" style="display: flex; gap: 0.4rem; border-bottom: 2px solid #e2e8f0; margin-bottom: 1.25rem; overflow-x: auto; padding-bottom: 0.35rem;" role="tablist" aria-label="Admin Navigation Tabs">
+    <div id="admin-tabs-nav" data-active-tab="{{ session('active_tab', '') }}" style="display: flex; gap: 0.4rem; border-bottom: 2px solid var(--stic-border); margin-bottom: 1.25rem; overflow-x: auto; padding-bottom: 0.35rem;" role="tablist" aria-label="Admin Navigation Tabs">
         <button type="button" class="admin-tab-btn tab-btn tab-active" data-tab="overview" role="tab" aria-selected="true">
             {{ __('messages.dashboard') }}
         </button>
@@ -289,68 +332,68 @@
         <!-- 1. System Statistics Grid -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem;">
             <!-- Departments Card -->
-            <div class="card" style="padding: 0.9rem 1.05rem; border-left: 3.5px solid #1a73e8; background: #ffffff; margin-bottom: 0;">
-                <div style="color: #64748b; font-size: 0.78rem; font-weight: 600;">{{ __('messages.total_departments') }}</div>
-                <div style="font-size: 1.5rem; font-weight: 700; color: #1e293b; margin-top: 0.2rem;">{{ $stats['total_departments'] }}</div>
+            <div class="card" style="padding: 0.9rem 1.05rem; border-left: 3.5px solid #1a73e8; background: var(--stic-surface); margin-bottom: 0;">
+                <div style="color: var(--stic-muted); font-size: 0.78rem; font-weight: 600;">{{ __('messages.total_departments') }}</div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--stic-text); margin-top: 0.2rem;">{{ $stats['total_departments'] }}</div>
             </div>
 
             <!-- Classes Card -->
-            <div class="card" style="padding: 0.9rem 1.05rem; border-left: 3.5px solid #34a853; background: #ffffff; margin-bottom: 0;">
-                <div style="color: #64748b; font-size: 0.78rem; font-weight: 600;">{{ __('messages.total_classes') }}</div>
-                <div style="font-size: 1.5rem; font-weight: 700; color: #1e293b; margin-top: 0.2rem;">{{ $stats['total_classes'] }}</div>
+            <div class="card" style="padding: 0.9rem 1.05rem; border-left: 3.5px solid #34a853; background: var(--stic-surface); margin-bottom: 0;">
+                <div style="color: var(--stic-muted); font-size: 0.78rem; font-weight: 600;">{{ __('messages.total_classes') }}</div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--stic-text); margin-top: 0.2rem;">{{ $stats['total_classes'] }}</div>
             </div>
 
             <!-- Active Teachers Card -->
-            <div class="card" style="padding: 0.9rem 1.05rem; border-left: 3.5px solid #fbbc04; background: #ffffff; margin-bottom: 0;">
-                <div style="color: #64748b; font-size: 0.78rem; font-weight: 600;">{{ __('messages.total_teachers') }}</div>
-                <div style="font-size: 1.5rem; font-weight: 700; color: #1e293b; margin-top: 0.2rem;">{{ $stats['total_teachers'] }}</div>
+            <div class="card" style="padding: 0.9rem 1.05rem; border-left: 3.5px solid #fbbc04; background: var(--stic-surface); margin-bottom: 0;">
+                <div style="color: var(--stic-muted); font-size: 0.78rem; font-weight: 600;">{{ __('messages.total_teachers') }}</div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--stic-text); margin-top: 0.2rem;">{{ $stats['total_teachers'] }}</div>
             </div>
 
             <!-- Pending Approvals Card (Alert) -->
-            <div class="card" style="padding: 0.9rem 1.05rem; border-left: 3.5px solid {{ $stats['pending_teachers'] > 0 ? '#ea4335' : '#bdc1c6' }}; background: {{ $stats['pending_teachers'] > 0 ? '#fef2f2' : '#ffffff' }}; margin-bottom: 0;">
-                <div style="color: {{ $stats['pending_teachers'] > 0 ? '#ea4335' : '#64748b' }}; font-size: 0.78rem; font-weight: 600;">
+            <div class="card adm-kpi-pending {{ $stats['pending_teachers'] > 0 ? 'has-pending' : '' }}" style="padding: 0.9rem 1.05rem; border-left: 3.5px solid {{ $stats['pending_teachers'] > 0 ? '#ea4335' : '#bdc1c6' }}; margin-bottom: 0;">
+                <div style="color: {{ $stats['pending_teachers'] > 0 ? '#ea4335' : 'var(--stic-muted)' }}; font-size: 0.78rem; font-weight: 600;">
                     {{ __('messages.pending_approvals') }}
                 </div>
-                <div style="font-size: 1.5rem; font-weight: 700; color: {{ $stats['pending_teachers'] > 0 ? '#ea4335' : '#1e293b' }}; margin-top: 0.2rem;">
+                <div style="font-size: 1.5rem; font-weight: 700; color: {{ $stats['pending_teachers'] > 0 ? '#ea4335' : 'var(--stic-text)' }}; margin-top: 0.2rem;">
                     {{ $stats['pending_teachers'] }}
                 </div>
             </div>
 
             <!-- Students Card -->
-            <div class="card" style="padding: 0.9rem 1.05rem; border-left: 3.5px solid #8b5cf6; background: #ffffff; margin-bottom: 0;">
-                <div style="color: #64748b; font-size: 0.78rem; font-weight: 600;">{{ __('messages.total_students') }}</div>
-                <div style="font-size: 1.5rem; font-weight: 700; color: #1e293b; margin-top: 0.2rem;">{{ $stats['total_students'] }}</div>
+            <div class="card" style="padding: 0.9rem 1.05rem; border-left: 3.5px solid #8b5cf6; background: var(--stic-surface); margin-bottom: 0;">
+                <div style="color: var(--stic-muted); font-size: 0.78rem; font-weight: 600;">{{ __('messages.total_students') }}</div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--stic-text); margin-top: 0.2rem;">{{ $stats['total_students'] }}</div>
             </div>
 
             <!-- Rooms Card -->
-            <div class="card" style="padding: 0.9rem 1.05rem; border-left: 3.5px solid #06b6d4; background: #ffffff; margin-bottom: 0;">
-                <div style="color: #64748b; font-size: 0.78rem; font-weight: 600;">{{ __('messages.rooms') }}</div>
-                <div style="font-size: 1.5rem; font-weight: 700; color: #1e293b; margin-top: 0.2rem;">{{ $stats['total_rooms'] }}</div>
+            <div class="card" style="padding: 0.9rem 1.05rem; border-left: 3.5px solid #06b6d4; background: var(--stic-surface); margin-bottom: 0;">
+                <div style="color: var(--stic-muted); font-size: 0.78rem; font-weight: 600;">{{ __('messages.rooms') }}</div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--stic-text); margin-top: 0.2rem;">{{ $stats['total_rooms'] }}</div>
             </div>
 
             <!-- Schedules Card -->
-            <div class="card" style="padding: 0.9rem 1.05rem; border-left: 3.5px solid #f97316; background: #ffffff; margin-bottom: 0;">
-                <div style="color: #64748b; font-size: 0.78rem; font-weight: 600;">{{ __('messages.active_schedules') }}</div>
-                <div style="font-size: 1.5rem; font-weight: 700; color: #1e293b; margin-top: 0.2rem;">{{ $stats['total_schedules'] }}</div>
+            <div class="card" style="padding: 0.9rem 1.05rem; border-left: 3.5px solid #f97316; background: var(--stic-surface); margin-bottom: 0;">
+                <div style="color: var(--stic-muted); font-size: 0.78rem; font-weight: 600;">{{ __('messages.active_schedules') }}</div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--stic-text); margin-top: 0.2rem;">{{ $stats['total_schedules'] }}</div>
             </div>
 
             <!-- Audit Logs Card -->
-            <div class="card" style="padding: 0.9rem 1.05rem; border-left: 3.5px solid #0284c7; background: #ffffff; margin-bottom: 0;">
-                <div style="color: #64748b; font-size: 0.78rem; font-weight: 600;">{{ __('messages.audit_logs') }}</div>
-                <div style="font-size: 1.5rem; font-weight: 700; color: #1e293b; margin-top: 0.2rem;">{{ $stats['total_logs'] }}</div>
+            <div class="card" style="padding: 0.9rem 1.05rem; border-left: 3.5px solid #0284c7; background: var(--stic-surface); margin-bottom: 0;">
+                <div style="color: var(--stic-muted); font-size: 0.78rem; font-weight: 600;">{{ __('messages.audit_logs') }}</div>
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--stic-text); margin-top: 0.2rem;">{{ $stats['total_logs'] }}</div>
             </div>
         </div>
 
         <!-- 2. Urgent Attention: Pending Teacher Approvals Alert (if any) -->
         @if ($pendingTeachers->isNotEmpty())
-            <div class="card" style="background: #ffffff; padding: 1.25rem; border-radius: 10px; margin-bottom: 1.5rem; border-top: 3.5px solid #ea4335;">
+            <div class="card" style="background: var(--stic-surface); padding: 1.25rem; border-radius: 10px; margin-bottom: 1.5rem; border-top: 3.5px solid #ea4335;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
                     <div>
                         <h2 style="font-size: 1.15rem; font-weight: 700; color: #b91c1c; display: flex; align-items: center; gap: 8px;">
                             <span>សំណើចុះឈ្មោះគ្រូបង្រៀនកំពុងរង់ចាំការអនុម័ត</span>
                             <span class="badge badge-danger" style="font-size: 0.72rem; padding: 0.15rem 0.5rem;">{{ $pendingTeachers->count() }}</span>
                         </h2>
-                        <p style="font-size: 0.82rem; color: #64748b; margin-top: 0.15rem;">
+                        <p style="font-size: 0.82rem; color: var(--stic-muted); margin-top: 0.15rem;">
                             ទាមទារការត្រួតពិនិត្យ និងអនុម័តដោយផ្ទាល់ពីអ្នកគ្រប់គ្រង មុនពេលគ្រូបង្រៀនអាចចូលប្រើប្រព័ន្ធ
                         </p>
                     </div>
@@ -361,7 +404,7 @@
                 <div style="overflow-x: auto; width: 100%;">
                     <table class="table" style="width: 100%; border-collapse: collapse;">
                         <thead>
-                            <tr style="background: #fef2f2; border-bottom: 2px solid #fecaca; text-align: left;">
+                            <tr class="adm-urgent-thead" style="text-align: left;">
                                 <th style="padding: 0.65rem;">{{ __('messages.full_name') }}</th>
                                 <th style="padding: 0.65rem;">{{ __('messages.email') }}</th>
                                 <th style="padding: 0.65rem;">{{ __('messages.phone') }}</th>
@@ -372,16 +415,16 @@
                         </thead>
                         <tbody>
                             @foreach ($pendingTeachers->take(5) as $pt)
-                                <tr style="border-bottom: 1px solid #e2e8f0;">
+                                <tr style="border-bottom: 1px solid var(--stic-border);">
                                     <td style="padding: 0.65rem; font-weight: 600;">{{ $pt->name }}</td>
                                     <td style="padding: 0.65rem;">{{ $pt->email }}</td>
                                     <td style="padding: 0.65rem;">{{ $pt->phone ?? '-' }}</td>
                                     <td style="padding: 0.65rem;">
-                                        <span class="badge" style="background: #e8f0fe; color: #1a73e8;">
+                                        <span class="badge adm-badge-blue" style="">
                                             {{ $pt->department ? ($pt->department->name_kh ?? $pt->department->name) : '-' }}
                                         </span>
                                     </td>
-                                    <td style="padding: 0.65rem; font-size: 0.85rem; color: #64748b;">
+                                    <td style="padding: 0.65rem; font-size: 0.85rem; color: var(--stic-muted);">
                                         {{ $pt->created_at->timezone('Asia/Phnom_Penh')->format('d/m/Y g:i A') }}
                                     </td>
                                     <td style="padding: 0.65rem; text-align: right;">
@@ -413,75 +456,75 @@
         <!-- 3. Quick Data Navigation Hub -->
         <div style="margin-bottom: 2rem;">
             <div style="margin-bottom: 1rem;">
-                <h2 style="font-size: 1.25rem; font-weight: 700; color: #1e293b;">
+                <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--stic-text);">
                     ទិន្នន័យគ្រប់គ្រងស្ថាប័ន (Institutional Management Data)
                 </h2>
-                <p style="font-size: 0.88rem; color: #64748b; margin-top: 0.2rem;">
+                <p style="font-size: 0.88rem; color: var(--stic-muted); margin-top: 0.2rem;">
                     ចុចលើផ្នែកនីមួយៗដើម្បីពិនិត្យ ស្វែងរក និងគ្រប់គ្រងទិន្នន័យលម្អិត
                 </p>
             </div>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
                 <!-- Departments Shortcut Card -->
-                <div class="card" style="background: #ffffff; padding: 1.25rem; border-radius: 10px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="card" style="background: var(--stic-surface); padding: 1.25rem; border-radius: 10px; border: 1px solid var(--stic-border); display: flex; flex-direction: column; justify-content: space-between;">
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                            <span style="font-weight: 700; color: #1e293b; font-size: 1rem;">{{ __('messages.departments') }}</span>
-                            <span class="badge" style="background: #e8f0fe; color: #1a73e8;">{{ $stats['total_departments'] }} សរុប</span>
+                            <span style="font-weight: 700; color: var(--stic-text); font-size: 1rem;">{{ __('messages.departments') }}</span>
+                            <span class="badge adm-badge-blue" style="">{{ $stats['total_departments'] }} សរុប</span>
                         </div>
-                        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">
+                        <p style="font-size: 0.85rem; color: var(--stic-muted); margin-bottom: 1rem;">
                             ដេប៉ាតឺម៉ង់បណ្តុះបណ្តាល និងជំនាញបច្ចេកទេសទាំងអស់ក្នុងវិទ្យាស្ថាន
                         </p>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline quick-jump-btn" data-jump-tab="departments" style="width: 100%; border-color: #1a73e8; color: #1a73e8;">
+                    <button type="button" class="btn btn-sm btn-outline quick-jump-btn adm-jump-blue" data-jump-tab="departments" style="width: 100%;">
                         ពិនិត្យបញ្ជីដេប៉ាតឺម៉ង់ &rarr;
                     </button>
                 </div>
 
                 <!-- Classes Shortcut Card -->
-                <div class="card" style="background: #ffffff; padding: 1.25rem; border-radius: 10px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="card" style="background: var(--stic-surface); padding: 1.25rem; border-radius: 10px; border: 1px solid var(--stic-border); display: flex; flex-direction: column; justify-content: space-between;">
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                            <span style="font-weight: 700; color: #1e293b; font-size: 1rem;">{{ __('messages.classes') }}</span>
-                            <span class="badge" style="background: #e8f5ee; color: #21865b;">{{ $stats['total_classes'] }} ថ្នាក់</span>
+                            <span style="font-weight: 700; color: var(--stic-text); font-size: 1rem;">{{ __('messages.classes') }}</span>
+                            <span class="badge adm-badge-green" style="">{{ $stats['total_classes'] }} ថ្នាក់</span>
                         </div>
-                        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">
+                        <p style="font-size: 0.85rem; color: var(--stic-muted); margin-bottom: 1rem;">
                             ថ្នាក់រៀនតាមវេនព្រឹក រសៀល យប់ និងកម្រិតឆ្នាំសិក្សានីមួយៗ
                         </p>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline quick-jump-btn" data-jump-tab="classes" style="width: 100%; border-color: #21865b; color: #21865b;">
+                    <button type="button" class="btn btn-sm btn-outline quick-jump-btn adm-jump-green" data-jump-tab="classes" style="width: 100%;">
                         ពិនិត្យបញ្ជីថ្នាក់រៀន &rarr;
                     </button>
                 </div>
 
                 <!-- Schedules Shortcut Card -->
-                <div class="card" style="background: #ffffff; padding: 1.25rem; border-radius: 10px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="card" style="background: var(--stic-surface); padding: 1.25rem; border-radius: 10px; border: 1px solid var(--stic-border); display: flex; flex-direction: column; justify-content: space-between;">
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                            <span style="font-weight: 700; color: #1e293b; font-size: 1rem;">{{ __('messages.schedules') }}</span>
-                            <span class="badge" style="background: #fef6e9; color: #d99a25;">{{ $stats['total_schedules'] }} ម៉ោង</span>
+                            <span style="font-weight: 700; color: var(--stic-text); font-size: 1rem;">{{ __('messages.schedules') }}</span>
+                            <span class="badge adm-badge-amber" style="">{{ $stats['total_schedules'] }} ម៉ោង</span>
                         </div>
-                        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">
+                        <p style="font-size: 0.85rem; color: var(--stic-muted); margin-bottom: 1rem;">
                             កាលវិភាគបង្រៀន ៧ ថ្ងៃក្នុងមួយសប្តាហ៍ ជាមួយម៉ាស៊ីនការពារការជាន់ម៉ោង
                         </p>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline quick-jump-btn" data-jump-tab="schedules" style="width: 100%; border-color: #d99a25; color: #d99a25;">
+                    <button type="button" class="btn btn-sm btn-outline quick-jump-btn adm-jump-amber" data-jump-tab="schedules" style="width: 100%;">
                         ពិនិត្យកាលវិភាគ &rarr;
                     </button>
                 </div>
 
                 <!-- Rooms Shortcut Card -->
-                <div class="card" style="background: #ffffff; padding: 1.25rem; border-radius: 10px; border: 1px solid #e2e8f0; display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="card" style="background: var(--stic-surface); padding: 1.25rem; border-radius: 10px; border: 1px solid var(--stic-border); display: flex; flex-direction: column; justify-content: space-between;">
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                            <span style="font-weight: 700; color: #1e293b; font-size: 1rem;">{{ __('messages.rooms') }}</span>
-                            <span class="badge" style="background: #ecfeff; color: #0891b2;">{{ $stats['total_rooms'] }} បន្ទប់</span>
+                            <span style="font-weight: 700; color: var(--stic-text); font-size: 1rem;">{{ __('messages.rooms') }}</span>
+                            <span class="badge adm-badge-cyan" style="">{{ $stats['total_rooms'] }} បន្ទប់</span>
                         </div>
-                        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">
+                        <p style="font-size: 0.85rem; color: var(--stic-muted); margin-bottom: 1rem;">
                             បន្ទប់ទ្រឹស្តី បន្ទប់ពិសោធន៍កុំព្យូទ័រ និងរោងជាងបច្ចេកទេស
                         </p>
                     </div>
-                    <button type="button" class="btn btn-sm btn-outline quick-jump-btn" data-jump-tab="rooms" style="width: 100%; border-color: #0891b2; color: #0891b2;">
+                    <button type="button" class="btn btn-sm btn-outline quick-jump-btn adm-jump-cyan" data-jump-tab="rooms" style="width: 100%;">
                         ពិនិត្យបន្ទប់រៀន &rarr;
                     </button>
                 </div>
@@ -491,9 +534,9 @@
         <!-- 4. Two-Column Activity & Announcements Snapshot -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem;">
             <!-- Left: Recent System Audit Activities -->
-            <div class="card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; border: 1px solid #e2e8f0;">
+            <div class="card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px; border: 1px solid var(--stic-border);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                    <h3 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin: 0;">
+                    <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                         កំណត់ត្រាសកម្មភាពថ្មីៗ (Recent Audit Logs)
                     </h3>
                     <button type="button" class="btn btn-sm btn-outline quick-jump-btn" data-jump-tab="audit-logs">
@@ -503,7 +546,7 @@
                 <div style="overflow-x: auto;">
                     <table class="table" style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
                         <thead>
-                            <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: left;">
+                            <tr style="background: var(--stic-surface-muted); border-bottom: 2px solid var(--stic-border); text-align: left;">
                                 <th style="padding: 0.6rem;">កាលបរិច្ឆេទ</th>
                                 <th style="padding: 0.6rem;">សកម្មភាព (Event)</th>
                                 <th style="padding: 0.6rem;">អ្នកធ្វើ (Actor)</th>
@@ -511,12 +554,12 @@
                         </thead>
                         <tbody>
                             @forelse ($auditLogs->take(6) as $log)
-                                <tr style="border-bottom: 1px solid #e2e8f0;">
-                                    <td style="padding: 0.6rem; color: #64748b; white-space: nowrap;">
+                                <tr style="border-bottom: 1px solid var(--stic-border);">
+                                    <td style="padding: 0.6rem; color: var(--stic-muted); white-space: nowrap;">
                                         {{ $log->created_at->timezone('Asia/Phnom_Penh')->format('d/m H:i') }}
                                     </td>
                                     <td style="padding: 0.6rem;">
-                                        <span class="badge" style="background: #f1f5f9; color: #0f172a; font-family: monospace; font-size: 0.78rem;">
+                                        <span class="badge" style="background: var(--stic-surface-muted); color: var(--stic-text); font-family: monospace; font-size: 0.78rem;">
                                             {{ $log->action }}
                                         </span>
                                     </td>
@@ -537,27 +580,27 @@
             </div>
 
             <!-- Right: Institutional Announcements Snapshot -->
-            <div class="card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; border: 1px solid #e2e8f0;">
+            <div class="card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px; border: 1px solid var(--stic-border);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                    <h3 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin: 0;">
+                    <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                         {{ __('messages.official_announcements') }}
                     </h3>
-                    <span class="badge" style="background: #e8f0fe; color: #1a73e8;">
+                    <span class="badge adm-badge-blue" style="">
                         {{ $announcements->count() }} ចុងក្រោយ
                     </span>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 0.75rem;">
                     @forelse ($announcements->take(4) as $ann)
-                        <div style="padding: 0.85rem; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0;">
+                        <div style="padding: 0.85rem; border-radius: 8px; background: var(--stic-surface-muted); border: 1px solid var(--stic-border);">
                             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.25rem;">
-                                <h4 style="font-size: 0.95rem; font-weight: 700; color: #1e293b; margin: 0;">
+                                <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                                     {{ $ann->title }}
                                 </h4>
-                                <span class="badge" style="background: #e8f0fe; color: #1a73e8; font-size: 0.72rem; white-space: nowrap;">
+                                <span class="badge adm-badge-blue" style=" font-size: 0.72rem; white-space: nowrap;">
                                     {{ ucfirst($ann->target_audience) }}
                                 </span>
                             </div>
-                            <p style="font-size: 0.82rem; color: #475569; margin-bottom: 0.4rem; line-height: 1.4;">
+                            <p style="font-size: 0.82rem; color: var(--stic-muted); margin-bottom: 0.4rem; line-height: 1.4;">
                                 {{ Str::limit($ann->content, 90) }}
                             </p>
                             <div style="font-size: 0.75rem; color: #94a3b8; display: flex; justify-content: space-between;">
@@ -579,20 +622,20 @@
     <!-- TAB 2: PENDING TEACHER APPROVALS           -->
     <!-- ========================================== -->
     <div id="panel-approvals" class="admin-panel hidden">
-        <div class="card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px;">
+        <div class="card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
                 <div>
-                    <h2 style="font-size: 1.25rem; font-weight: 700; color: #1e293b; margin: 0;">
+                    <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                         {{ __('messages.pending_approvals') }} ({{ $pendingTeachers->count() }})
                     </h2>
-                    <p style="font-size: 0.85rem; color: #64748b; margin-top: 0.2rem;">
+                    <p style="font-size: 0.85rem; color: var(--stic-muted); margin-top: 0.2rem;">
                         រាល់ការអនុម័ត ឬបដិសេធ ត្រូវបានដំណើរការដោយសុវត្ថិភាព Database Transaction និង Pessimistic Row Locking
                     </p>
                 </div>
             </div>
 
             @if ($pendingTeachers->isEmpty())
-                <div style="text-align: center; padding: 3rem 1rem; color: #64748b;">
+                <div style="text-align: center; padding: 3rem 1rem; color: var(--stic-muted);">
                     <p style="font-weight: 600; font-size: 1.05rem;">គ្មានសំណើសុំចុះឈ្មោះគ្រូដែលកំពុងរង់ចាំឡើយ!</p>
                     <p style="font-size: 0.88rem; margin-top: 0.25rem;">គណនីគ្រូទាំងអស់ត្រូវបានអនុម័តរួចរាល់។</p>
                 </div>
@@ -600,7 +643,7 @@
                 <div style="overflow-x: auto; width: 100%;">
                     <table class="table" style="width: 100%; border-collapse: collapse;">
                         <thead>
-                            <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: left;">
+                            <tr style="background: var(--stic-surface-muted); border-bottom: 2px solid var(--stic-border); text-align: left;">
                                 <th style="padding: 0.75rem;">{{ __('messages.full_name') }}</th>
                                 <th style="padding: 0.75rem;">{{ __('messages.email') }}</th>
                                 <th style="padding: 0.75rem;">{{ __('messages.phone') }}</th>
@@ -611,16 +654,16 @@
                         </thead>
                         <tbody>
                             @foreach ($pendingTeachers as $pt)
-                                <tr style="border-bottom: 1px solid #e2e8f0;">
+                                <tr style="border-bottom: 1px solid var(--stic-border);">
                                     <td style="padding: 0.75rem; font-weight: 600;">{{ $pt->name }}</td>
                                     <td style="padding: 0.75rem;">{{ $pt->email }}</td>
                                     <td style="padding: 0.75rem;">{{ $pt->phone ?? '-' }}</td>
                                     <td style="padding: 0.75rem;">
-                                        <span class="badge" style="background: #e8f0fe; color: #1a73e8;">
+                                        <span class="badge adm-badge-blue" style="">
                                             {{ $pt->department ? ($pt->department->name_kh ?? $pt->department->name) : '-' }}
                                         </span>
                                     </td>
-                                    <td style="padding: 0.75rem; font-size: 0.85rem; color: #64748b;">
+                                    <td style="padding: 0.75rem; font-size: 0.85rem; color: var(--stic-muted);">
                                         {{ $pt->created_at->timezone('Asia/Phnom_Penh')->format('d/m/Y g:i A') }}
                                     </td>
                                     <td style="padding: 0.75rem; text-align: right;">
@@ -657,10 +700,10 @@
         <!-- Section Header with Title & Add New Button -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
             <div>
-                <h2 style="font-size: 1.3rem; font-weight: 700; color: #1e293b; margin: 0;">
+                <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                     {{ __('messages.departments') }} ({{ $departments->count() }})
                 </h2>
-                <p style="font-size: 0.88rem; color: #64748b; margin-top: 0.2rem;">
+                <p style="font-size: 0.88rem; color: var(--stic-muted); margin-top: 0.2rem;">
                     បញ្ជីដេប៉ាតឺម៉ង់បណ្តុះបណ្តាលផ្លូវការរបស់វិទ្យាស្ថាន STIC
                 </p>
             </div>
@@ -671,9 +714,9 @@
         </div>
 
         <!-- Collapsible Create Department Form (Hidden by default unless validation error) -->
-        <div id="create-dept-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #dbeafe; box-shadow: 0 4px 12px rgba(48, 58, 152, 0.06); {{ $errors->hasAny(['code', 'name', 'name_kh']) ? 'display: block;' : 'display: none;' }}">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
-                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
+        <div id="create-dept-card" class="card collapsible-form-card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid var(--stic-border); box-shadow: 0 4px 12px rgba(48, 58, 152, 0.06); {{ $errors->hasAny(['code', 'name', 'name_kh']) ? 'display: block;' : 'display: none;' }}">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--stic-border);">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                     {{ __('messages.create') }} {{ __('messages.departments') }}
                 </h3>
             </div>
@@ -705,8 +748,8 @@
         </div>
 
         <!-- Collapsible Edit Department Form -->
-        <div id="edit-dept-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #fde68a; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08); display: none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
+        <div id="edit-dept-card" class="card collapsible-form-card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid rgba(245, 158, 11, 0.45); box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08); display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--stic-border);">
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
                     {{ __('messages.edit_department') }}
                     <span id="edit-dept-target-label" class="edit-target-pill" style="display: none;"></span>
@@ -741,11 +784,11 @@
         </div>
 
         <!-- Departments Table (Full-Width 100%) -->
-        <div class="card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px;">
+        <div class="card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px;">
             <div style="overflow-x: auto; width: 100%;">
                 <table class="table" style="width: 100%; border-collapse: collapse;">
                     <thead>
-                        <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: left;">
+                        <tr style="background: var(--stic-surface-muted); border-bottom: 2px solid var(--stic-border); text-align: left;">
                             <th style="padding: 0.75rem;">{{ __('messages.dept_code') }}</th>
                             <th style="padding: 0.75rem;">{{ __('messages.departments') }}</th>
                             <th style="padding: 0.75rem;">ថ្នាក់រៀនសរុប</th>
@@ -756,8 +799,8 @@
                     <tbody>
                         @forelse ($departments as $dept)
                             @php $deptMeta = $recordRowMeta($dept, 'department'); @endphp
-                            <tr id="row-department-{{ $dept->id }}" class="{{ $deptMeta['rowClass'] }}" @if($deptMeta['isHighlighted']) data-highlighted-row="1" @endif style="border-bottom: 1px solid #e2e8f0;">
-                                <td style="padding: 0.75rem; font-weight: 700; color: #1a73e8;">{{ $dept->code }}</td>
+                            <tr id="row-department-{{ $dept->id }}" class="{{ $deptMeta['rowClass'] }}" @if($deptMeta['isHighlighted']) data-highlighted-row="1" @endif style="border-bottom: 1px solid var(--stic-border);">
+                                <td style="padding: 0.75rem; font-weight: 700; color: var(--stic-primary-light);">{{ $dept->code }}</td>
                                 <td style="padding: 0.75rem;">
                                     <div style="font-weight: 600;">
                                         {{ $dept->name_kh ?? $dept->name }}
@@ -767,7 +810,7 @@
                                             </span>
                                         @endif
                                     </div>
-                                    <div style="font-size: 0.8rem; color: #64748b;">{{ $dept->name }}</div>
+                                    <div style="font-size: 0.8rem; color: var(--stic-muted);">{{ $dept->name }}</div>
                                     @if ($deptMeta['timeFormatted'])
                                         <div class="row-timestamp-meta {{ $deptMeta['isEdited'] ? 'is-edited' : 'is-created' }}">
                                             {{ $deptMeta['timeLabel'] }}: {{ $deptMeta['timeFormatted'] }}
@@ -775,12 +818,12 @@
                                     @endif
                                 </td>
                                 <td style="padding: 0.75rem;">
-                                    <span class="badge" style="background: #f1f5f9; color: #334155;">
+                                    <span class="badge" style="background: var(--stic-surface-muted); color: var(--stic-text);">
                                         {{ $dept->classes_count }} ថ្នាក់
                                     </span>
                                 </td>
                                 <td style="padding: 0.75rem;">
-                                    <span class="badge" style="background: #e8f0fe; color: #1a73e8;">
+                                    <span class="badge adm-badge-blue" style="">
                                         {{ $dept->users_count }} នាក់
                                     </span>
                                 </td>
@@ -825,10 +868,10 @@
         <!-- Section Header with Title & Add New Button -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
             <div>
-                <h2 style="font-size: 1.3rem; font-weight: 700; color: #1e293b; margin: 0;">
+                <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                     {{ __('messages.classes') }} ({{ $classes->count() }})
                 </h2>
-                <p style="font-size: 0.88rem; color: #64748b; margin-top: 0.2rem;">
+                <p style="font-size: 0.88rem; color: var(--stic-muted); margin-top: 0.2rem;">
                     បញ្ជីថ្នាក់រៀនតាមវេន និងឆ្នាំសិក្សានីមួយៗក្នុងដេប៉ាតឺម៉ង់
                 </p>
             </div>
@@ -839,12 +882,12 @@
         </div>
 
         <!-- Collapsible Create Class Form -->
-        <div id="create-class-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #dbeafe; box-shadow: 0 4px 12px rgba(48, 58, 152, 0.06); {{ $errors->hasAny(['department_id', 'name', 'name_kh', 'year', 'shift', 'room', 'capacity']) ? 'display: block;' : 'display: none;' }}">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
-                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
+        <div id="create-class-card" class="card collapsible-form-card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid var(--stic-border); box-shadow: 0 4px 12px rgba(48, 58, 152, 0.06); {{ $errors->hasAny(['department_id', 'name', 'name_kh', 'year', 'shift', 'room', 'capacity']) ? 'display: block;' : 'display: none;' }}">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--stic-border);">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                     {{ __('messages.create') }} {{ __('messages.classes') }}
                 </h3>
-                <span style="font-size: 0.78rem; color: #64748b;">
+                <span style="font-size: 0.78rem; color: var(--stic-muted);">
                     {{ __('messages.auto_filled_editable') }}
                 </span>
             </div>
@@ -935,13 +978,13 @@
         </div>
 
         <!-- Collapsible Edit Class Form -->
-        <div id="edit-class-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #fde68a; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08); display: none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
+        <div id="edit-class-card" class="card collapsible-form-card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid rgba(245, 158, 11, 0.45); box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08); display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--stic-border);">
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
                     {{ __('messages.edit_class') }}
                     <span id="edit-class-target-label" class="edit-target-pill" style="display: none;"></span>
                 </h3>
-                <span style="font-size: 0.78rem; color: #64748b;">
+                <span style="font-size: 0.78rem; color: var(--stic-muted);">
                     {{ __('messages.auto_filled_editable') }}
                 </span>
             </div>
@@ -1032,11 +1075,11 @@
         </div>
 
         <!-- Classes Table (Full-Width 100%) -->
-        <div class="card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px;">
+        <div class="card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px;">
             <div style="overflow-x: auto; width: 100%;">
                 <table class="table" style="width: 100%; border-collapse: collapse;">
                     <thead>
-                        <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: left;">
+                        <tr style="background: var(--stic-surface-muted); border-bottom: 2px solid var(--stic-border); text-align: left;">
                             <th style="padding: 0.75rem;">{{ __('messages.classes') }}</th>
                             <th style="padding: 0.75rem;">{{ __('messages.departments') }}</th>
                             <th style="padding: 0.75rem;">{{ __('messages.shift') }}</th>
@@ -1048,7 +1091,7 @@
                     <tbody>
                         @forelse ($classes as $c)
                             @php $classMeta = $recordRowMeta($c, 'class'); @endphp
-                            <tr id="row-class-{{ $c->id }}" class="{{ $classMeta['rowClass'] }}" @if($classMeta['isHighlighted']) data-highlighted-row="1" @endif style="border-bottom: 1px solid #e2e8f0;">
+                            <tr id="row-class-{{ $c->id }}" class="{{ $classMeta['rowClass'] }}" @if($classMeta['isHighlighted']) data-highlighted-row="1" @endif style="border-bottom: 1px solid var(--stic-border);">
                                 <td style="padding: 0.75rem; font-weight: 600;">
                                     <div>
                                         {{ $c->name_kh ?? $c->name }}
@@ -1058,7 +1101,7 @@
                                             </span>
                                         @endif
                                     </div>
-                                    <div style="font-size: 0.8rem; color: #64748b;">ឆ្នាំទី {{ $c->year }} · {{ __('messages.semester_number', ['number' => $c->semester ?? 1]) }} ({{ $c->name }})</div>
+                                    <div style="font-size: 0.8rem; color: var(--stic-muted);">ឆ្នាំទី {{ $c->year }} · {{ __('messages.semester_number', ['number' => $c->semester ?? 1]) }} ({{ $c->name }})</div>
                                     @if ($classMeta['timeFormatted'])
                                         <div class="row-timestamp-meta {{ $classMeta['isEdited'] ? 'is-edited' : 'is-created' }}">
                                             {{ $classMeta['timeLabel'] }}: {{ $classMeta['timeFormatted'] }}
@@ -1066,18 +1109,18 @@
                                     @endif
                                 </td>
                                 <td style="padding: 0.75rem;">
-                                    <span class="badge" style="background: #e8f0fe; color: #1a73e8;">
+                                    <span class="badge adm-badge-blue" style="">
                                         {{ $c->department->code }}
                                     </span>
                                 </td>
                                 <td style="padding: 0.75rem;">
-                                    <span class="badge" style="background: #f1f5f9; color: #334155;">
+                                    <span class="badge" style="background: var(--stic-surface-muted); color: var(--stic-text);">
                                         {{ __('messages.shift_' . $c->shift) }}
                                     </span>
                                 </td>
                                 <td style="padding: 0.75rem;">{{ $c->room ?? '-' }}</td>
                                 <td style="padding: 0.75rem;">
-                                    <span class="badge" style="background: #f3e8ff; color: #7e22ce;">
+                                    <span class="badge adm-badge-purple" style="">
                                         {{ $c->students_count }} នាក់
                                     </span>
                                 </td>
@@ -1125,13 +1168,13 @@
     <!-- TAB 5: TEACHERS DIRECTORY                  -->
     <!-- ========================================== -->
     <div id="panel-teachers" class="admin-panel hidden">
-        <div class="card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px;">
+        <div class="card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
                 <div>
-                    <h2 style="font-size: 1.25rem; font-weight: 700; color: #1e293b; margin: 0;">
+                    <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                         បញ្ជីគ្រូបង្រៀនទាំងអស់ (Teachers Directory)
                     </h2>
-                    <p style="font-size: 0.88rem; color: #64748b; margin-top: 0.2rem;">
+                    <p style="font-size: 0.88rem; color: var(--stic-muted); margin-top: 0.2rem;">
                         ទិន្នន័យលោកគ្រូ អ្នកគ្រូ ដេប៉ាតឺម៉ង់ និងថ្នាក់រៀនដែលបានចាត់តាំង
                     </p>
                 </div>
@@ -1140,7 +1183,7 @@
             <div style="overflow-x: auto; width: 100%;">
                 <table class="table" style="width: 100%; border-collapse: collapse;">
                     <thead>
-                        <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: left;">
+                        <tr style="background: var(--stic-surface-muted); border-bottom: 2px solid var(--stic-border); text-align: left;">
                             <th style="padding: 0.75rem;">{{ __('messages.teachers') }}</th>
                             <th style="padding: 0.75rem;">{{ __('messages.departments') }}</th>
                             <th style="padding: 0.75rem;">ថ្នាក់បង្រៀន (Assigned Classes)</th>
@@ -1151,10 +1194,10 @@
                     <tbody>
                         @forelse ($teachers as $t)
                             @php $teacherMeta = $recordRowMeta($t, 'teacher'); @endphp
-                            <tr id="row-teacher-{{ $t->id }}" style="border-bottom: 1px solid #e2e8f0;">
+                            <tr id="row-teacher-{{ $t->id }}" style="border-bottom: 1px solid var(--stic-border);">
                                 <td style="padding: 0.75rem;">
-                                    <div style="font-weight: 700; color: #1e293b;">{{ $t->name }}</div>
-                                    <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
+                                    <div style="font-weight: 700; color: var(--stic-text);">{{ $t->name }}</div>
+                                    <div style="font-size: 0.78rem; color: var(--stic-muted); margin-top: 2px;">
                                         {{ $t->email }}@if($t->phone) · {{ $t->phone }}@endif
                                     </div>
                                     @if ($teacherMeta['timeFormatted'])
@@ -1165,7 +1208,7 @@
                                 </td>
                                 <td style="padding: 0.75rem;">
                                     @if ($t->department)
-                                        <span class="badge" style="background: #e8f0fe; color: #1a73e8;" title="{{ $t->department->name_kh ?? $t->department->name }}">
+                                        <span class="badge adm-badge-blue" style="" title="{{ $t->department->name_kh ?? $t->department->name }}">
                                             {{ $t->department->code }}
                                         </span>
                                     @else
@@ -1186,11 +1229,11 @@
                                     @endif
                                     <div style="margin-top: 5px;">
                                         @if ($t->status === 'active' && (int) ($t->active_term_schedules_count ?? 0) === 0)
-                                            <span class="badge" style="background: #d1fae5; color: #065f46; font-size: 0.72rem; padding: 0.14rem 0.5rem;">
+                                            <span class="badge adm-badge-green" style=" font-size: 0.72rem; padding: 0.14rem 0.5rem;">
                                                 {{ __('messages.teacher_free_new_badge') }}
                                             </span>
                                         @elseif ((int) ($t->active_term_schedules_count ?? 0) > 0)
-                                            <span class="badge" style="background: #e8f0fe; color: #1e40af; font-size: 0.72rem; padding: 0.14rem 0.5rem;">
+                                            <span class="badge adm-badge-indigo" style=" font-size: 0.72rem; padding: 0.14rem 0.5rem;">
                                                 {{ __('messages.teacher_teaching_slots_badge', ['count' => $t->active_term_schedules_count]) }}
                                             </span>
                                         @endif
@@ -1223,7 +1266,7 @@
                                                 @csrf
                                                 @method('PATCH')
                                                 <input type="hidden" name="status" value="suspended">
-                                                <button type="submit" class="btn btn-sm" style="background: #fbbc04; color: #1e293b; padding: 0.3rem 0.65rem; font-size: 0.8rem; border-radius: 4px;">
+                                                <button type="submit" class="btn btn-sm" style="background: #fbbc04; color: var(--stic-text); padding: 0.3rem 0.65rem; font-size: 0.8rem; border-radius: 4px;">
                                                     {{ __('messages.suspend') }}
                                                 </button>
                                             </form>
@@ -1261,13 +1304,13 @@
     <!-- TAB 6: STUDENTS DIRECTORY                  -->
     <!-- ========================================== -->
     <div id="panel-students" class="admin-panel hidden">
-        <div class="card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px;">
+        <div class="card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
                 <div>
-                    <h2 style="font-size: 1.25rem; font-weight: 700; color: #1e293b; margin: 0;">
+                    <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                         បញ្ជីសិស្ស/និស្សិត (Students Directory)
                     </h2>
-                    <p style="font-size: 0.88rem; color: #64748b; margin-top: 0.2rem;">
+                    <p style="font-size: 0.88rem; color: var(--stic-muted); margin-top: 0.2rem;">
                         ទិន្នន័យសិស្ស/និស្សិតដែលបានចុះឈ្មោះក្នុងប្រព័ន្ធ
                     </p>
                 </div>
@@ -1308,7 +1351,7 @@
             <div style="background: var(--stic-background); border: 1px solid var(--stic-border); border-left: 4px solid var(--stic-gold); border-radius: 10px; padding: 1rem 1.15rem; margin-bottom: 1.25rem;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
                     <div>
-                        <h3 style="font-size: 0.96rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
+                        <h3 style="font-size: 0.96rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                             {{ __('messages.bulk_student_graduation_title') }}
                         </h3>
                         <p style="font-size: 0.82rem; color: var(--stic-muted); margin: 0.2rem 0 0 0;">
@@ -1374,13 +1417,13 @@
             </div>
 
             <!-- Collapsible Individual Student Class Transfer Card -->
-            <div id="transfer-student-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.25rem; border-radius: 10px; margin-bottom: 1.25rem; border: 1px solid #bfdbfe; box-shadow: 0 4px 12px rgba(26, 115, 232, 0.08); display: none;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; padding-bottom: 0.65rem; border-bottom: 1px solid #e2e8f0; gap: 0.5rem; flex-wrap: wrap;">
+            <div id="transfer-student-card" class="card collapsible-form-card" style="background: var(--stic-surface); padding: 1.25rem; border-radius: 10px; margin-bottom: 1.25rem; border: 1px solid var(--stic-border); box-shadow: 0 4px 12px rgba(26, 115, 232, 0.08); display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--stic-border); gap: 0.5rem; flex-wrap: wrap;">
                     <div>
-                        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
-                            {{ __('messages.transfer_student_title') }}: <span id="transfer-student-name-display" style="color: #1a73e8;"></span>
+                        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--stic-text); margin: 0;">
+                            {{ __('messages.transfer_student_title') }}: <span id="transfer-student-name-display" style="color: var(--stic-primary-light);"></span>
                         </h3>
-                        <p style="font-size: 0.8rem; color: #64748b; margin: 0.2rem 0 0 0;">
+                        <p style="font-size: 0.8rem; color: var(--stic-muted); margin: 0.2rem 0 0 0;">
                             {{ __('messages.transfer_student_hint') }}
                         </p>
                     </div>
@@ -1418,7 +1461,7 @@
             <div style="overflow-x: auto; width: 100%;">
                 <table class="table" style="width: 100%; border-collapse: collapse;">
                     <thead>
-                        <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: left;">
+                        <tr style="background: var(--stic-surface-muted); border-bottom: 2px solid var(--stic-border); text-align: left;">
                             <th style="padding: 0.75rem;">{{ __('messages.students') }}</th>
                             <th style="padding: 0.75rem;">{{ __('messages.departments') }}</th>
                             <th style="padding: 0.75rem;">{{ __('messages.classes') }}</th>
@@ -1429,10 +1472,10 @@
                     <tbody>
                         @forelse ($students as $st)
                             @php $studentMeta = $recordRowMeta($st, 'student'); @endphp
-                            <tr id="row-student-{{ $st->id }}" style="border-bottom: 1px solid #e2e8f0;">
+                            <tr id="row-student-{{ $st->id }}" style="border-bottom: 1px solid var(--stic-border);">
                                 <td style="padding: 0.75rem;">
-                                    <div style="font-weight: 700; color: #1e293b;">{{ $st->name }}</div>
-                                    <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
+                                    <div style="font-weight: 700; color: var(--stic-text);">{{ $st->name }}</div>
+                                    <div style="font-size: 0.78rem; color: var(--stic-muted); margin-top: 2px;">
                                         {{ $st->email }}@if($st->phone) · {{ $st->phone }}@endif
                                     </div>
                                     @if ($studentMeta['timeFormatted'])
@@ -1442,7 +1485,7 @@
                                     @endif
                                 </td>
                                 <td style="padding: 0.75rem;">
-                                    <span class="badge" style="background: #e8f0fe; color: #1a73e8;">
+                                    <span class="badge adm-badge-blue" style="">
                                         {{ $st->department ? $st->department->code : '-' }}
                                     </span>
                                 </td>
@@ -1497,27 +1540,27 @@
     <!-- ========================================== -->
     <div id="panel-schedules" class="admin-panel hidden">
         <!-- Academic Year & Semester Status Bar -->
-        <div class="card" style="background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #1a73e8; padding: 1rem 1.25rem; border-radius: 10px; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+        <div class="card" style="background: var(--stic-surface-muted); border: 1px solid var(--stic-border); border-left: 4px solid #1a73e8; padding: 1rem 1.25rem; border-radius: 10px; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
             <div>
-                <div style="font-size: 0.78rem; font-weight: 600; color: #64748b; text-transform: uppercase;">
+                <div style="font-size: 0.78rem; font-weight: 600; color: var(--stic-muted); text-transform: uppercase;">
                     {{ __('messages.active_academic_term') }}
                 </div>
-                <div style="font-size: 1.05rem; font-weight: 700; color: #1e293b; margin-top: 0.15rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                <div style="font-size: 1.05rem; font-weight: 700; color: var(--stic-text); margin-top: 0.15rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                     <span>{{ $activeTerm ? $activeTerm->display_name : __('messages.no_active_term') }}</span>
                     @if ($activeTerm)
-                        <span class="badge" style="background: #e6f4ea; color: #137333; font-size: 0.75rem;">{{ __('messages.active_badge') }}</span>
+                        <span class="badge adm-badge-green" style=" font-size: 0.75rem;">{{ __('messages.active_badge') }}</span>
                     @endif
                 </div>
             </div>
-            <button type="button" class="btn btn-outline btn-sm toggle-create-btn" data-target="manage-terms-card" style="border-color: #1a73e8; color: #1a73e8;">
+            <button type="button" class="btn btn-outline btn-sm toggle-create-btn adm-jump-blue" data-target="manage-terms-card">
                 {{ __('messages.manage_academic_terms') }} ({{ $academicTerms->count() }})
             </button>
         </div>
 
         <!-- Collapsible Academic Year & Semester Management Card -->
-        <div id="manage-terms-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #bfdbfe; box-shadow: 0 4px 12px rgba(26, 115, 232, 0.06); {{ $errors->hasAny(['academic_year', 'semester', 'start_date', 'end_date']) ? 'display: block;' : 'display: none;' }}">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
-                <h3 style="font-size: 1.08rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
+        <div id="manage-terms-card" class="card collapsible-form-card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid var(--stic-border); box-shadow: 0 4px 12px rgba(26, 115, 232, 0.06); {{ $errors->hasAny(['academic_year', 'semester', 'start_date', 'end_date']) ? 'display: block;' : 'display: none;' }}">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--stic-border);">
+                <h3 style="font-size: 1.08rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                     {{ __('messages.academic_terms') }}
                 </h3>
                 <button type="button" class="btn btn-sm btn-secondary close-create-btn" data-target="manage-terms-card">
@@ -1525,9 +1568,9 @@
                 </button>
             </div>
 
-            <form action="{{ route('admin.academic-terms.store') }}" method="POST" style="margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid #e2e8f0;">
+            <form action="{{ route('admin.academic-terms.store') }}" method="POST" style="margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--stic-border);">
                 @csrf
-                <h4 style="font-size: 0.95rem; font-weight: 700; color: #1e293b; margin: 0 0 0.75rem 0;">
+                <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--stic-text); margin: 0 0 0.75rem 0;">
                     {{ __('messages.create_academic_term') }}
                 </h4>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 0.9rem; align-items: end;">
@@ -1563,7 +1606,7 @@
                     </div>
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem;">
-                    <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; margin: 0; font-size: 0.88rem; color: #1e293b;">
+                    <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; margin: 0; font-size: 0.88rem; color: var(--stic-text);">
                         <input type="checkbox" name="set_active" value="1" {{ old('set_active') ? 'checked' : '' }}>
                         <span>{{ __('messages.set_as_active_term') }}</span>
                     </label>
@@ -1576,7 +1619,7 @@
             <div style="overflow-x: auto; width: 100%;">
                 <table class="table" style="width: 100%; border-collapse: collapse; font-size: 0.88rem;">
                     <thead>
-                        <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: left;">
+                        <tr style="background: var(--stic-surface-muted); border-bottom: 2px solid var(--stic-border); text-align: left;">
                             <th style="padding: 0.65rem;">{{ __('messages.academic_term') }}</th>
                             <th style="padding: 0.65rem;">{{ __('messages.start_date') }} - {{ __('messages.end_date') }}</th>
                             <th style="padding: 0.65rem;">{{ __('messages.term_schedules_count') }}</th>
@@ -1586,12 +1629,12 @@
                     </thead>
                     <tbody>
                         @forelse ($academicTerms as $term)
-                            <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <tr style="border-bottom: 1px solid var(--stic-border);">
                                 <td style="padding: 0.65rem;">
-                                    <div style="font-weight: 700; color: #1e293b;">{{ $term->display_name }}</div>
-                                    <div style="font-size: 0.78rem; color: #64748b;">{{ $term->academic_year }} · {{ __('messages.semester_number', ['number' => $term->semester]) }}</div>
+                                    <div style="font-weight: 700; color: var(--stic-text);">{{ $term->display_name }}</div>
+                                    <div style="font-size: 0.78rem; color: var(--stic-muted);">{{ $term->academic_year }} · {{ __('messages.semester_number', ['number' => $term->semester]) }}</div>
                                 </td>
-                                <td style="padding: 0.65rem; color: #475569;">
+                                <td style="padding: 0.65rem; color: var(--stic-muted);">
                                     @if ($term->start_date || $term->end_date)
                                         {{ $term->start_date?->format('d/m/Y') ?? '-' }} - {{ $term->end_date?->format('d/m/Y') ?? '-' }}
                                     @else
@@ -1599,13 +1642,13 @@
                                     @endif
                                 </td>
                                 <td style="padding: 0.65rem;">
-                                    <span class="badge" style="background: #f1f5f9; color: #334155;">{{ $term->schedules_count }}</span>
+                                    <span class="badge" style="background: var(--stic-surface-muted); color: var(--stic-text);">{{ $term->schedules_count }}</span>
                                 </td>
                                 <td style="padding: 0.65rem;">
                                     @if ($term->is_active)
-                                        <span class="badge" style="background: #e6f4ea; color: #137333;">{{ __('messages.active_badge') }}</span>
+                                        <span class="badge adm-badge-green" style="">{{ __('messages.active_badge') }}</span>
                                     @else
-                                        <span class="badge" style="background: #f1f5f9; color: #64748b;">{{ __('messages.archived_term_badge') }}</span>
+                                        <span class="badge" style="background: var(--stic-surface-muted); color: var(--stic-muted);">{{ __('messages.archived_term_badge') }}</span>
                                     @endif
                                 </td>
                                 <td style="padding: 0.65rem; text-align: right; white-space: nowrap;">
@@ -1646,10 +1689,10 @@
         <!-- Section Header with Title & Primary Actions -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; flex-wrap: wrap; gap: 0.75rem;">
             <div>
-                <h2 style="font-size: 1.3rem; font-weight: 700; color: #1e293b; margin: 0;">
+                <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                     {{ __('messages.schedules') }} ({{ $schedules->total() }})
                 </h2>
-                <p style="font-size: 0.88rem; color: #64748b; margin-top: 0.2rem;">
+                <p style="font-size: 0.88rem; color: var(--stic-muted); margin-top: 0.2rem;">
                     កាលវិភាគបង្រៀនពេញមួយសប្តាហ៍ ៧ ថ្ងៃ (ច័ន្ទ ដល់ អាទិត្យ)
                 </p>
             </div>
@@ -1671,7 +1714,7 @@
         </div>
 
         <!-- Clean Filter Toolbar Row -->
-        <form action="{{ route('admin.dashboard') }}" method="GET" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 1.25rem; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+        <form action="{{ route('admin.dashboard') }}" method="GET" style="background: var(--stic-surface-muted); border: 1px solid var(--stic-border); border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 1.25rem; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
             <input type="hidden" name="tab" value="schedules">
             @if ($academicTerms->isNotEmpty())
                 <select name="schedule_term_id" class="form-control" style="flex: 1 1 240px; min-width: 0; font-size: 0.85rem;">
@@ -1707,25 +1750,25 @@
             <div style="display: inline-flex; gap: 0.4rem; flex-shrink: 0;">
                 <button type="submit" class="btn btn-secondary btn-sm">ចម្រាញ់</button>
                 @if (request()->hasAny(['schedule_term_id', 'schedule_class_id', 'schedule_day']))
-                    <a href="{{ route('admin.dashboard') }}#schedules" class="btn btn-sm" style="background: #e2e8f0; color: #475569;">កំណត់ឡើងវិញ</a>
+                    <a href="{{ route('admin.dashboard') }}#schedules" class="btn btn-sm" style="background: var(--stic-surface-muted); color: var(--stic-muted);">កំណត់ឡើងវិញ</a>
                 @endif
             </div>
         </form>
 
         <!-- Collapsible Create Schedule Form -->
-        <div id="create-schedule-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #dbeafe; box-shadow: 0 4px 12px rgba(48, 58, 152, 0.06); {{ $errors->hasAny(['class_id', 'teacher_id', 'subject', 'day_of_week', 'shift', 'start_time', 'end_time', 'room_id', 'room', 'conflict']) ? 'display: block;' : 'display: none;' }}">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
+        <div id="create-schedule-card" class="card collapsible-form-card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid var(--stic-border); box-shadow: 0 4px 12px rgba(48, 58, 152, 0.06); {{ $errors->hasAny(['class_id', 'teacher_id', 'subject', 'day_of_week', 'shift', 'start_time', 'end_time', 'room_id', 'room', 'conflict']) ? 'display: block;' : 'display: none;' }}">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--stic-border);">
                 <div>
-                    <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
+                    <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                         {{ __('messages.create') }} {{ __('messages.schedules') }}
                     </h3>
-                    <span class="badge" style="background: #e8f0fe; color: #1a73e8; font-size: 0.75rem; margin-top: 4px;">
+                    <span class="badge adm-badge-blue" style=" font-size: 0.75rem; margin-top: 4px;">
                         ម៉ាស៊ីនទប់ស្កាត់ការជាន់ម៉ោងស្វ័យប្រវត្តិ (Overlap Math Engine)
                     </span>
                 </div>
             </div>
 
-            <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 1rem;">
+            <p style="font-size: 0.82rem; color: var(--stic-muted); margin-bottom: 1rem;">
                 ការពារការជាន់គ្នាចំពោះគ្រូ ថ្នាក់ និងបន្ទប់ (Math Formula: start &lt; exist.end &amp;&amp; end &gt; exist.start) ដោយអនុញ្ញាតម៉ោងបន្តបន្ទាប់។
             </p>
 
@@ -1831,21 +1874,21 @@
                 <div class="teacher-avail-panel" id="create-teacher-avail-panel">
                     <div class="teacher-avail-header">
                         <div>
-                            <div style="font-weight: 700; font-size: 0.9rem; color: var(--stic-primary-dark);">
+                            <div style="font-weight: 700; font-size: 0.9rem; color: var(--stic-text);">
                                 {{ __('messages.teacher_availability_title') }}
                             </div>
-                            <div style="font-size: 0.77rem; color: #64748b;">
+                            <div style="font-size: 0.77rem; color: var(--stic-muted);">
                                 {{ __('messages.teacher_availability_hint') }}
                             </div>
                         </div>
-                        <span id="create-teacher-slot-badge" class="badge" style="background: #e8f0fe; color: #1a73e8; font-size: 0.76rem;"></span>
+                        <span id="create-teacher-slot-badge" class="badge adm-badge-blue" style=" font-size: 0.76rem;"></span>
                     </div>
                     <div class="teacher-avail-filters">
                         <button type="button" class="teacher-avail-filter-btn is-active" data-create-avail-filter="all">{{ __('messages.teacher_filter_all') }}</button>
                         <button type="button" class="teacher-avail-filter-btn" data-create-avail-filter="new_free">{{ __('messages.teacher_status_new_unassigned') }}</button>
                         <button type="button" class="teacher-avail-filter-btn" data-create-avail-filter="available">{{ __('messages.teacher_status_available') }}</button>
                         <button type="button" class="teacher-avail-filter-btn" data-create-avail-filter="busy">{{ __('messages.teacher_status_busy') }}</button>
-                        <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: #475569; margin: 0 0 0 auto; cursor: pointer;">
+                        <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--stic-muted); margin: 0 0 0 auto; cursor: pointer;">
                             <input type="checkbox" id="create-avail-same-dept">
                             <span>{{ __('messages.teacher_same_dept_only') }}</span>
                         </label>
@@ -1866,14 +1909,14 @@
         </div>
 
         <!-- Collapsible Edit Schedule Form -->
-        <div id="edit-schedule-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #fde68a; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08); display: none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
+        <div id="edit-schedule-card" class="card collapsible-form-card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid rgba(245, 158, 11, 0.45); box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08); display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--stic-border);">
                 <div>
                     <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
                         {{ __('messages.edit_schedule') }}
                         <span id="edit-schedule-target-label" class="edit-target-pill" style="display: none;"></span>
                     </h3>
-                    <span class="badge" style="background: #fef3c7; color: #92400e; font-size: 0.75rem; margin-top: 4px;">
+                    <span class="badge adm-badge-amber" style=" font-size: 0.75rem; margin-top: 4px;">
                         ម៉ាស៊ីនទប់ស្កាត់ការជាន់ម៉ោងស្វ័យប្រវត្តិ (Overlap Math Engine)
                     </span>
                 </div>
@@ -1981,18 +2024,18 @@
                             <div style="font-weight: 700; font-size: 0.9rem; color: #b45309;">
                                 {{ __('messages.teacher_availability_title') }}
                             </div>
-                            <div style="font-size: 0.77rem; color: #64748b;">
+                            <div style="font-size: 0.77rem; color: var(--stic-muted);">
                                 {{ __('messages.teacher_availability_hint') }}
                             </div>
                         </div>
-                        <span id="edit-teacher-slot-badge" class="badge" style="background: #fef3c7; color: #92400e; font-size: 0.76rem;"></span>
+                        <span id="edit-teacher-slot-badge" class="badge adm-badge-amber" style=" font-size: 0.76rem;"></span>
                     </div>
                     <div class="teacher-avail-filters">
                         <button type="button" class="teacher-avail-filter-btn is-active" data-edit-avail-filter="all">{{ __('messages.teacher_filter_all') }}</button>
                         <button type="button" class="teacher-avail-filter-btn" data-edit-avail-filter="new_free">{{ __('messages.teacher_status_new_unassigned') }}</button>
                         <button type="button" class="teacher-avail-filter-btn" data-edit-avail-filter="available">{{ __('messages.teacher_status_available') }}</button>
                         <button type="button" class="teacher-avail-filter-btn" data-edit-avail-filter="busy">{{ __('messages.teacher_status_busy') }}</button>
-                        <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: #475569; margin: 0 0 0 auto; cursor: pointer;">
+                        <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--stic-muted); margin: 0 0 0 auto; cursor: pointer;">
                             <input type="checkbox" id="edit-avail-same-dept">
                             <span>{{ __('messages.teacher_same_dept_only') }}</span>
                         </label>
@@ -2001,12 +2044,12 @@
                     <div id="edit-teacher-schedule-preview" class="teacher-schedule-preview" style="display: none;"></div>
                 </div>
 
-                <div style="margin-top: 0.75rem; padding: 0.75rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+                <div style="margin-top: 0.75rem; padding: 0.75rem; background: var(--stic-surface-muted); border: 1px solid var(--stic-border); border-radius: 8px;">
                     <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer; margin: 0;">
                         <input type="checkbox" name="notify_telegram" value="1" style="margin-top: 3px;">
                         <span>
-                            <strong style="font-size: 0.88rem; color: #1e293b;">{{ __('messages.notify_telegram_schedule_change') }}</strong>
-                            <span style="display: block; font-size: 0.78rem; color: #64748b;">{{ __('messages.notify_telegram_schedule_hint') }}</span>
+                            <strong style="font-size: 0.88rem; color: var(--stic-text);">{{ __('messages.notify_telegram_schedule_change') }}</strong>
+                            <span style="display: block; font-size: 0.78rem; color: var(--stic-muted);">{{ __('messages.notify_telegram_schedule_hint') }}</span>
                         </span>
                     </label>
                 </div>
@@ -2023,11 +2066,11 @@
         </div>
 
         <!-- Schedules Table (Full-Width 100%) -->
-        <div class="card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px;">
+        <div class="card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px;">
             <div style="overflow-x: auto; width: 100%;">
                 <table class="table" style="width: 100%; border-collapse: collapse;">
                     <thead>
-                        <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: left;">
+                        <tr style="background: var(--stic-surface-muted); border-bottom: 2px solid var(--stic-border); text-align: left;">
                             <th style="padding: 0.75rem;">ថ្ងៃ & ម៉ោង</th>
                             <th style="padding: 0.75rem;">{{ __('messages.classes') }}</th>
                             <th style="padding: 0.75rem;">{{ __('messages.subject') }} & {{ __('messages.teachers') }}</th>
@@ -2038,7 +2081,7 @@
                     <tbody>
                         @forelse ($schedules as $sch)
                             @php $schMeta = $recordRowMeta($sch, 'schedule'); @endphp
-                            <tr id="row-schedule-{{ $sch->id }}" class="{{ $schMeta['rowClass'] }}" @if($schMeta['isHighlighted']) data-highlighted-row="1" @endif style="border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
+                            <tr id="row-schedule-{{ $sch->id }}" class="{{ $schMeta['rowClass'] }}" @if($schMeta['isHighlighted']) data-highlighted-row="1" @endif style="border-bottom: 1px solid var(--stic-border); font-size: 0.88rem;">
                                 <td style="padding: 0.75rem; white-space: nowrap;">
                                     <strong>{{ __('messages.' . $sch->day_of_week) }}</strong>
                                     @if ($schMeta['isHighlighted'])
@@ -2048,33 +2091,33 @@
                                     @endif
                                     <div style="display: flex; align-items: center; gap: 4px; margin-top: 3px; flex-wrap: wrap;">
                                         @if($sch->start_time && $sch->end_time)
-                                            <span style="font-size: 0.76rem; background: #e8f0fe; color: #1a73e8; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 600;">
+                                            <span class="adm-badge-blue" style="font-size: 0.76rem; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: 600;">
                                                 {{ $sch->formatted_time_range }}
                                             </span>
                                         @endif
-                                        <span class="badge" style="background: #f1f5f9; color: #475569; font-size: 0.73rem; padding: 0.15rem 0.45rem;">
+                                        <span class="badge" style="background: var(--stic-surface-muted); color: var(--stic-muted); font-size: 0.73rem; padding: 0.15rem 0.45rem;">
                                             {{ __('messages.shift_' . $sch->shift) }}
                                         </span>
                                     </div>
                                 </td>
                                 <td style="padding: 0.75rem;">
-                                    <div style="font-weight: 700; color: #1e293b;">{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</div>
+                                    <div style="font-weight: 700; color: var(--stic-text);">{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</div>
                                     <div style="display: flex; align-items: center; gap: 4px; margin-top: 3px; flex-wrap: wrap;">
                                         @if ($sch->schoolClass?->department?->code)
-                                            <span class="badge" style="background: #e8f0fe; color: #1a73e8; font-size: 0.72rem; padding: 0.12rem 0.45rem;">
+                                            <span class="badge adm-badge-blue" style=" font-size: 0.72rem; padding: 0.12rem 0.45rem;">
                                                 {{ $sch->schoolClass->department->code }}
                                             </span>
                                         @endif
                                         @if ($selectedScheduleTermParam === 'all' && $sch->academicTerm)
-                                            <span class="badge" style="background: #f1f5f9; color: #475569; font-size: 0.72rem; padding: 0.12rem 0.45rem;">
+                                            <span class="badge" style="background: var(--stic-surface-muted); color: var(--stic-muted); font-size: 0.72rem; padding: 0.12rem 0.45rem;">
                                                 {{ $sch->academicTerm->display_name }}
                                             </span>
                                         @endif
                                     </div>
                                 </td>
                                 <td style="padding: 0.75rem;">
-                                    <div style="font-weight: 700; color: #1e293b;">{{ $sch->subject }}</div>
-                                    <div style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">
+                                    <div style="font-weight: 700; color: var(--stic-text);">{{ $sch->subject }}</div>
+                                    <div style="font-size: 0.8rem; color: var(--stic-muted); margin-top: 2px;">
                                         {{ $sch->teacher->name ?? '-' }}
                                     </div>
                                     @if ($schMeta['timeFormatted'])
@@ -2085,12 +2128,12 @@
                                 </td>
                                 <td style="padding: 0.75rem;">
                                     @if ($sch->roomRelation)
-                                        <div style="font-weight: 600; color: #1e293b;">{{ $sch->roomRelation->name }}</div>
+                                        <div style="font-weight: 600; color: var(--stic-text);">{{ $sch->roomRelation->name }}</div>
                                         @if ($sch->roomRelation->name_kh && $sch->roomRelation->name_kh !== $sch->roomRelation->name)
-                                            <div style="font-size: 0.76rem; color: #64748b;">{{ $sch->roomRelation->name_kh }}</div>
+                                            <div style="font-size: 0.76rem; color: var(--stic-muted);">{{ $sch->roomRelation->name_kh }}</div>
                                         @endif
                                     @else
-                                        <span style="font-weight: 600; color: #1e293b;">{{ $sch->room ?? 'N/A' }}</span>
+                                        <span style="font-weight: 600; color: var(--stic-text);">{{ $sch->room ?? 'N/A' }}</span>
                                     @endif
                                 </td>
                                 <td style="padding: 0.75rem; text-align: right; white-space: nowrap;">
@@ -2147,10 +2190,10 @@
         <!-- Section Header with Title & Add New Button -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
             <div>
-                <h2 style="font-size: 1.3rem; font-weight: 700; color: #1e293b; margin: 0;">
+                <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                     {{ __('messages.rooms') }} ({{ $rooms->count() }})
                 </h2>
-                <p style="font-size: 0.88rem; color: #64748b; margin-top: 0.2rem;">
+                <p style="font-size: 0.88rem; color: var(--stic-muted); margin-top: 0.2rem;">
                     បញ្ជីបន្ទប់រៀន បន្ទប់ពិសោធន៍ និងរោងជាងបច្ចេកទេស
                 </p>
             </div>
@@ -2161,9 +2204,9 @@
         </div>
 
         <!-- Collapsible Create Room Form -->
-        <div id="create-room-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #dbeafe; box-shadow: 0 4px 12px rgba(48, 58, 152, 0.06); {{ $errors->hasAny(['name', 'name_kh', 'building', 'floor', 'capacity', 'room_type']) ? 'display: block;' : 'display: none;' }}">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
-                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
+        <div id="create-room-card" class="card collapsible-form-card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid var(--stic-border); box-shadow: 0 4px 12px rgba(48, 58, 152, 0.06); {{ $errors->hasAny(['name', 'name_kh', 'building', 'floor', 'capacity', 'room_type']) ? 'display: block;' : 'display: none;' }}">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--stic-border);">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                     {{ __('messages.create') }} {{ __('messages.rooms') }}
                 </h3>
             </div>
@@ -2228,8 +2271,8 @@
         </div>
 
         <!-- Collapsible Edit Room Form -->
-        <div id="edit-room-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #fde68a; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08); display: none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
+        <div id="edit-room-card" class="card collapsible-form-card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid rgba(245, 158, 11, 0.45); box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08); display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--stic-border);">
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
                     {{ __('messages.edit_room') }}
                     <span id="edit-room-target-label" class="edit-target-pill" style="display: none;"></span>
@@ -2290,11 +2333,11 @@
         </div>
 
         <!-- Rooms Table (Full-Width 100%) -->
-        <div class="card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px;">
+        <div class="card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px;">
             <div style="overflow-x: auto; width: 100%;">
                 <table class="table" style="width: 100%; border-collapse: collapse;">
                     <thead>
-                        <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: left;">
+                        <tr style="background: var(--stic-surface-muted); border-bottom: 2px solid var(--stic-border); text-align: left;">
                             <th style="padding: 0.75rem;">{{ __('messages.rooms') }}</th>
                             <th style="padding: 0.75rem;">{{ __('messages.building') }} & ជាន់</th>
                             <th style="padding: 0.75rem;">{{ __('messages.room_type') }}</th>
@@ -2306,7 +2349,7 @@
                     <tbody>
                         @forelse ($rooms as $r)
                             @php $roomMeta = $recordRowMeta($r, 'room'); @endphp
-                            <tr id="row-room-{{ $r->id }}" class="{{ $roomMeta['rowClass'] }}" @if($roomMeta['isHighlighted']) data-highlighted-row="1" @endif style="border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
+                            <tr id="row-room-{{ $r->id }}" class="{{ $roomMeta['rowClass'] }}" @if($roomMeta['isHighlighted']) data-highlighted-row="1" @endif style="border-bottom: 1px solid var(--stic-border); font-size: 0.88rem;">
                                 <td style="padding: 0.75rem;">
                                     <div>
                                         <strong>{{ $r->name }}</strong>
@@ -2317,7 +2360,7 @@
                                         @endif
                                     </div>
                                     @if($r->name_kh && $r->name_kh !== $r->name)
-                                        <div style="font-size: 0.78rem; color: #64748b;">{{ $r->name_kh }}</div>
+                                        <div style="font-size: 0.78rem; color: var(--stic-muted);">{{ $r->name_kh }}</div>
                                     @endif
                                     @if ($roomMeta['timeFormatted'])
                                         <div class="row-timestamp-meta {{ $roomMeta['isEdited'] ? 'is-edited' : 'is-created' }}">
@@ -2329,7 +2372,7 @@
                                     {{ $r->building ?? '-' }} (ជាន់ {{ $r->floor ?? '-' }})
                                 </td>
                                 <td style="padding: 0.75rem;">
-                                    <span class="badge" style="background: #e8f0fe; color: #1a73e8; font-size: 0.78rem;">
+                                    <span class="badge adm-badge-blue" style=" font-size: 0.78rem;">
                                         {{ ucfirst($r->room_type) }}
                                     </span>
                                 </td>
@@ -2337,7 +2380,7 @@
                                     {{ $r->capacity }} នាក់
                                 </td>
                                 <td style="padding: 0.75rem;">
-                                    <span class="badge" style="background: #f1f5f9; color: #475569;">
+                                    <span class="badge" style="background: var(--stic-surface-muted); color: var(--stic-muted);">
                                         {{ $r->schedules_count }} {{ __('messages.schedule_slots_unit') }}
                                     </span>
                                 </td>
@@ -2385,10 +2428,10 @@
         <!-- Section Header with Title & Add New Button -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
             <div>
-                <h2 style="font-size: 1.3rem; font-weight: 700; color: #1e293b; margin: 0;">
+                <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                     {{ __('messages.official_announcements') }} ({{ $allAnnouncements->total() }})
                 </h2>
-                <p style="font-size: 0.88rem; color: #64748b; margin-top: 0.2rem;">
+                <p style="font-size: 0.88rem; color: var(--stic-muted); margin-top: 0.2rem;">
                     ផ្សាយសេចក្តីជូនដំណឹងផ្លូវការ ជាមួយប្រព័ន្ធបន្លឺសំឡេង និងផ្ញើ Alert ទៅកាន់ Browser និងទូរស័ព្ទដៃ
                 </p>
             </div>
@@ -2400,18 +2443,18 @@
 
         <!-- Quick Share Banner shown immediately after publishing/updating an announcement -->
         @if (is_array($quickShareAnnouncement) && !empty($quickShareAnnouncement['text']))
-            <div id="quick-share-announcement-card" class="card" style="background: #f0f9ff; padding: 1.15rem 1.35rem; border-radius: 10px; margin-bottom: 1.25rem; border: 1px solid #7dd3fc; border-left: 4px solid #0284c7; max-width: 100%;">
+            <div id="quick-share-announcement-card" class="card p2-quick-share" style="padding: 1.15rem 1.35rem; border-radius: 10px; margin-bottom: 1.25rem; border-left: 4px solid #0284c7; max-width: 100%;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.65rem;">
                     <div style="min-width: 0;">
-                        <div style="font-size: 0.95rem; font-weight: 700; color: #0c4a6e;">
+                        <div class="p2-quick-share-title">
                             {{ __('messages.quick_share_telegram_title') }}
                             @if (!empty($quickShareAnnouncement['audience']))
-                                <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 0.75rem; margin-left: 6px;">
+                                <span class="badge p2-quick-share-badge" style="font-size: 0.75rem; margin-left: 6px;">
                                     {{ $quickShareAnnouncement['audience'] }}
                                 </span>
                             @endif
                         </div>
-                        <p style="font-size: 0.8rem; color: #0369a1; margin: 0.2rem 0 0 0;">
+                        <p class="p2-quick-share-hint">
                             {{ __('messages.quick_share_telegram_hint') }}
                         </p>
                     </div>
@@ -2424,18 +2467,18 @@
                         </button>
                     </div>
                 </div>
-                <pre style="margin: 0; padding: 0.7rem 0.85rem; background: #ffffff; border: 1px solid #bae6fd; border-radius: 8px; font-family: inherit; font-size: 0.8rem; color: #334155; max-height: 120px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;">{{ $quickShareAnnouncement['text'] }}</pre>
+                <pre class="p2-quick-share-pre">{{ $quickShareAnnouncement['text'] }}</pre>
             </div>
         @endif
 
         <!-- Collapsible Create Announcement Form -->
-        <div id="create-announcement-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #dbeafe; box-shadow: 0 4px 12px rgba(48, 58, 152, 0.06); {{ $errors->hasAny(['title', 'content', 'target_type', 'target_id']) ? 'display: block;' : 'display: none;' }}">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
+        <div id="create-announcement-card" class="card collapsible-form-card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid var(--stic-border); box-shadow: 0 4px 12px rgba(48, 58, 152, 0.06); {{ $errors->hasAny(['title', 'content', 'target_type', 'target_id']) ? 'display: block;' : 'display: none;' }}">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--stic-border);">
                 <div>
-                    <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--stic-primary-dark); margin: 0;">
+                    <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                         ផ្សាយសេចក្តីជូនដំណឹងថ្មី (Publish Announcement)
                     </h3>
-                    <p style="font-size: 0.82rem; color: #64748b; margin: 0.2rem 0 0 0;">
+                    <p style="font-size: 0.82rem; color: var(--stic-muted); margin: 0.2rem 0 0 0;">
                         រាល់ដំណឹងដែលបានផ្សាយ នឹងបន្លឺសំឡេងរោទិ៍ និងលោតផ្ទាំង Alert លើ Browser កុំព្យូទ័រ និងទូរស័ព្ទដៃសិស្ស/គ្រូ
                     </p>
                 </div>
@@ -2488,16 +2531,16 @@
                 </div>
 
                 <!-- Multi-Channel Alerts Notification Options -->
-                <div style="background: #f8fafc; padding: 1rem; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 1rem;">
-                    <h4 style="font-size: 0.92rem; font-weight: 700; color: #1e293b; margin: 0 0 0.5rem 0;">
+                <div style="background: var(--stic-surface-muted); padding: 1rem; border-radius: 8px; border: 1px solid var(--stic-border); margin-top: 1rem;">
+                    <h4 style="font-size: 0.92rem; font-weight: 700; color: var(--stic-text); margin: 0 0 0.5rem 0;">
                         ជម្រើសនៃការបញ្ជូន Alerts ទៅកាន់អ្នកប្រើប្រាស់ (Alert Delivery Channels)
                     </h4>
                     <div style="display: flex; flex-direction: column; gap: 0.5rem;">
                         <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer;">
                             <input type="checkbox" name="send_telegram" value="1" checked style="margin-top: 3px;">
                             <div>
-                                <strong style="font-size: 0.88rem; color: #1e293b;">ផ្ញើការជូនដំណឹងបន្ទាន់ទៅកាន់ទូរស័ព្ទដៃតាម Telegram (Phone Alert)</strong>
-                                <p style="font-size: 0.78rem; color: #64748b; margin: 0;">
+                                <strong style="font-size: 0.88rem; color: var(--stic-text);">ផ្ញើការជូនដំណឹងបន្ទាន់ទៅកាន់ទូរស័ព្ទដៃតាម Telegram (Phone Alert)</strong>
+                                <p style="font-size: 0.78rem; color: var(--stic-muted); margin: 0;">
                                     ប្រព័ន្ធនឹងបញ្ជូនដំណឹងនេះភ្លាមៗទៅកាន់ Telegram Channel/Group ផ្លូវការរបស់វិទ្យាស្ថាន ដែលនឹងបន្លឺសំឡេងរោទិ៍ Push Notification ផ្ទាល់លើទូរស័ព្ទដៃ។
                                 </p>
                             </div>
@@ -2505,8 +2548,8 @@
                         <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer;">
                             <input type="checkbox" name="send_browser_alert" value="1" checked style="margin-top: 3px;">
                             <div>
-                                <strong style="font-size: 0.88rem; color: #1e293b;">បញ្ជូនការជូនដំណឹងលើ Browser & Computer (Web Notification Alert)</strong>
-                                <p style="font-size: 0.78rem; color: #64748b; margin: 0;">
+                                <strong style="font-size: 0.88rem; color: var(--stic-text);">បញ្ជូនការជូនដំណឹងលើ Browser & Computer (Web Notification Alert)</strong>
+                                <p style="font-size: 0.78rem; color: var(--stic-muted); margin: 0;">
                                     បន្លឺសំឡេង Harmonic Chime និងលោតផ្ទាំង Notification Alert លើ Browser របស់សិស្ស និងគ្រូដែលកំពុងបើកប្រព័ន្ធ STIC Info។
                                 </p>
                             </div>
@@ -2536,8 +2579,8 @@
         </div>
 
         <!-- Collapsible Edit Announcement Form -->
-        <div id="edit-announcement-card" class="card collapsible-form-card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #fde68a; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08); display: none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0;">
+        <div id="edit-announcement-card" class="card collapsible-form-card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid rgba(245, 158, 11, 0.45); box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08); display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--stic-border);">
                 <h3 style="font-size: 1.1rem; font-weight: 700; color: #b45309; margin: 0;">
                     {{ __('messages.edit_announcement') }}
                     <span id="edit-ann-target-label" class="edit-target-pill" style="display: none;"></span>
@@ -2588,12 +2631,12 @@
                     <textarea id="edit_ann_content" name="content" class="form-control" rows="4" required></textarea>
                 </div>
 
-                <div style="margin-top: 0.75rem; padding: 0.75rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+                <div style="margin-top: 0.75rem; padding: 0.75rem; background: var(--stic-surface-muted); border: 1px solid var(--stic-border); border-radius: 8px;">
                     <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer; margin: 0;">
                         <input type="checkbox" id="edit_ann_send_telegram" name="send_telegram" value="1" style="margin-top: 3px;">
                         <span>
-                            <strong style="font-size: 0.88rem; color: #1e293b;">{{ __('messages.resend_telegram_announcement') }}</strong>
-                            <span style="display: block; font-size: 0.78rem; color: #64748b;">{{ __('messages.resend_telegram_announcement_hint') }}</span>
+                            <strong style="font-size: 0.88rem; color: var(--stic-text);">{{ __('messages.resend_telegram_announcement') }}</strong>
+                            <span style="display: block; font-size: 0.78rem; color: var(--stic-muted);">{{ __('messages.resend_telegram_announcement_hint') }}</span>
                         </span>
                     </label>
                 </div>
@@ -2610,11 +2653,11 @@
         </div>
 
         <!-- Announcements Table (Full-Width 100%) -->
-        <div class="card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px;">
+        <div class="card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px;">
             <div style="overflow-x: auto; width: 100%;">
                 <table class="table" style="width: 100%; border-collapse: collapse;">
                     <thead>
-                        <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: left;">
+                        <tr style="background: var(--stic-surface-muted); border-bottom: 2px solid var(--stic-border); text-align: left;">
                             <th style="padding: 0.75rem;">ចំណងជើងដំណឹង</th>
                             <th style="padding: 0.75rem;">ទស្សនិកជនគោលដៅ</th>
                             <th style="padding: 0.75rem;">ផ្សាយដោយ</th>
@@ -2644,9 +2687,9 @@
                                     . "--------------------\n"
                                     . "ផ្សាយដោយ៖ " . ($ann->author ? $ann->author->name : 'Admin STIC') . ($annTimeStr !== '' ? " · {$annTimeStr}" : '');
                             @endphp
-                            <tr id="row-announcement-{{ $ann->id }}" class="{{ $annMeta['rowClass'] }}" @if($annMeta['isHighlighted']) data-highlighted-row="1" @endif style="border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
+                            <tr id="row-announcement-{{ $ann->id }}" class="{{ $annMeta['rowClass'] }}" @if($annMeta['isHighlighted']) data-highlighted-row="1" @endif style="border-bottom: 1px solid var(--stic-border); font-size: 0.88rem;">
                                 <td style="padding: 0.75rem; max-width: 320px;">
-                                    <div style="font-weight: 700; color: #1e293b;">
+                                    <div style="font-weight: 700; color: var(--stic-text);">
                                         {{ $ann->title }}
                                         @if ($annMeta['isHighlighted'])
                                             <span class="badge {{ $annMeta['hlAction'] === 'created' ? 'badge-just-created' : 'badge-just-updated' }}">
@@ -2654,12 +2697,12 @@
                                             </span>
                                         @endif
                                     </div>
-                                    <div style="font-size: 0.8rem; color: #64748b; margin-top: 2px; line-height: 1.4;">
+                                    <div style="font-size: 0.8rem; color: var(--stic-muted); margin-top: 2px; line-height: 1.4;">
                                         {{ Str::limit(strip_tags($ann->content), 90) }}
                                     </div>
                                 </td>
                                 <td style="padding: 0.75rem;">
-                                    <span class="badge" style="background: #e8f0fe; color: #1a73e8;">
+                                    <span class="badge adm-badge-blue" style="">
                                         {{ ucfirst($ann->target_type) }}
                                     </span>
                                 </td>
@@ -2668,11 +2711,11 @@
                                 </td>
                                 <td style="padding: 0.75rem;">
                                     @if ($ann->is_telegram_sent)
-                                        <span class="badge" style="background: #e8f5ee; color: #21865b;">
+                                        <span class="badge adm-badge-green" style="">
                                             ផ្ញើជោគជ័យ
                                         </span>
                                     @else
-                                        <span class="badge" style="background: #f1f5f9; color: #64748b;">
+                                        <span class="badge" style="background: var(--stic-surface-muted); color: var(--stic-muted);">
                                             មិនទាន់ផ្ញើ/ធម្មតា
                                         </span>
                                     @endif
@@ -2693,7 +2736,7 @@
                                     <button
                                         type="button"
                                         class="btn btn-sm copy-ann-btn"
-                                        style="background: #e2e8f0; color: #1e293b; border-radius: 4px; padding: 0.3rem 0.6rem; font-size: 0.78rem; margin-right: 4px;"
+                                        style="background: var(--stic-surface-muted); color: var(--stic-text); border-radius: 4px; padding: 0.3rem 0.6rem; font-size: 0.78rem; margin-right: 4px;"
                                         data-share-text="{{ $annShareText }}"
                                     >
                                         {{ __('messages.copy_message') }}
@@ -2748,17 +2791,17 @@
     <!-- TAB 10: AUDIT LOGS TRAIL                   -->
     <!-- ========================================== -->
     <div id="panel-audit-logs" class="admin-panel hidden">
-        <div class="card" style="background: #ffffff; padding: 1.5rem; border-radius: 10px;">
+        <div class="card" style="background: var(--stic-surface); padding: 1.5rem; border-radius: 10px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
                 <div>
-                    <h2 style="font-size: 1.25rem; font-weight: 700; color: #1e293b; margin: 0;">
+                    <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--stic-text); margin: 0;">
                         កំណត់ត្រាសវនកម្មប្រព័ន្ធ (Immutable Audit Logs Trail)
                     </h2>
-                    <p style="font-size: 0.88rem; color: #64748b; margin-top: 0.2rem;">
+                    <p style="font-size: 0.88rem; color: var(--stic-muted); margin-top: 0.2rem;">
                         កត់ត្រារាល់សកម្មភាពរដ្ឋបាលសំខាន់ៗ រក្សាទុកអចិន្ត្រៃយ៍ គ្មាន Soft Delete គ្មាន Update
                     </p>
                 </div>
-                <span class="badge" style="background: #e2e8f0; color: #475569; font-size: 0.82rem;">
+                <span class="badge" style="background: var(--stic-surface-muted); color: var(--stic-muted); font-size: 0.82rem;">
                     {{ $auditLogs->total() }} កំណត់ត្រាសរុប
                 </span>
             </div>
@@ -2766,7 +2809,7 @@
             <div style="overflow-x: auto; width: 100%;">
                 <table class="table" style="width: 100%; border-collapse: collapse;">
                     <thead>
-                        <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: left;">
+                        <tr style="background: var(--stic-surface-muted); border-bottom: 2px solid var(--stic-border); text-align: left;">
                             <th style="padding: 0.75rem;">កាលបរិច្ឆេទ (Phnom Penh)</th>
                             <th style="padding: 0.75rem;">Action Event</th>
                             <th style="padding: 0.75rem;">អ្នកធ្វើសកម្មភាព (Actor)</th>
@@ -2776,22 +2819,22 @@
                     </thead>
                     <tbody>
                         @forelse ($auditLogs as $log)
-                            <tr style="border-bottom: 1px solid #e2e8f0; font-size: 0.88rem;">
-                                <td style="padding: 0.75rem; white-space: nowrap; color: #64748b;">
+                            <tr style="border-bottom: 1px solid var(--stic-border); font-size: 0.88rem;">
+                                <td style="padding: 0.75rem; white-space: nowrap; color: var(--stic-muted);">
                                     {{ $log->created_at->timezone('Asia/Phnom_Penh')->format('d/m/Y g:i:s A') }}
                                 </td>
                                 <td style="padding: 0.75rem;">
-                                    <span class="badge" style="background: #f1f5f9; color: #0f172a; font-family: monospace; font-size: 0.8rem;">
+                                    <span class="badge" style="background: var(--stic-surface-muted); color: var(--stic-text); font-family: monospace; font-size: 0.8rem;">
                                         {{ $log->action }}
                                     </span>
                                 </td>
                                 <td style="padding: 0.75rem; font-weight: 600;">
                                     {{ $log->user ? $log->user->name : 'System/Guest' }}
                                 </td>
-                                <td style="padding: 0.75rem; font-family: monospace; font-size: 0.82rem; color: #64748b;">
+                                <td style="padding: 0.75rem; font-family: monospace; font-size: 0.82rem; color: var(--stic-muted);">
                                     {{ $log->ip_address ?? '-' }}
                                 </td>
-                                <td style="padding: 0.75rem; font-size: 0.82rem; color: #334155;">
+                                <td style="padding: 0.75rem; font-size: 0.82rem; color: var(--stic-text);">
                                     @if ($log->details)
                                         <code>{{ json_encode($log->details, JSON_UNESCAPED_UNICODE) }}</code>
                                     @else
@@ -3044,9 +3087,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const conflictSet = new Set(found.conflicts.map(function (c) { return c.id; }));
 
-            let html = `<div style="font-weight: 700; color: #1e293b; margin-bottom: 0.45rem;">${escHtml(availTexts.weeklyTitle)}: <span style="color: #1a73e8;">${escHtml(found.teacher.name)}</span></div>`;
+            let html = `<div style="font-weight: 700; color: var(--stic-text); margin-bottom: 0.45rem;">${escHtml(availTexts.weeklyTitle)}: <span style="color: var(--stic-primary-light);">${escHtml(found.teacher.name)}</span></div>`;
             if (sortedSlots.length === 0) {
-                html += `<div style="color: #065f46; font-weight: 600;">${escHtml(availTexts.noSchedulesYet)}</div>`;
+                html += `<div class="teacher-chip-status is-new" style="font-size: 0.8rem;">${escHtml(availTexts.noSchedulesYet)}</div>`;
             } else {
                 html += '<div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">';
                 sortedSlots.forEach(function (s) {
@@ -3111,7 +3154,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const selectedTeacherId = String(teacherEl.value || '');
             if (filtered.length === 0) {
-                listEl.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 0.75rem; color: #64748b; font-size: 0.82rem;">${escHtml(availTexts.noMatching)}</div>`;
+                listEl.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 0.75rem; color: var(--stic-muted); font-size: 0.82rem;">${escHtml(availTexts.noMatching)}</div>`;
             } else {
                 listEl.innerHTML = filtered.map(function (item) {
                     const t = item.teacher;
@@ -3120,25 +3163,25 @@ document.addEventListener('DOMContentLoaded', function () {
                         : (item.status === 'busy' ? 'teacher-chip--busy' : 'teacher-chip--available');
                     const isSelected = selectedTeacherId === String(t.id) ? 'is-selected' : '';
                     const deptBadge = t.dept_code
-                        ? `<span class="badge" style="background: #e8f0fe; color: #1a73e8; font-size: 0.68rem; padding: 0.1rem 0.4rem;">${escHtml(t.dept_code)}</span>`
+                        ? `<span class="badge adm-badge-blue" style="font-size: 0.68rem; padding: 0.1rem 0.4rem;">${escHtml(t.dept_code)}</span>`
                         : '';
 
                     let statusLine = '';
                     if (item.status === 'new_free') {
-                        statusLine = `<div style="font-size: 0.72rem; color: #065f46; font-weight: 600; margin-top: 3px;">${escHtml(availTexts.newLabel)}${t.created_at ? ' · ' + escHtml(t.created_at) : ''}</div>`;
+                        statusLine = `<div class="teacher-chip-status is-new">${escHtml(availTexts.newLabel)}${t.created_at ? ' · ' + escHtml(t.created_at) : ''}</div>`;
                     } else if (item.status === 'busy') {
                         const firstConf = item.conflicts[0];
-                        statusLine = `<div style="font-size: 0.72rem; color: #b91c1c; font-weight: 600; margin-top: 3px;">${escHtml(formatSlotTime(firstConf))} · ${escHtml(firstConf.class_name)}</div>`;
+                        statusLine = `<div class="teacher-chip-status is-busy">${escHtml(formatSlotTime(firstConf))} · ${escHtml(firstConf.class_name)}</div>`;
                     } else {
                         const sameDayNote = item.sameDayOther.length > 0
                             ? ` · ${escHtml(availTexts.otherSameDay)}: ${item.sameDayOther.map(function (s) { return escHtml(formatSlotTime(s)); }).join(', ')}`
                             : '';
-                        statusLine = `<div style="font-size: 0.72rem; color: #1e40af; font-weight: 600; margin-top: 3px;">${escHtml(availTexts.availLabel)} (${item.slots.length})${sameDayNote}</div>`;
+                        statusLine = `<div class="teacher-chip-status is-avail">${escHtml(availTexts.availLabel)} (${item.slots.length})${sameDayNote}</div>`;
                     }
 
                     return `<button type="button" class="teacher-chip ${chipModifier} ${isSelected}" data-pick-teacher-id="${t.id}">
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px;">
-                            <span style="font-weight: 700; font-size: 0.83rem; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escHtml(t.name)}</span>
+                            <span style="font-weight: 700; font-size: 0.83rem; color: var(--stic-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escHtml(t.name)}</span>
                             ${deptBadge}
                         </div>
                         ${statusLine}

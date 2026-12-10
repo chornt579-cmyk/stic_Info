@@ -990,11 +990,14 @@ class StudentPromotionAndAcademicTermsTest extends TestCase
 
     public function test_day_night_theme_switcher_renders_across_student_teacher_admin_and_public_views(): void
     {
+        $guestLoginResponse = $this->get(route('login'));
+        $adminResponse = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+
         $routes = [
-            $this->get(route('login')),
+            $guestLoginResponse,
             $this->actingAs($this->student1)->get(route('student.dashboard')),
             $this->actingAs($this->teacher)->get(route('teacher.dashboard')),
-            $this->actingAs($this->admin)->get(route('admin.dashboard')),
+            $adminResponse,
         ];
 
         foreach ($routes as $response) {
@@ -1003,5 +1006,9 @@ class StudentPromotionAndAcademicTermsTest extends TestCase
             $response->assertSee('data-theme-toggle', false);
             $response->assertSee('id="stic-theme-color"', false);
         }
+
+        // Guard against hardcoded white card backgrounds that break Dark Mode readability
+        $adminResponse->assertDontSee('style="background: #ffffff', false);
+        $adminResponse->assertSee('adm-jump-blue', false);
     }
 }
