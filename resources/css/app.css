@@ -4483,6 +4483,11 @@ html[data-theme="dark"] .stat-value {
     color: rgba(255, 255, 255, 0.72);
 }
 
+.hero-emblem-kicker,
+html[data-theme="dark"] .hero-emblem-kicker {
+    color: #ffffff;
+}
+
 .btn-hero-primary {
     background: #f3d47f;
     border-color: #f3d47f;
