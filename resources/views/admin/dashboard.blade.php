@@ -1530,7 +1530,7 @@
                 <h4 style="font-size: 0.95rem; font-weight: 700; color: #1e293b; margin: 0 0 0.75rem 0;">
                     {{ __('messages.create_academic_term') }}
                 </h4>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 0.9rem; align-items: end;">
                     <div class="form-group">
                         <label for="term_academic_year" class="form-label">{{ __('messages.academic_year') }} *</label>
                         <input type="text" id="term_academic_year" name="academic_year" class="form-control" required maxlength="20" placeholder="{{ __('messages.academic_year_placeholder') }}" value="{{ old('academic_year') }}">
@@ -1547,6 +1547,8 @@
                         <label for="term_name" class="form-label">{{ __('messages.term_name') }}</label>
                         <input type="text" id="term_name" name="name" class="form-control" maxlength="100" placeholder="2025-2026 — Semester 1" value="{{ old('name') }}">
                     </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 0.9rem; align-items: end; margin-top: 0.75rem;">
                     <div class="form-group">
                         <label for="term_name_kh" class="form-label">{{ __('messages.term_name_kh') }}</label>
                         <input type="text" id="term_name_kh" name="name_kh" class="form-control" maxlength="100" placeholder="ឆ្នាំសិក្សា 2025-2026 — ឆមាសទី ១" value="{{ old('name_kh') }}">
@@ -3678,6 +3680,39 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!draft) return;
             openTelegramAppWithText(draft);
         });
+    }
+
+    const termYearEl = document.getElementById('term_academic_year');
+    const termSemEl = document.getElementById('term_semester');
+    const termNameEl = document.getElementById('term_name');
+    const termNameKhEl = document.getElementById('term_name_kh');
+    if (termYearEl && termSemEl && termNameEl && termNameKhEl) {
+        let lastAutoTermEn = '';
+        let lastAutoTermKh = '';
+        const khSemNums = { '1': '១', '2': '២', '3': '៣' };
+
+        const updateTermLabels = function () {
+            const yr = termYearEl.value.trim();
+            const sem = String(termSemEl.value || '1');
+            if (!yr) return;
+
+            const autoEn = sem === '3'
+                ? `${yr} — Summer Semester`
+                : `${yr} — Semester ${sem}`;
+            const autoKh = `ឆ្នាំសិក្សា ${yr} — ឆមាសទី ${khSemNums[sem] || sem}`;
+
+            if (termNameEl.value.trim() === '' || termNameEl.value === lastAutoTermEn) {
+                termNameEl.value = autoEn;
+            }
+            if (termNameKhEl.value.trim() === '' || termNameKhEl.value === lastAutoTermKh) {
+                termNameKhEl.value = autoKh;
+            }
+            lastAutoTermEn = autoEn;
+            lastAutoTermKh = autoKh;
+        };
+
+        termYearEl.addEventListener('input', updateTermLabels);
+        termSemEl.addEventListener('change', updateTermLabels);
     }
 
     setTimeout(function () {
