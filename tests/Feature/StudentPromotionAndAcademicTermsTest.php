@@ -990,10 +990,12 @@ class StudentPromotionAndAcademicTermsTest extends TestCase
 
     public function test_day_night_theme_switcher_renders_across_student_teacher_admin_and_public_views(): void
     {
+        $publicHomeResponse = $this->get(route('home'));
         $guestLoginResponse = $this->get(route('login'));
         $adminResponse = $this->actingAs($this->admin)->get(route('admin.dashboard'));
 
         $routes = [
+            $publicHomeResponse,
             $guestLoginResponse,
             $this->actingAs($this->student1)->get(route('student.dashboard')),
             $this->actingAs($this->teacher)->get(route('teacher.dashboard')),
