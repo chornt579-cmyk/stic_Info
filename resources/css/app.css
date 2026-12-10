@@ -4399,6 +4399,389 @@ html[data-theme="dark"] nav[role="navigation"] .inline-flex.rounded-md > a {
     border-color: var(--stic-border) !important;
 }
 
+/* ========================================================================== */
+/* STIC UX refinement: calmer hierarchy, clearer actions, and responsive space */
+/* ========================================================================== */
+:root {
+    --stic-background: #f4f6fb;
+    --stic-surface-muted: #f7f8fc;
+    --stic-border: #e1e6f0;
+    --stic-primary: #27378f;
+    --stic-primary-dark: #19245e;
+}
+
+.public-header {
+    background: color-mix(in srgb, var(--stic-surface) 94%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.public-header-container {
+    min-height: 76px;
+}
+
+.public-brand-title,
+.portal-brand-name,
+.sidebar-brand-text .brand-title {
+    letter-spacing: -0.025em;
+}
+
+.home-hero {
+    background:
+        radial-gradient(ellipse 46% 80% at 83% 48%, rgba(78, 96, 191, 0.42), transparent 72%),
+        linear-gradient(120deg, #111a43 0%, #1d2c68 62%, #293c86 100%);
+    border-bottom: 0;
+    color: #fff;
+    padding-top: clamp(3.5rem, 7vw, 6.5rem);
+    padding-bottom: clamp(3.5rem, 7vw, 6.5rem);
+}
+
+.home-hero::before {
+    height: 3px;
+    opacity: 0.9;
+}
+
+.hero-title,
+html[data-theme="dark"] .hero-title {
+    color: #fff;
+    font-size: clamp(2rem, 4vw, 3.35rem);
+    line-height: 1.32;
+    max-width: 760px;
+}
+
+.hero-kicker-badge {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #f7df9a;
+}
+
+.hero-subtitle,
+html[data-theme="dark"] .hero-subtitle {
+    color: #f3d47f;
+}
+
+.hero-desc,
+html[data-theme="dark"] .hero-desc {
+    color: rgba(255, 255, 255, 0.82);
+    max-width: 650px;
+}
+
+.hero-stats-strip {
+    border-top-color: rgba(255, 255, 255, 0.2);
+}
+
+.stat-value,
+html[data-theme="dark"] .stat-value {
+    color: #fff;
+}
+
+.stat-label {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.btn-hero-primary {
+    background: #f3d47f;
+    border-color: #f3d47f;
+    color: #1d2c68;
+    box-shadow: 0 8px 22px rgba(4, 10, 34, 0.22);
+}
+
+.btn-hero-primary:hover {
+    background: #ffe7a0;
+    border-color: #ffe7a0;
+    color: #17214e;
+}
+
+.btn-hero-secondary,
+html[data-theme="dark"] .btn-hero-secondary {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #fff;
+}
+
+.btn-hero-secondary:hover,
+html[data-theme="dark"] .btn-hero-secondary:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: #fff;
+    color: #fff;
+}
+
+.home-section,
+.home-section-alt {
+    padding-top: clamp(3rem, 6vw, 5.25rem);
+    padding-bottom: clamp(3rem, 6vw, 5.25rem);
+}
+
+.section-header {
+    max-width: 760px;
+    margin-bottom: 2.25rem;
+}
+
+.section-title {
+    font-size: clamp(1.55rem, 2.7vw, 2.15rem);
+    line-height: 1.4;
+}
+
+.dept-card,
+.announcement-card,
+.about-card,
+.p2-surface,
+.card {
+    border-color: var(--stic-border);
+    box-shadow: 0 3px 14px rgba(30, 43, 88, 0.045);
+}
+
+.dept-card,
+.announcement-card,
+.about-card,
+.p2-surface {
+    border-radius: 16px;
+}
+
+.dept-card:hover,
+.announcement-card:hover,
+.about-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(30, 43, 88, 0.09);
+}
+
+.app-sidebar {
+    background: linear-gradient(180deg, #182458 0%, #24357e 100%);
+    box-shadow: 4px 0 24px rgba(24, 36, 88, 0.1);
+}
+
+.sidebar-nav {
+    padding: 0.75rem 0.75rem 1rem;
+}
+
+.sidebar-link {
+    min-height: 42px;
+    border-radius: 10px;
+    margin: 2px 0;
+}
+
+.sidebar-link.active {
+    background: rgba(255, 255, 255, 0.16);
+    box-shadow: inset 3px 0 #f3d47f;
+}
+
+.app-topbar {
+    border-bottom-color: var(--stic-border);
+    box-shadow: 0 2px 12px rgba(30, 43, 88, 0.035);
+}
+
+.app-content {
+    padding: 1.6rem clamp(1rem, 2.5vw, 2.25rem) 2.5rem;
+}
+
+#admin-tabs-nav {
+    gap: 0.35rem !important;
+    padding: 0.35rem !important;
+    border: 1px solid var(--stic-border) !important;
+    border-radius: 14px;
+    background: var(--stic-surface);
+    scrollbar-width: thin;
+}
+
+#admin-tabs-nav .admin-tab-btn {
+    min-height: 42px;
+    border: 0;
+    border-radius: 10px;
+    padding: 0.55rem 0.85rem;
+    white-space: nowrap;
+}
+
+#admin-tabs-nav .admin-tab-btn.tab-active {
+    background: var(--stic-primary-soft);
+    color: var(--stic-primary-dark);
+}
+
+#panel-overview > div[style*="grid-template-columns"] > .card {
+    border: 1px solid var(--stic-border) !important;
+    border-left: 3px solid var(--stic-primary) !important;
+    border-radius: 14px !important;
+    padding: 1rem 1.1rem !important;
+    transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+#panel-overview > div[style*="grid-template-columns"] > .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(30, 43, 88, 0.09);
+}
+
+.card {
+    border-radius: 14px;
+}
+
+.table th {
+    background: var(--stic-surface-muted);
+    color: var(--stic-muted);
+    font-size: 0.76rem;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+}
+
+.table td,
+.table th {
+    padding: 0.78rem 0.85rem;
+}
+
+.portal-topbar {
+    box-shadow: 0 2px 14px rgba(30, 43, 88, 0.06);
+}
+
+.portal-main:not(.portal-main-full) {
+    max-width: 1320px;
+    padding-top: calc(var(--topbar-height) + 1.75rem);
+}
+
+.portal-hero {
+    border-radius: 18px;
+    padding: clamp(1.2rem, 2.8vw, 2rem);
+    background:
+        radial-gradient(ellipse at 92% 12%, rgba(255, 255, 255, 0.13), transparent 42%),
+        linear-gradient(120deg, #19265f 0%, #293d92 100%);
+}
+
+.portal-hero.is-teacher {
+    background:
+        radial-gradient(ellipse at 92% 12%, rgba(243, 212, 127, 0.15), transparent 42%),
+        linear-gradient(120deg, #192236 0%, #2b3b57 100%);
+}
+
+.p2-surface {
+    overflow: hidden;
+}
+
+.p2-header {
+    padding: 1rem 1.15rem;
+}
+
+.p2-slot {
+    border-radius: 12px;
+    transition: background 150ms ease;
+}
+
+.portal-nav-btn:focus-visible,
+.public-mobile-toggle:focus-visible,
+.sidebar-link:focus-visible,
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid rgba(213, 173, 53, 0.8);
+    outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+    .home-hero {
+        padding: 3rem 1rem;
+    }
+
+    .hero-container {
+        gap: 1.5rem;
+    }
+
+    .hero-right {
+        margin-top: 0.25rem;
+    }
+
+    .hero-stats-strip {
+        gap: 0.6rem;
+    }
+
+    .stat-item {
+        min-width: 0;
+    }
+
+    .app-content {
+        padding: 1rem 0.8rem 2rem;
+    }
+
+    #admin-tabs-nav {
+        margin-right: -0.1rem;
+        scroll-snap-type: x proximity;
+    }
+
+    #admin-tabs-nav .admin-tab-btn {
+        scroll-snap-align: start;
+    }
+
+    .portal-main:not(.portal-main-full) {
+        padding: calc(var(--topbar-height) + 1rem) 0.8rem 5.5rem;
+    }
+
+    .portal-hero {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 1.1rem;
+    }
+
+    .portal-hero-stats {
+        width: 100%;
+        justify-content: space-between;
+        border-top: 1px solid rgba(255, 255, 255, 0.18);
+        padding-top: 0.85rem;
+    }
+
+    .portal-hero-stat {
+        flex: 1;
+        padding: 0 0.65rem;
+    }
+
+    .portal-hero-stat:first-child {
+        padding-left: 0;
+    }
+
+    .portal-hero-stat:last-child {
+        padding-right: 0;
+    }
+
+    .portal-hero-tag {
+        white-space: normal;
+    }
+}
+
+@media (max-width: 420px) {
+    .public-header-container {
+        padding-inline: 0.8rem;
+        gap: 0.5rem;
+    }
+
+    .public-brand-logo {
+        width: 40px;
+        height: 40px;
+    }
+
+    .public-brand-subtitle {
+        white-space: normal;
+        font-size: 0.62rem;
+    }
+
+    .hero-actions > a {
+        width: 100%;
+        text-align: center;
+    }
+
+    .portal-hero-title {
+        font-size: 1.03rem;
+        overflow-wrap: anywhere;
+    }
+
+    .portal-hero-stat-lbl {
+        white-space: normal;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
 
 
 
