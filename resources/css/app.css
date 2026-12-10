@@ -4518,7 +4518,8 @@ html[data-theme="dark"] .btn-hero-secondary:hover {
 
 .section-header {
     max-width: 760px;
-    margin-bottom: 2.25rem;
+    margin: 0 auto 2.25rem auto;
+    text-align: center;
 }
 
 .section-title {
