@@ -3,36 +3,42 @@
 @section('title', __('messages.student_dashboard_title') . ' — STIC Info')
 
 @section('content')
-<!-- Slim Modern Hero Banner -->
-<section class="portal-hero" aria-label="Student Summary">
-    <div class="portal-hero-left">
-        <div class="portal-hero-avatar" aria-hidden="true">
-            {{ mb_substr($user->name, 0, 1) }}
-        </div>
-        <div style="min-width: 0;">
-            <h1 class="portal-hero-title">{{ __('messages.student_greeting') }}, {{ $user->name }}</h1>
-            <p class="portal-hero-tags">
-                <span class="portal-hero-tag">{{ $user->department->name_kh ?? $user->department->name ?? 'STIC' }}</span>
-                <span class="portal-hero-tag">{{ $user->schoolClass->name_kh ?? $user->schoolClass->name ?? __('messages.no_class_assigned_notice') }}</span>
-                @if (isset($selectedTerm) && $selectedTerm)
-                    <span class="portal-hero-tag">{{ $selectedTerm->display_name }}</span>
-                @endif
+<section class="portal-dashboard-intro portal-dashboard-intro--student" aria-label="{{ __('messages.student_dashboard_title') }}">
+    <div class="portal-dashboard-intro-main">
+        <div class="portal-dashboard-avatar" aria-hidden="true">{{ mb_substr($user->name, 0, 1) }}</div>
+        <div class="portal-dashboard-intro-copy">
+            <p class="portal-dashboard-date">
+                <span>{{ __('messages.today') }}</span>
+                <time datetime="{{ now()->timezone('Asia/Phnom_Penh')->toDateString() }}">{{ now()->timezone('Asia/Phnom_Penh')->translatedFormat('l, d F Y') }}</time>
             </p>
+            <h1 class="portal-dashboard-title">{{ __('messages.student_greeting') }}, {{ $user->name }}</h1>
+            <div class="portal-dashboard-context">
+                <span>{{ $user->department->name_kh ?? $user->department->name ?? 'STIC' }}</span>
+                <span>{{ $user->schoolClass->name_kh ?? $user->schoolClass->name ?? __('messages.no_class_assigned_notice') }}</span>
+                @if (isset($selectedTerm) && $selectedTerm)
+                    <span>{{ $selectedTerm->display_name }}</span>
+                @endif
+            </div>
         </div>
     </div>
-
-    <div class="portal-hero-stats">
-        <div class="portal-hero-stat">
-            <span class="portal-hero-stat-val">{{ $todaySchedules->count() }}</span>
-            <span class="portal-hero-stat-lbl">{{ __('messages.today') }}</span>
+    <div class="portal-dashboard-intro-aside">
+        <div class="portal-dashboard-metrics" role="group" aria-label="{{ __('messages.student_dashboard_title') }}">
+            <div class="portal-dashboard-metric is-featured">
+                <strong>{{ $todaySchedules->count() }}</strong>
+                <span>{{ __('messages.today_schedule') }}</span>
+            </div>
+            <div class="portal-dashboard-metric">
+                <strong>{{ $schedules->count() }}</strong>
+                <span>{{ __('messages.schedules') }}</span>
+            </div>
+            <div class="portal-dashboard-metric">
+                <strong>{{ $classmates->count() }}</strong>
+                <span>{{ __('messages.classmates_count') }}</span>
+            </div>
         </div>
-        <div class="portal-hero-stat">
-            <span class="portal-hero-stat-val">{{ $schedules->count() }}</span>
-            <span class="portal-hero-stat-lbl">{{ __('messages.schedules') }}</span>
-        </div>
-        <div class="portal-hero-stat">
-            <span class="portal-hero-stat-val">{{ $classmates->count() }}</span>
-            <span class="portal-hero-stat-lbl">{{ __('messages.classmates_count') }}</span>
+        <div class="portal-dashboard-actions">
+            <button type="button" class="portal-action-link" data-student-tab="tab-weekly">{{ __('messages.weekly_schedule') }}</button>
+            <button type="button" class="portal-action-link" data-student-tab="tab-announcements">{{ __('messages.announcements') }}</button>
         </div>
     </div>
 </section>

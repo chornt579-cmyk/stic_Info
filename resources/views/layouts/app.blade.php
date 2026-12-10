@@ -374,7 +374,7 @@
             @include('layouts.partials.footer')
 
             <!-- Mobile Bottom Navigation Bar (App-like PWA Nav) -->
-            <nav class="portal-bottom-nav" aria-label="Mobile Bottom Navigation">
+            <nav class="portal-bottom-nav {{ $isTeacherPortal ? 'is-teacher' : 'is-student' }}" aria-label="{{ __('messages.dashboard') }}">
                 <button type="button" class="portal-bottom-btn active" {{ $tabAttr }}="tab-overview">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                     <span>{{ __('messages.home') }}</span>

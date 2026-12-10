@@ -3,38 +3,42 @@
 @section('title', __('messages.teacher_dashboard_title') . ' — STIC Info')
 
 @section('content')
-<!-- Modern Dark-Slate Faculty Hero Banner -->
-<section class="portal-hero is-teacher" aria-label="Teacher Summary">
-    <div class="portal-hero-left">
-        <div class="portal-hero-avatar" aria-hidden="true">
-            {{ mb_substr($user->name, 0, 1) }}
-        </div>
-        <div style="min-width: 0;">
-            <h1 class="portal-hero-title">{{ __('messages.teacher_greeting') }}, {{ $user->name }}</h1>
-            <p class="portal-hero-tags">
-                <span class="portal-hero-tag">{{ $user->department->name_kh ?? $user->department->name ?? 'STIC' }}</span>
-                @if($user->phone)
-                    <span class="portal-hero-tag">{{ $user->phone }}</span>
-                @endif
-                @if (isset($selectedTerm) && $selectedTerm)
-                    <span class="portal-hero-tag">{{ $selectedTerm->display_name }}</span>
-                @endif
+<section class="portal-dashboard-intro portal-dashboard-intro--teacher" aria-label="{{ __('messages.teacher_dashboard_title') }}">
+    <div class="portal-dashboard-intro-main">
+        <div class="portal-dashboard-avatar" aria-hidden="true">{{ mb_substr($user->name, 0, 1) }}</div>
+        <div class="portal-dashboard-intro-copy">
+            <p class="portal-dashboard-date">
+                <span>{{ __('messages.today') }}</span>
+                <time datetime="{{ now()->timezone('Asia/Phnom_Penh')->toDateString() }}">{{ now()->timezone('Asia/Phnom_Penh')->translatedFormat('l, d F Y') }}</time>
             </p>
+            <h1 class="portal-dashboard-title">{{ __('messages.teacher_greeting') }}, {{ $user->name }}</h1>
+            <div class="portal-dashboard-context">
+                <span>{{ $user->department->name_kh ?? $user->department->name ?? 'STIC' }}</span>
+                @if (isset($selectedTerm) && $selectedTerm)
+                    <span>{{ $selectedTerm->display_name }}</span>
+                @endif
+            </div>
         </div>
     </div>
-
-    <div class="portal-hero-stats">
-        <div class="portal-hero-stat">
-            <span class="portal-hero-stat-val">{{ $todaySchedules->count() }}</span>
-            <span class="portal-hero-stat-lbl">{{ __('messages.today') }}</span>
+    <div class="portal-dashboard-intro-aside">
+        <div class="portal-dashboard-metrics" role="group" aria-label="{{ __('messages.teacher_overview') }}">
+            <div class="portal-dashboard-metric is-featured">
+                <strong>{{ $todaySchedules->count() }}</strong>
+                <span>{{ __('messages.today_teaching_slots') }}</span>
+            </div>
+            <div class="portal-dashboard-metric">
+                <strong>{{ $schedules->count() }}</strong>
+                <span>{{ __('messages.weekly_teaching_slots') }}</span>
+            </div>
+            <div class="portal-dashboard-metric">
+                <strong>{{ $classes->count() }}</strong>
+                <span>{{ __('messages.assigned_classes') }}</span>
+            </div>
         </div>
-        <div class="portal-hero-stat">
-            <span class="portal-hero-stat-val">{{ $schedules->count() }}</span>
-            <span class="portal-hero-stat-lbl">{{ __('messages.schedules') }}</span>
-        </div>
-        <div class="portal-hero-stat">
-            <span class="portal-hero-stat-val">{{ $classes->count() }}</span>
-            <span class="portal-hero-stat-lbl">{{ __('messages.assigned_classes') }}</span>
+        <div class="portal-dashboard-actions">
+            <button type="button" class="portal-action-link" data-teacher-tab="tab-weekly">{{ __('messages.weekly_schedule') }}</button>
+            <button type="button" class="portal-action-link" data-teacher-tab="tab-classes">{{ __('messages.assigned_classes') }}</button>
+            <button type="button" class="portal-action-link" data-teacher-tab="tab-announcements">{{ __('messages.post_announcement') }}</button>
         </div>
     </div>
 </section>
