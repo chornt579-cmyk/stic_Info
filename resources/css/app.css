@@ -1012,26 +1012,26 @@ tr:hover td {
 }
 
 .public-header-container {
-    max-width: 1360px;
+    max-width: 1400px;
     margin: 0 auto;
-    padding: 0.85rem 1.5rem;
+    padding: 0.78rem 1.35rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1.5rem;
+    gap: 1rem;
 }
 
 .public-brand {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.75rem;
     text-decoration: none;
     flex-shrink: 0;
 }
 
 .public-brand-logo {
-    width: 52px;
-    height: 52px;
+    width: 46px;
+    height: 46px;
     object-fit: contain;
     flex-shrink: 0;
     filter: drop-shadow(0 2px 6px rgba(48, 58, 152, 0.12));
@@ -1056,36 +1056,44 @@ tr:hover td {
 }
 
 .public-brand-subtitle {
-    font-size: 0.74rem;
+    font-size: 0.7rem;
     font-weight: 600;
     color: var(--stic-gold-dark);
-    letter-spacing: 0.6px;
+    letter-spacing: 0.45px;
     text-transform: uppercase;
+    white-space: nowrap;
 }
 
 .public-nav-wrapper {
     display: flex;
     align-items: center;
-    gap: 1.75rem;
+    gap: 1.15rem;
 }
 
 .public-nav-links {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
+    gap: 1.1rem;
     list-style: none;
     margin: 0;
     padding: 0;
+    flex-shrink: 0;
 }
 
 .public-nav-link {
     text-decoration: none;
     color: var(--stic-text);
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     font-weight: 500;
     padding: 0.35rem 0.2rem;
     position: relative;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: color 0.18s ease;
+}
+
+.public-nav-link svg {
+    flex-shrink: 0;
 }
 
 .public-nav-link:hover {
@@ -1110,13 +1118,26 @@ tr:hover td {
 .public-nav-actions {
     display: flex;
     align-items: center;
-    gap: 0.85rem;
+    gap: 0.6rem;
+    flex-shrink: 0;
 }
 
 .public-desktop-nav {
     display: flex;
     align-items: center;
-    gap: 1.75rem;
+    gap: 1.15rem;
+}
+
+@media (min-width: 1025px) and (max-width: 1260px) {
+    .public-brand-subtitle {
+        display: none !important;
+    }
+    .public-nav-links {
+        gap: 0.85rem;
+    }
+    .public-nav-link {
+        font-size: 0.84rem;
+    }
 }
 
 .public-mobile-bar {
