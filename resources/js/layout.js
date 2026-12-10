@@ -93,4 +93,47 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
+    // 4. Day / Night Theme Switcher (Light & Dark Mode)
+    const themeToggleButtons = document.querySelectorAll('[data-theme-toggle]');
+    let themeTransitionTimer = null;
+
+    function applySticTheme(theme, persist) {
+        const normalized = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', normalized);
+
+        const themeMeta = document.getElementById('stic-theme-color');
+        if (themeMeta) {
+            themeMeta.setAttribute('content', normalized === 'dark' ? '#0b1120' : '#303A98');
+        }
+
+        themeToggleButtons.forEach(function (btn) {
+            btn.setAttribute('aria-pressed', normalized === 'dark' ? 'true' : 'false');
+        });
+
+        if (persist) {
+            try {
+                localStorage.setItem('stic-theme', normalized);
+            } catch (err) {
+                // Ignore storage errors in restricted browsing modes
+            }
+        }
+    }
+
+    const initialTheme = document.documentElement.getAttribute('data-theme') || 'light';
+    applySticTheme(initialTheme, false);
+
+    themeToggleButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            const next = current === 'dark' ? 'light' : 'dark';
+
+            document.documentElement.classList.add('theme-transitioning');
+            clearTimeout(themeTransitionTimer);
+            applySticTheme(next, true);
+            themeTransitionTimer = setTimeout(function () {
+                document.documentElement.classList.remove('theme-transitioning');
+            }, 240);
+        });
+    });
 });

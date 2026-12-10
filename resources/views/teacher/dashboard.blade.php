@@ -52,10 +52,10 @@
 
                 @if ($todaySchedules->isEmpty())
                     <div class="p2-body" style="text-align: center; padding: 2rem 1.25rem;">
-                        <p style="font-size: 0.98rem; font-weight: 700; color: #0f172a; margin: 0 0 0.25rem 0;">
+                        <p class="p2-empty-title">
                             {{ __('messages.no_classes_today') }}
                         </p>
-                        <p style="font-size: 0.84rem; color: #64748b; margin: 0 0 1rem 0;">
+                        <p class="p2-empty-sub">
                             លោកគ្រូ/អ្នកគ្រូមិនមានកាលវិភាគបង្រៀនសម្រាប់ថ្ងៃនេះឡើយ។
                         </p>
                         <button type="button" class="btn btn-outline btn-sm" data-teacher-tab="tab-weekly">
@@ -134,7 +134,7 @@
                         @foreach ($internalAnnouncements as $ann)
                             <div class="p2-feed-item" data-dismissible-announcement="{{ $ann->id }}">
                                 <div class="p2-feed-top">
-                                    <span class="badge" style="background: #fffbeb; color: #b45309; font-size: 0.72rem; border-radius: 999px; padding: 0.16rem 0.58rem;">
+                                    <span class="announcement-badge badge-target-dept">
                                         {{ __('messages.internal_announcements') }}
                                     </span>
                                     <button type="button" data-dismiss-ann="{{ $ann->id }}" title="{{ __('messages.dismiss_announcement') }}" aria-label="{{ __('messages.dismiss_announcement') }}" style="background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 2px 4px; border-radius: 6px; display: inline-flex; align-items: center; flex-shrink: 0;">
@@ -215,9 +215,9 @@
                             </div>
                         @else
                             <div class="p2-surface" data-day-section="{{ $dayKey }}">
-                                <div class="p2-header" style="background: #f8fafc; padding: 0.75rem 1.2rem;">
+                                <div class="p2-header p2-day-subheader">
                                     <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                        <span style="font-weight: 700; color: #0f172a;">{{ __('messages.' . $dayKey) }}</span>
+                                        <span class="p2-day-title">{{ __('messages.' . $dayKey) }}</span>
                                         @if ($dayKey === $today)
                                             <span class="badge" style="background: #10b981; color: #ffffff; font-size: 0.72rem;">{{ __('messages.today') }}</span>
                                         @endif
@@ -275,14 +275,14 @@
                         <div class="p2-class-card">
                             <div>
                                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.45rem;">
-                                    <h3 style="font-size: 1.02rem; color: #0f172a; font-weight: 700; margin: 0; line-height: 1.35;">
+                                    <h3 class="p2-class-title">
                                         {{ $c->name_kh ?? $c->name }}
                                     </h3>
-                                    <span class="badge" style="background: #eff6ff; color: #1d4ed8; font-size: 0.72rem; border-radius: 999px; flex-shrink: 0;">
+                                    <span class="announcement-badge badge-target-public" style="flex-shrink: 0;">
                                         ឆ្នាំទី {{ $c->year }}
                                     </span>
                                 </div>
-                                <p style="font-size: 0.82rem; color: #64748b; margin: 0 0 0.75rem 0;">
+                                <p style="font-size: 0.82rem; color: var(--stic-muted); margin: 0 0 0.75rem 0;">
                                     {{ $c->department->name_kh ?? $c->department->name }}
                                 </p>
                                 <div class="p2-chip-row">
@@ -290,7 +290,7 @@
                                     <span class="p2-soft-chip">{{ __('messages.room') }} {{ $c->room ?? 'N/A' }}</span>
                                     <span class="p2-soft-chip">{{ $c->students_count }} នាក់</span>
                                     @if($c->pivot->subject)
-                                        <span class="p2-soft-chip" style="background: #fffbeb; color: #b45309;">{{ $c->pivot->subject }}</span>
+                                        <span class="p2-soft-chip is-gold">{{ $c->pivot->subject }}</span>
                                     @endif
                                 </div>
                             </div>
@@ -317,19 +317,19 @@
     @endphp
 
     @if (is_array($quickShareAnnouncement) && !empty($quickShareAnnouncement['text']))
-        <div id="teacher-quick-share-card" class="p2-surface" style="background: #f0f9ff; border-color: #7dd3fc; margin-bottom: 1.25rem; max-width: 100%;">
+        <div id="teacher-quick-share-card" class="p2-surface p2-quick-share" style="margin-bottom: 1.25rem; max-width: 100%;">
             <div class="p2-body">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.65rem;">
                     <div style="min-width: 0;">
-                        <div style="font-size: 0.95rem; font-weight: 700; color: #0c4a6e;">
+                        <div class="p2-quick-share-title">
                             {{ __('messages.quick_share_telegram_title') }}
                             @if (!empty($quickShareAnnouncement['audience']))
-                                <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 0.75rem; margin-left: 6px;">
+                                <span class="badge p2-quick-share-badge" style="font-size: 0.75rem; margin-left: 6px;">
                                     {{ $quickShareAnnouncement['audience'] }}
                                 </span>
                             @endif
                         </div>
-                        <p style="font-size: 0.8rem; color: #0369a1; margin: 0.2rem 0 0 0;">
+                        <p class="p2-quick-share-hint">
                             {{ __('messages.quick_share_telegram_hint') }}
                         </p>
                     </div>
@@ -342,7 +342,7 @@
                         </button>
                     </div>
                 </div>
-                <pre style="margin: 0; padding: 0.7rem 0.85rem; background: #ffffff; border: 1px solid #bae6fd; border-radius: 10px; font-family: inherit; font-size: 0.8rem; color: #334155; max-height: 120px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;">{{ $quickShareAnnouncement['text'] }}</pre>
+                <pre class="p2-quick-share-pre">{{ $quickShareAnnouncement['text'] }}</pre>
             </div>
         </div>
     @endif
@@ -400,12 +400,12 @@
                             </small>
                         </div>
 
-                        <div class="form-group" style="background: #f8fafc; padding: 0.85rem; border-radius: 10px; border: 1px solid #e2e8f0; margin-top: 0.5rem;">
+                        <div class="form-group p2-option-box">
                             <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer; margin-bottom: 0.45rem;">
                                 <input type="checkbox" name="send_telegram" value="1" checked style="margin-top: 3px;">
                                 <div>
-                                    <strong style="font-size: 0.86rem; color: #0f172a;">ផ្ញើការជូនដំណឹងបន្ទាន់ទៅកាន់ទូរស័ព្ទដៃតាម Telegram (Phone Alert)</strong>
-                                    <p style="font-size: 0.76rem; color: #64748b; margin: 0;">
+                                    <strong class="p2-option-title">ផ្ញើការជូនដំណឹងបន្ទាន់ទៅកាន់ទូរស័ព្ទដៃតាម Telegram (Phone Alert)</strong>
+                                    <p style="font-size: 0.76rem; color: var(--stic-muted); margin: 0;">
                                         ប្រព័ន្ធនឹងផ្ញើសេចក្តីជូនដំណឹងនេះទៅកាន់ Telegram Channel/Group ដែលបន្លឺសំឡេងរោទិ៍ Push Notification ផ្ទាល់លើទូរស័ព្ទដៃសិស្សក្នុងថ្នាក់។
                                     </p>
                                 </div>
@@ -413,8 +413,8 @@
                             <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer;">
                                 <input type="checkbox" name="send_browser_alert" value="1" checked style="margin-top: 3px;">
                                 <div>
-                                    <strong style="font-size: 0.86rem; color: #0f172a;">បញ្ជូនការជូនដំណឹងលើ Browser & Computer (Web Notification Alert)</strong>
-                                    <p style="font-size: 0.76rem; color: #64748b; margin: 0;">
+                                    <strong class="p2-option-title">បញ្ជូនការជូនដំណឹងលើ Browser & Computer (Web Notification Alert)</strong>
+                                    <p style="font-size: 0.76rem; color: var(--stic-muted); margin: 0;">
                                         បន្លឺសំឡេង និងលោតផ្ទាំង Alert លើ Browser កុំព្យូទ័រ ឬទូរស័ព្ទដៃរបស់សិស្សដែលកំពុងបើកប្រព័ន្ធ STIC Info។
                                     </p>
                                 </div>
@@ -467,7 +467,7 @@
                             <div class="p2-feed-top" style="flex-wrap: wrap;">
                                 <div style="min-width: 0;">
                                     @if ($annClassObj)
-                                        <span class="badge" style="background: #eff6ff; color: #1d4ed8; font-size: 0.72rem; border-radius: 999px;">
+                                        <span class="announcement-badge badge-target-public">
                                             {{ $annClassLabel }}
                                         </span>
                                     @endif
@@ -475,8 +475,7 @@
                                 <div style="display: inline-flex; flex-wrap: wrap; gap: 0.35rem; align-items: center;">
                                     <button
                                         type="button"
-                                        class="btn btn-sm teacher-copy-ann-btn"
-                                        style="background: #f1f5f9; color: #1e293b; padding: 0.24rem 0.55rem; font-size: 0.75rem; white-space: nowrap;"
+                                        class="btn btn-sm p2-btn-soft teacher-copy-ann-btn"
                                         data-share-text="{{ $annShareText }}"
                                     >
                                         {{ __('messages.copy_message') }}

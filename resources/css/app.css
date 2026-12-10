@@ -2427,6 +2427,7 @@ nav[role="navigation"] svg {
     display: flex;
     flex-direction: column;
     background: var(--stic-background);
+    background-image: radial-gradient(ellipse 80% 340px at 50% 0%, rgba(48, 58, 152, 0.045), transparent 70%);
 }
 
 .portal-topbar {
@@ -3394,6 +3395,724 @@ nav[role="navigation"] svg {
     .portal-term-form {
         flex: 1 1 100%;
     }
+}
+
+/* ========================================== */
+/* SLIDING DAY / NIGHT THEME SWITCH           */
+/* ========================================== */
+.theme-switch {
+    width: 54px;
+    height: 28px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid #d5deec;
+    background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+    cursor: pointer;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.2s ease;
+}
+
+.theme-switch:hover {
+    border-color: var(--stic-primary-light);
+    box-shadow: 0 2px 8px rgba(48, 58, 152, 0.14);
+}
+
+.theme-switch:focus-visible {
+    outline: 2px solid var(--stic-secondary);
+    outline-offset: 2px;
+}
+
+.theme-switch-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+}
+
+.theme-switch-icon {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    transition: color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+.theme-switch-icon.is-sun {
+    color: #d97706;
+    opacity: 1;
+}
+
+.theme-switch-icon.is-moon {
+    color: #64748b;
+    opacity: 0.72;
+}
+
+.theme-switch-thumb {
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
+    transition: transform 0.24s cubic-bezier(0.34, 1.4, 0.64, 1), background 0.22s ease, box-shadow 0.22s ease;
+    z-index: 1;
+}
+
+@media (max-width: 420px) {
+    .portal-topbar-actions {
+        gap: 0.32rem;
+    }
+    .portal-brand-role {
+        max-width: 112px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .language-capsule {
+        padding: 2px 4px;
+        font-size: 0.74rem;
+    }
+    .language-btn {
+        padding: 2px 6px;
+        font-size: 0.74rem;
+    }
+    .theme-switch {
+        width: 46px;
+        height: 26px;
+    }
+    .theme-switch-track {
+        padding: 0 5px;
+    }
+    .theme-switch-icon svg {
+        width: 12px;
+        height: 12px;
+    }
+    .theme-switch-thumb {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+/* ========================================== */
+/* PORTAL SEMANTIC HELPER CLASSES             */
+/* ========================================== */
+.announcement-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.16rem 0.58rem;
+    border-radius: 999px;
+    display: inline-block;
+}
+
+.badge-target-public {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.badge-target-class {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.badge-target-dept {
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.badge-target-all {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.p2-day-subheader {
+    background: #f8fafc;
+    padding: 0.75rem 1.2rem;
+}
+
+.p2-day-title {
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.p2-empty-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 0.25rem 0;
+}
+
+.p2-empty-sub {
+    font-size: 0.84rem;
+    color: #64748b;
+    margin: 0 0 1rem 0;
+}
+
+.p2-class-title {
+    font-size: 1.02rem;
+    color: #0f172a;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.35;
+}
+
+.p2-soft-chip.is-gold {
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.p2-classmate-name {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #0f172a;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.p2-classmate-meta {
+    font-size: 0.74rem;
+    color: #64748b;
+}
+
+.p2-privacy-note {
+    color: #047857;
+}
+
+.p2-option-box {
+    background: #f8fafc;
+    padding: 0.85rem;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    margin-top: 0.5rem;
+}
+
+.p2-option-title {
+    font-size: 0.86rem;
+    color: #0f172a;
+}
+
+.p2-btn-soft {
+    background: #f1f5f9;
+    color: #1e293b;
+    padding: 0.24rem 0.55rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    border: 1px solid #e2e8f0;
+}
+
+.p2-btn-soft:hover {
+    background: #e2e8f0;
+}
+
+.p2-quick-share {
+    background: #f0f9ff;
+    border-color: #7dd3fc;
+}
+
+.p2-quick-share-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0c4a6e;
+}
+
+.p2-quick-share-badge {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.p2-quick-share-hint {
+    font-size: 0.8rem;
+    color: #0369a1;
+    margin: 0.2rem 0 0 0;
+}
+
+.p2-quick-share-pre {
+    margin: 0;
+    padding: 0.7rem 0.85rem;
+    background: #ffffff;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    color: #334155;
+    max-height: 120px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* ========================================== */
+/* NIGHT / DARK THEME DESIGN SYSTEM           */
+/* ========================================== */
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --stic-primary: #6366f1;
+    --stic-primary-dark: #4f46e5;
+    --stic-primary-light: #818cf8;
+    --stic-primary-soft: rgba(99, 102, 241, 0.16);
+
+    --stic-gold: #f5b43d;
+    --stic-gold-dark: #d99a25;
+    --stic-gold-light: #fde68a;
+    --stic-gold-soft: rgba(245, 180, 61, 0.15);
+
+    --stic-red-soft: rgba(239, 68, 68, 0.16);
+    --stic-success-soft: rgba(16, 185, 129, 0.16);
+    --stic-warning-soft: rgba(245, 158, 11, 0.16);
+
+    --stic-background: #0b1120;
+    --stic-surface: #111827;
+    --stic-surface-muted: #1e293b;
+
+    --stic-text: #f1f5f9;
+    --stic-muted: #94a3b8;
+    --stic-border: #1f2a3d;
+    --stic-border-light: #1e293b;
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 6px 14px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.55);
+}
+
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+    transition: background-color 0.22s ease, border-color 0.22s ease, color 0.18s ease, box-shadow 0.22s ease !important;
+}
+
+/* Switch state in dark mode */
+html[data-theme="dark"] .theme-switch {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-color: #334155;
+}
+
+html[data-theme="dark"] .theme-switch-thumb {
+    background: #312e81;
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.45);
+    transform: translateX(26px);
+}
+
+@media (max-width: 420px) {
+    html[data-theme="dark"] .theme-switch-thumb {
+        transform: translateX(20px);
+    }
+}
+
+html[data-theme="dark"] .theme-switch-icon.is-sun {
+    color: #64748b;
+    opacity: 0.65;
+}
+
+html[data-theme="dark"] .theme-switch-icon.is-moon {
+    color: #fde047;
+    opacity: 1;
+}
+
+/* Portal Shell & Navigation in Dark Mode */
+html[data-theme="dark"] .portal-shell {
+    background: var(--stic-background);
+    background-image: radial-gradient(ellipse 85% 360px at 50% 0%, rgba(79, 70, 229, 0.14), transparent 72%);
+}
+
+html[data-theme="dark"] .portal-topbar {
+    background: rgba(15, 23, 42, 0.88);
+    border-bottom-color: #1e293b;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .portal-brand-name {
+    color: #f8fafc;
+}
+
+html[data-theme="dark"] .portal-brand-role {
+    color: #94a3b8;
+}
+
+html[data-theme="dark"] .portal-nav-desktop {
+    background: #1e293b;
+    border: 1px solid #283548;
+}
+
+html[data-theme="dark"] .portal-nav-btn {
+    color: #94a3b8;
+}
+
+html[data-theme="dark"] .portal-nav-btn:hover {
+    color: #f8fafc;
+    background: rgba(51, 65, 85, 0.7);
+}
+
+html[data-theme="dark"] .portal-nav-btn.active {
+    background: #334155;
+    color: #93c5fd;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .portal-bottom-nav {
+    background: rgba(15, 23, 42, 0.94);
+    border-top-color: #1e293b;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="dark"] .portal-bottom-btn {
+    color: #94a3b8;
+}
+
+html[data-theme="dark"] .portal-bottom-btn.active {
+    color: #93c5fd;
+    background: rgba(99, 102, 241, 0.18);
+}
+
+/* Portal Hero Cards in Dark Mode */
+html[data-theme="dark"] .portal-hero {
+    background: linear-gradient(125deg, #172554 0%, #1e3a8a 52%, #3730a3 100%);
+    border: 1px solid rgba(129, 140, 248, 0.25);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .portal-hero.is-teacher {
+    background: linear-gradient(125deg, #0f172a 0%, #1e293b 58%, #292524 100%);
+    border: 1px solid rgba(245, 180, 61, 0.28);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
+}
+
+@media (max-width: 900px) {
+    html[data-theme="dark"] .portal-hero-stats {
+        background: rgba(15, 23, 42, 0.38);
+    }
+}
+
+/* Surfaces, Headers & Timeline in Dark Mode */
+html[data-theme="dark"] .p2-surface {
+    background: #111827;
+    border-color: #1f2a3d;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+}
+
+html[data-theme="dark"] .p2-header {
+    border-bottom-color: #1e293b;
+}
+
+html[data-theme="dark"] .p2-day-subheader {
+    background: #0f172a;
+}
+
+html[data-theme="dark"] .p2-title,
+html[data-theme="dark"] .p2-day-title,
+html[data-theme="dark"] .p2-empty-title,
+html[data-theme="dark"] .p2-slot-subject,
+html[data-theme="dark"] .p2-feed-title,
+html[data-theme="dark"] .p2-id-value,
+html[data-theme="dark"] .p2-class-title,
+html[data-theme="dark"] .p2-classmate-name,
+html[data-theme="dark"] .p2-option-title {
+    color: #f8fafc;
+}
+
+html[data-theme="dark"] .p2-subtitle,
+html[data-theme="dark"] .p2-empty-sub,
+html[data-theme="dark"] .p2-slot-sub,
+html[data-theme="dark"] .p2-shift-meta,
+html[data-theme="dark"] .p2-feed-meta,
+html[data-theme="dark"] .p2-id-label,
+html[data-theme="dark"] .p2-classmate-meta {
+    color: #94a3b8;
+}
+
+html[data-theme="dark"] .p2-feed-body {
+    color: #cbd5e1;
+}
+
+html[data-theme="dark"] .p2-pill-date {
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #2d3b52;
+}
+
+html[data-theme="dark"] .p2-slot,
+html[data-theme="dark"] .p2-feed-item,
+html[data-theme="dark"] .p2-id-row {
+    border-bottom-color: #1e293b;
+}
+
+html[data-theme="dark"] .p2-slot:hover,
+html[data-theme="dark"] .p2-feed-item:hover {
+    background: rgba(30, 41, 59, 0.52);
+}
+
+html[data-theme="dark"] .p2-time-text {
+    color: #93c5fd;
+}
+
+html[data-theme="dark"] .p2-slot.is-teacher .p2-time-text {
+    color: #fcd34d;
+}
+
+html[data-theme="dark"] .p2-room-pill,
+html[data-theme="dark"] .p2-soft-chip {
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #2d3b52;
+}
+
+html[data-theme="dark"] .p2-soft-chip.is-gold {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fcd34d;
+    border-color: rgba(245, 158, 11, 0.3);
+}
+
+/* Week Glance Strip & Day Pills in Dark Mode */
+html[data-theme="dark"] .p2-week-day {
+    background: #0f172a;
+    border-color: #1e293b;
+}
+
+html[data-theme="dark"] .p2-week-day:hover {
+    background: #1e293b;
+    border-color: #60a5fa;
+}
+
+html[data-theme="dark"] .p2-week-day-name {
+    color: #94a3b8;
+}
+
+html[data-theme="dark"] .p2-week-day-count {
+    color: #64748b;
+}
+
+html[data-theme="dark"] .p2-week-day.has-slots .p2-week-day-count {
+    color: #93c5fd;
+}
+
+html[data-theme="dark"] .p2-week-day.is-today {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.65);
+}
+
+html[data-theme="dark"] .p2-week-day.is-today .p2-week-day-name,
+html[data-theme="dark"] .p2-week-day.is-today .p2-week-day-count {
+    color: #6ee7b7;
+}
+
+html[data-theme="dark"] .p2-day-empty {
+    background: #0f172a;
+    border-color: #283548;
+    color: #64748b;
+}
+
+html[data-theme="dark"] .p2-day-empty strong {
+    color: #cbd5e1;
+}
+
+html[data-theme="dark"] .day-pill {
+    background: #0f172a;
+    border-color: #283548;
+    color: #cbd5e1;
+}
+
+html[data-theme="dark"] .day-pill:hover {
+    border-color: #818cf8;
+    color: #c7d2fe;
+}
+
+html[data-theme="dark"] .day-pill.is-today {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.55);
+    color: #6ee7b7;
+}
+
+html[data-theme="dark"] .day-pill.active {
+    background: var(--stic-primary);
+    border-color: var(--stic-primary);
+    color: #ffffff;
+}
+
+/* Badges, Classes, Classmates, Quick Share & Options in Dark Mode */
+html[data-theme="dark"] .badge-target-public {
+    background: rgba(59, 130, 246, 0.18);
+    color: #93c5fd;
+}
+
+html[data-theme="dark"] .badge-target-class {
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+}
+
+html[data-theme="dark"] .badge-target-dept {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+}
+
+html[data-theme="dark"] .badge-target-all {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+}
+
+html[data-theme="dark"] .p2-privacy-note {
+    color: #6ee7b7;
+}
+
+html[data-theme="dark"] .p2-id-list {
+    border-color: #1e293b;
+}
+
+html[data-theme="dark"] .p2-class-card {
+    background: #0f172a;
+    border-color: #1f2a3d;
+}
+
+html[data-theme="dark"] .p2-class-card:hover {
+    border-color: #334155;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+}
+
+html[data-theme="dark"] .p2-classmate-item {
+    background: #0f172a;
+    border-color: #1e293b;
+}
+
+html[data-theme="dark"] .p2-classmate-avatar {
+    background: linear-gradient(135deg, #312e81 0%, #1e3a8a 100%);
+    color: #e0e7ff;
+}
+
+html[data-theme="dark"] .p2-option-box {
+    background: #0f172a;
+    border-color: #1e293b;
+}
+
+html[data-theme="dark"] .p2-btn-soft {
+    background: #1e293b;
+    color: #e2e8f0;
+    border-color: #334155;
+}
+
+html[data-theme="dark"] .p2-btn-soft:hover {
+    background: #334155;
+}
+
+html[data-theme="dark"] .p2-quick-share {
+    background: rgba(14, 116, 144, 0.16);
+    border-color: rgba(56, 189, 248, 0.42);
+}
+
+html[data-theme="dark"] .p2-quick-share-title {
+    color: #bae6fd;
+}
+
+html[data-theme="dark"] .p2-quick-share-badge {
+    background: rgba(56, 189, 248, 0.22);
+    color: #e0f2fe;
+}
+
+html[data-theme="dark"] .p2-quick-share-hint {
+    color: #7dd3fc;
+}
+
+html[data-theme="dark"] .p2-quick-share-pre {
+    background: #0b1120;
+    border-color: #1e3a5f;
+    color: #e2e8f0;
+}
+
+/* Global Controls, Admin, Auth & Public Pages in Dark Mode */
+html[data-theme="dark"] .language-capsule {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+html[data-theme="dark"] .language-btn {
+    color: #cbd5e1;
+}
+
+html[data-theme="dark"] .btn-secondary {
+    background: rgba(99, 102, 241, 0.18);
+    color: #a5b4fc;
+    border-color: rgba(99, 102, 241, 0.3);
+}
+
+html[data-theme="dark"] .btn-secondary:hover {
+    background: rgba(99, 102, 241, 0.28);
+    color: #e0e7ff;
+}
+
+html[data-theme="dark"] .btn-outline {
+    color: #e2e8f0;
+    border-color: #334155;
+}
+
+html[data-theme="dark"] .btn-outline:hover {
+    background: #1e293b;
+}
+
+html[data-theme="dark"] .btn-warning {
+    color: #0f172a;
+}
+
+html[data-theme="dark"] .form-control {
+    background-color: #0f172a;
+    border-color: #283548;
+    color: #f1f5f9;
+}
+
+html[data-theme="dark"] .form-control:focus {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+}
+
+html[data-theme="dark"] .public-header,
+html[data-theme="dark"] .public-mobile-drawer,
+html[data-theme="dark"] .auth-card,
+html[data-theme="dark"] .home-section,
+html[data-theme="dark"] .pwa-install-banner {
+    background: #111827;
+    border-color: #1f2a3d;
+}
+
+html[data-theme="dark"] .public-brand-title,
+html[data-theme="dark"] .auth-title {
+    color: #f8fafc;
+}
+
+html[data-theme="dark"] .tab-btn.tab-active,
+html[data-theme="dark"] .admin-tab-btn.tab-active,
+html[data-theme="dark"] .role-pill {
+    background: #1e293b;
+    color: #f8fafc;
+    border-color: #334155;
+}
+
+html[data-theme="dark"] .role-pill:has(input:checked) {
+    background: rgba(99, 102, 241, 0.22);
+    border-color: #818cf8;
+    color: #e0e7ff;
+}
+
+html[data-theme="dark"] tr:hover td {
+    background-color: rgba(30, 41, 59, 0.55);
+}
+
+html[data-theme="dark"] .stic-page-btn,
+html[data-theme="dark"] nav[role="navigation"] .inline-flex.shadow-sm > span,
+html[data-theme="dark"] nav[role="navigation"] .inline-flex.shadow-sm > a,
+html[data-theme="dark"] nav[role="navigation"] .inline-flex.rounded-md > span,
+html[data-theme="dark"] nav[role="navigation"] .inline-flex.rounded-md > a {
+    background-color: #111827 !important;
+    color: #f1f5f9 !important;
+    border-color: #283548 !important;
 }
 
 

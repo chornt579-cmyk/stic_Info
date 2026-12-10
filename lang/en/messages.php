@@ -368,5 +368,8 @@ return [
     'quick_share_telegram_title' => 'Ready to Share to Class Telegram Group',
     'quick_share_telegram_hint' => 'Click Copy Message to paste anywhere, or Open in Telegram to pick a class group and send immediately.',
     'fill_title_content_first' => 'Please enter a title and content first!',
+    'theme_toggle_label' => 'Switch Day / Night Theme',
+    'theme_light' => 'Day',
+    'theme_dark' => 'Night',
 ];
 

@@ -987,4 +987,21 @@ class StudentPromotionAndAcademicTermsTest extends TestCase
         $dash->assertSee('teacher-ann-copy-btn', false);
         $dash->assertSee('teacher-ann-telegram-btn', false);
     }
+
+    public function test_day_night_theme_switcher_renders_across_student_teacher_admin_and_public_views(): void
+    {
+        $routes = [
+            $this->get(route('login')),
+            $this->actingAs($this->student1)->get(route('student.dashboard')),
+            $this->actingAs($this->teacher)->get(route('teacher.dashboard')),
+            $this->actingAs($this->admin)->get(route('admin.dashboard')),
+        ];
+
+        foreach ($routes as $response) {
+            $response->assertStatus(200);
+            $response->assertSee('localStorage.getItem(\'stic-theme\')', false);
+            $response->assertSee('data-theme-toggle', false);
+            $response->assertSee('id="stic-theme-color"', false);
+        }
+    }
 }

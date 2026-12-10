@@ -12,18 +12,44 @@
     
     <!-- PWA & Mobile Web App Meta Tags -->
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-    <meta name="theme-color" content="#303A98">
+    <meta name="theme-color" id="stic-theme-color" content="#303A98">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="STIC Info">
     <link rel="apple-touch-icon" href="{{ asset('images/stic-logo.png') }}">
     <link rel="icon" type="image/png" href="{{ asset('images/stic-logo.png') }}">
-    
+
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('stic-theme');
+                var theme = (saved === 'dark' || saved === 'light') ? saved : 'light';
+                document.documentElement.setAttribute('data-theme', theme);
+                var meta = document.getElementById('stic-theme-color');
+                if (meta) {
+                    meta.setAttribute('content', theme === 'dark' ? '#0b1120' : '#303A98');
+                }
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @yield('styles')
 </head>
 <body>
+    @php
+        $themeToggleLabel = e(__('messages.theme_toggle_label'));
+        $themeSwitchHtml = '<button type="button" class="theme-switch" data-theme-toggle title="' . $themeToggleLabel . '" aria-label="' . $themeToggleLabel . '" aria-pressed="false">'
+            . '<span class="theme-switch-track" aria-hidden="true">'
+            . '<span class="theme-switch-icon is-sun"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></span>'
+            . '<span class="theme-switch-icon is-moon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg></span>'
+            . '<span class="theme-switch-thumb"></span>'
+            . '</span>'
+            . '</button>';
+    @endphp
     @auth
         @if (Auth::user()->isAdmin())
         <div class="app-wrapper" id="app-wrapper">
@@ -137,6 +163,8 @@
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                             <span class="notif-dot" style="display: none;"></span>
                         </button>
+
+                        {!! $themeSwitchHtml !!}
 
                         <!-- Bilingual Language Capsule Switcher -->
                         <div class="language-capsule" aria-label="Language Selector">
@@ -289,6 +317,8 @@
                             <span class="notif-dot" style="display: none;"></span>
                         </button>
 
+                        {!! $themeSwitchHtml !!}
+
                         <div class="language-capsule" aria-label="Language Selector">
                             <a href="{{ route('locale.switch', ['locale' => 'km']) }}" class="language-btn {{ app()->getLocale() === 'km' ? 'active' : '' }}">ខ្មែរ</a>
                             <span style="color: #bdc1c6;">|</span>
@@ -419,6 +449,8 @@
                     </ul>
 
                     <div class="public-nav-actions">
+                        {!! $themeSwitchHtml !!}
+
                         <!-- Desktop Language Capsule -->
                         <div class="language-capsule" aria-label="Language Selector">
                             <a href="{{ route('locale.switch', ['locale' => 'km']) }}" class="language-btn {{ app()->getLocale() === 'km' ? 'active' : '' }}">ខ្មែរ</a>
@@ -433,6 +465,8 @@
 
                 <!-- Mobile Header Right: Language Switcher + Hamburger Toggle (Hidden on desktop) -->
                 <div class="public-mobile-bar flex md:hidden">
+                    {!! $themeSwitchHtml !!}
+
                     <div class="language-capsule mobile-language-capsule" aria-label="Language Selector">
                         <a href="{{ route('locale.switch', ['locale' => 'km']) }}" class="language-btn {{ app()->getLocale() === 'km' ? 'active' : '' }}">ខ្មែរ</a>
                         <span style="color: #bdc1c6;">|</span>

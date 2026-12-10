@@ -368,5 +368,8 @@ return [
     'quick_share_telegram_title' => 'រួចរាល់សម្រាប់ចែករំលែកទៅក្រុមថ្នាក់ Telegram',
     'quick_share_telegram_hint' => 'ចុច «ចម្លងសារ» ដើម្បី Paste ឬចុច «ផ្ញើចូល Telegram» ដើម្បីបើកកម្មវិធី Telegram រួចជ្រើសរើសក្រុមថ្នាក់ផ្ញើភ្លាមៗ។',
     'fill_title_content_first' => 'សូមបំពេញចំណងជើង និងខ្លឹមសារជាមុនសិន!',
+    'theme_toggle_label' => 'ប្ដូរពន្លឺ ថ្ងៃ / យប់',
+    'theme_light' => 'ពេលថ្ងៃ',
+    'theme_dark' => 'ពេលយប់',
 ];
 

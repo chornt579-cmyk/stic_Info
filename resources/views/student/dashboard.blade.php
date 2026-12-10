@@ -2,34 +2,6 @@
 
 @section('title', __('messages.student_dashboard_title') . ' — STIC Info')
 
-@section('styles')
-<style>
-    .announcement-badge {
-        font-size: 0.72rem;
-        font-weight: 600;
-        padding: 0.16rem 0.58rem;
-        border-radius: 999px;
-        display: inline-block;
-    }
-    .badge-target-public {
-        background: #eff6ff;
-        color: #1d4ed8;
-    }
-    .badge-target-class {
-        background: #ecfdf5;
-        color: #047857;
-    }
-    .badge-target-dept {
-        background: #fffbeb;
-        color: #b45309;
-    }
-    .badge-target-all {
-        background: #fef2f2;
-        color: #b91c1c;
-    }
-</style>
-@endsection
-
 @section('content')
 <!-- Slim Modern Hero Banner -->
 <section class="portal-hero" aria-label="Student Summary">
@@ -84,10 +56,10 @@
 
                 @if ($todaySchedules->isEmpty())
                     <div class="p2-body" style="text-align: center; padding: 2rem 1.25rem;">
-                        <p style="font-size: 0.98rem; font-weight: 700; color: #0f172a; margin: 0 0 0.25rem 0;">
+                        <p class="p2-empty-title">
                             {{ __('messages.no_classes_today') }}
                         </p>
-                        <p style="font-size: 0.84rem; color: #64748b; margin: 0 0 1rem 0;">
+                        <p class="p2-empty-sub">
                             មិនមានកាលវិភាគសិក្សាសម្រាប់ថ្ងៃនេះឡើយ។
                         </p>
                         <button type="button" class="btn btn-outline btn-sm" data-student-tab="tab-weekly">
@@ -255,9 +227,9 @@
                             </div>
                         @else
                             <div class="p2-surface" data-student-day-section="{{ $dayKey }}">
-                                <div class="p2-header" style="background: #f8fafc; padding: 0.75rem 1.2rem;">
+                                <div class="p2-header p2-day-subheader">
                                     <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                        <span style="font-weight: 700; color: #0f172a;">{{ __('messages.' . $dayKey) }}</span>
+                                        <span class="p2-day-title">{{ __('messages.' . $dayKey) }}</span>
                                         @if ($dayKey === $today)
                                             <span class="badge" style="background: #10b981; color: #ffffff; font-size: 0.72rem;">{{ __('messages.today') }}</span>
                                         @endif
@@ -388,12 +360,12 @@
         <div class="p2-header">
             <div>
                 <h2 class="p2-title">{{ __('messages.tab_my_class') }} ({{ $classmates->count() }} នាក់)</h2>
-                <p class="p2-subtitle" style="color: #047857;">{{ __('messages.privacy_protected') }}</p>
+                <p class="p2-subtitle p2-privacy-note">{{ __('messages.privacy_protected') }}</p>
             </div>
         </div>
         <div class="p2-body">
             @if ($classmates->isEmpty())
-                <p style="text-align: center; color: #64748b; padding: 1.5rem 0; margin: 0;">
+                <p style="text-align: center; color: var(--stic-muted); padding: 1.5rem 0; margin: 0;">
                     មិនទាន់មានសិស្សផ្សេងទៀតក្នុងថ្នាក់នេះនៅឡើយទេ។
                 </p>
             @else
@@ -402,10 +374,10 @@
                         <div class="p2-classmate-item">
                             <div class="p2-classmate-avatar">{{ mb_substr($cm->name, 0, 1) }}</div>
                             <div style="min-width: 0;">
-                                <div style="font-size: 0.92rem; font-weight: 600; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                <div class="p2-classmate-name">
                                     {{ $cm->name }}
                                 </div>
-                                <div style="font-size: 0.74rem; color: #64748b;">
+                                <div class="p2-classmate-meta">
                                     សមាជិកតាំងពី {{ $cm->created_at->format('M Y') }}
                                 </div>
                             </div>
