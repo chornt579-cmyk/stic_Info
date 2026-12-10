@@ -2,263 +2,88 @@
 
 @section('title', __('messages.teacher_dashboard_title') . ' — STIC Info')
 
-@section('styles')
-<style>
-    .teacher-tabs {
-        display: flex;
-        gap: 0.5rem;
-        border-bottom: 2px solid var(--border);
-        margin-bottom: 1.5rem;
-        overflow-x: auto;
-        white-space: nowrap;
-        padding-bottom: 4px;
-        -webkit-overflow-scrolling: touch;
-    }
-    .teacher-tab-btn {
-        background: transparent;
-        border: none;
-        padding: 0.52rem 0.95rem;
-        font-family: inherit;
-        font-size: 0.88rem;
-        font-weight: 500;
-        color: var(--text-muted);
-        cursor: pointer;
-        border-radius: 6px 6px 0 0;
-        transition: all 0.2s;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-    }
-    .teacher-tab-btn:hover {
-        color: var(--primary);
-        background: #f1f3f4;
-    }
-    .teacher-tab-btn.active {
-        color: var(--primary);
-        font-weight: 600;
-        border-bottom: 3px solid var(--primary);
-        background: #ffffff;
-    }
-    .stat-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 0.85rem;
-        margin-bottom: 1.25rem;
-    }
-    .stat-card {
-        background: #ffffff;
-        border-radius: 10px;
-        padding: 1rem 1.15rem;
-        border: 1px solid var(--border);
-        box-shadow: var(--shadow-sm);
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-    }
-    .stat-title {
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: var(--text-muted);
-        margin-bottom: 0.35rem;
-    }
-    .stat-value {
-        font-size: 1.55rem;
-        font-weight: 700;
-        color: var(--dark);
-    }
-    .two-col-grid {
-        display: grid;
-        grid-template-columns: 2fr 1fr;
-        gap: 1.5rem;
-    }
-    .classes-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 1.2rem;
-    }
-    .class-box {
-        background: #ffffff;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 1.2rem;
-        transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .class-box:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    }
-    .day-pills {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.45rem;
-        margin-bottom: 1rem;
-        width: 100%;
-    }
-    .day-pill {
-        padding: 0.38rem 0.85rem;
-        border-radius: 999px;
-        border: 1px solid var(--border);
-        background: #ffffff;
-        cursor: pointer;
-        font-family: inherit;
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: var(--text-main);
-        transition: all 0.16s ease;
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
-    .day-pill:hover {
-        border-color: var(--primary);
-        color: var(--primary);
-    }
-    .day-pill.is-today {
-        border-color: #21865b;
-        color: #166534;
-        background: #f0fdf4;
-    }
-    .day-pill.active {
-        background: var(--primary);
-        color: #ffffff;
-        border-color: var(--primary);
-    }
-    @media (max-width: 900px) {
-        .day-pills {
-            flex-wrap: nowrap;
-            overflow-x: auto;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-            padding-bottom: 2px;
-        }
-        .day-pills::-webkit-scrollbar {
-            display: none;
-        }
-    }
-    .schedule-day-block {
-        margin-bottom: 1.5rem;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        background: #ffffff;
-        overflow: hidden;
-    }
-    .schedule-day-header {
-        background: #f8f9fa;
-        padding: 0.75rem 1.2rem;
-        font-weight: 600;
-        font-size: 1rem;
-        border-bottom: 1px solid var(--border);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-    .time-slot {
-        display: inline-block;
-        padding: 0.2rem 0.5rem;
-        border-radius: 4px;
-        background: #e8f0fe;
-        color: var(--primary);
-        font-weight: 600;
-        font-size: 0.85rem;
-    }
-    .announcement-item {
-        border-left: 3px solid var(--secondary);
-        padding: 0.9rem;
-        background: #f8f9fa;
-        border-radius: 4px;
-        margin-bottom: 0.8rem;
-    }
-
-    @media (max-width: 900px) {
-        .two-col-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-    @media (max-width: 480px) {
-        .stat-grid {
-            grid-template-columns: 1fr;
-        }
-        .stat-value {
-            font-size: 1.4rem;
-        }
-    }
-</style>
-@endsection
-
 @section('content')
-<!-- Clean Institutional White Welcome Card (STIC Royal Blue & Khmer Gold) -->
-<section class="portal-welcome-card is-teacher" aria-label="Teacher Summary">
-    <div class="portal-welcome-left">
-        <div class="portal-welcome-avatar" aria-hidden="true">
+<!-- Modern Dark-Slate Faculty Hero Banner -->
+<section class="portal-hero is-teacher" aria-label="Teacher Summary">
+    <div class="portal-hero-left">
+        <div class="portal-hero-avatar" aria-hidden="true">
             {{ mb_substr($user->name, 0, 1) }}
         </div>
-        <div>
-            <h1 class="portal-welcome-title">{{ __('messages.teacher_greeting') }}, {{ $user->name }}</h1>
-            <p class="portal-welcome-meta">
-                <span>{{ $user->department->name_kh ?? $user->department->name ?? 'STIC' }}</span>
+        <div style="min-width: 0;">
+            <h1 class="portal-hero-title">{{ __('messages.teacher_greeting') }}, {{ $user->name }}</h1>
+            <p class="portal-hero-tags">
+                <span class="portal-hero-tag">{{ $user->department->name_kh ?? $user->department->name ?? 'STIC' }}</span>
                 @if($user->phone)
-                    <span class="portal-welcome-chip">{{ $user->phone }}</span>
+                    <span class="portal-hero-tag">{{ $user->phone }}</span>
                 @endif
                 @if (isset($selectedTerm) && $selectedTerm)
-                    <span class="portal-welcome-chip">{{ $selectedTerm->display_name }}</span>
+                    <span class="portal-hero-tag">{{ $selectedTerm->display_name }}</span>
                 @endif
             </p>
         </div>
     </div>
 
-    <div class="portal-welcome-metrics">
-        <div class="portal-metric-item">
-            <span class="portal-metric-val">{{ $todaySchedules->count() }}</span>
-            <span class="portal-metric-lbl">{{ __('messages.today') }}</span>
+    <div class="portal-hero-stats">
+        <div class="portal-hero-stat">
+            <span class="portal-hero-stat-val">{{ $todaySchedules->count() }}</span>
+            <span class="portal-hero-stat-lbl">{{ __('messages.today') }}</span>
         </div>
-        <div class="portal-metric-item">
-            <span class="portal-metric-val">{{ $schedules->count() }}</span>
-            <span class="portal-metric-lbl">{{ __('messages.schedules') }}</span>
+        <div class="portal-hero-stat">
+            <span class="portal-hero-stat-val">{{ $schedules->count() }}</span>
+            <span class="portal-hero-stat-lbl">{{ __('messages.schedules') }}</span>
         </div>
-        <div class="portal-metric-item">
-            <span class="portal-metric-val">{{ $classes->count() }}</span>
-            <span class="portal-metric-lbl">{{ __('messages.assigned_classes') }}</span>
+        <div class="portal-hero-stat">
+            <span class="portal-hero-stat-val">{{ $classes->count() }}</span>
+            <span class="portal-hero-stat-lbl">{{ __('messages.assigned_classes') }}</span>
         </div>
     </div>
 </section>
 
 <!-- TAB 1: OVERVIEW & TODAY -->
 <div id="tab-overview" class="teacher-tab-content">
-    <div class="two-col-grid">
-        <!-- Today's Schedule -->
+    <div class="p2-two-col">
+        <!-- Left Column: Today's Teaching Timeline + 7-Day Glance Strip -->
         <div>
-            <div class="card" style="border-top: 4px solid var(--primary);">
-                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
-                    <h2 class="card-title"> {{ __('messages.today_schedule') }} ({{ __('messages.' . $today) }})</h2>
-                    <span class="badge" style="background: #e8f0fe; color: var(--primary);">{{ now()->timezone('Asia/Phnom_Penh')->format('d M Y') }}</span>
+            <div class="p2-surface">
+                <div class="p2-header">
+                    <h2 class="p2-title">{{ __('messages.today_schedule') }} · {{ __('messages.' . $today) }}</h2>
+                    <span class="p2-pill-date">{{ now()->timezone('Asia/Phnom_Penh')->format('d M Y') }}</span>
                 </div>
 
                 @if ($todaySchedules->isEmpty())
-                    <div style="text-align: center; color: var(--text-muted); padding: 1.75rem 1rem;">
-                        <p style="font-size: 1rem; font-weight: 600; color: var(--stic-text); margin-bottom: 0.25rem;">{{ __('messages.no_classes_today') }}</p>
-                        <p style="font-size: 0.85rem; margin-bottom: 1rem;">លោកគ្រូ/អ្នកគ្រូមិនមានកាលវិភាគបង្រៀនសម្រាប់ថ្ងៃនេះឡើយ។</p>
+                    <div class="p2-body" style="text-align: center; padding: 2rem 1.25rem;">
+                        <p style="font-size: 0.98rem; font-weight: 700; color: #0f172a; margin: 0 0 0.25rem 0;">
+                            {{ __('messages.no_classes_today') }}
+                        </p>
+                        <p style="font-size: 0.84rem; color: #64748b; margin: 0 0 1rem 0;">
+                            លោកគ្រូ/អ្នកគ្រូមិនមានកាលវិភាគបង្រៀនសម្រាប់ថ្ងៃនេះឡើយ។
+                        </p>
                         <button type="button" class="btn btn-outline btn-sm" data-teacher-tab="tab-weekly">
                             {{ __('messages.tab_weekly_schedule') }} →
                         </button>
                     </div>
                 @else
-                    <div class="schedule-card-list" style="padding: 0.25rem 0;">
+                    <div class="p2-timeline">
                         @foreach ($todaySchedules as $sch)
-                            <div class="schedule-item-card is-teacher">
-                                <div class="schedule-item-timecol">
+                            <div class="p2-slot is-teacher">
+                                <div class="p2-slot-time">
                                     @if($sch->start_time && $sch->end_time)
-                                        <span class="schedule-time-pill">{{ $sch->formatted_time_range }}</span>
+                                        <span class="p2-time-text">{{ $sch->formatted_time_range }}</span>
                                     @endif
-                                    <span class="schedule-shift-pill">{{ __('messages.shift_' . $sch->shift) }}</span>
+                                    <span class="p2-shift-meta">
+                                        <span class="p2-shift-dot is-{{ $sch->shift }}"></span>
+                                        <span>{{ __('messages.shift_' . $sch->shift) }}</span>
+                                    </span>
                                 </div>
-                                <div class="schedule-item-main">
-                                    <div class="schedule-item-subject">{{ $sch->subject }}</div>
-                                    <div class="schedule-item-sub">
-                                        <span><strong>{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</strong></span>
+                                <div class="p2-slot-main">
+                                    <div class="p2-slot-subject">{{ $sch->subject }}</div>
+                                    <div class="p2-slot-sub">
+                                        <strong>{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</strong>
                                         <span>· {{ $sch->schoolClass->department->name_kh ?? $sch->schoolClass->department->name }}</span>
                                     </div>
                                 </div>
-                                <div class="schedule-item-roomcol">
-                                    <span class="schedule-room-pill">{{ $sch->display_room }}</span>
+                                <div class="p2-slot-room">
+                                    <span class="p2-room-pill">{{ $sch->display_room }}</span>
                                 </div>
                             </div>
                         @endforeach
@@ -266,72 +91,62 @@
                 @endif
             </div>
 
-            <!-- Upcoming / Weekly Teaching Preview (keeps left column balanced on days off) -->
-            @if ($schedules->isNotEmpty())
-                <div class="card" style="margin-top: 1.25rem;">
-                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
-                        <h2 class="card-title">{{ __('messages.weekly_schedule') }}</h2>
-                        <button type="button" class="btn btn-sm btn-outline" data-teacher-tab="tab-weekly">
-                            {{ __('messages.all_days') }} →
-                        </button>
-                    </div>
-                    <div class="schedule-card-list" style="padding: 0.25rem 0;">
-                        @foreach ($schedules->take(4) as $sch)
-                            <div class="schedule-item-card is-teacher">
-                                <div class="schedule-item-timecol">
-                                    <span class="schedule-shift-pill" style="background: var(--stic-gold-soft); color: var(--stic-gold-dark);">{{ __('messages.' . $sch->day_of_week) }}</span>
-                                    @if($sch->start_time && $sch->end_time)
-                                        <span class="schedule-time-pill">{{ $sch->formatted_time_range }}</span>
-                                    @endif
-                                </div>
-                                <div class="schedule-item-main">
-                                    <div class="schedule-item-subject">{{ $sch->subject }}</div>
-                                    <div class="schedule-item-sub">
-                                        <span><strong>{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</strong></span>
-                                    </div>
-                                </div>
-                                <div class="schedule-item-roomcol">
-                                    <span class="schedule-room-pill">{{ $sch->display_room }}</span>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
+            <!-- 7-Day Teaching Glance Strip -->
+            <div class="p2-surface">
+                <div class="p2-header">
+                    <h2 class="p2-title">{{ __('messages.weekly_schedule') }}</h2>
+                    <button type="button" class="btn btn-outline btn-sm" data-teacher-tab="tab-weekly">
+                        {{ __('messages.all_days') }} →
+                    </button>
                 </div>
-            @endif
+                <div class="p2-week-strip">
+                    @foreach ($days as $dayKey)
+                        @php $dayCount = $schedulesByDay->get($dayKey, collect())->count(); @endphp
+                        <button
+                            type="button"
+                            class="p2-week-day {{ $dayKey === $today ? 'is-today' : '' }} {{ $dayCount > 0 ? 'has-slots' : '' }}"
+                            data-teacher-tab="tab-weekly"
+                        >
+                            <span class="p2-week-day-name">{{ __('messages.' . $dayKey) }}</span>
+                            <span class="p2-week-day-count">{{ $dayCount }}</span>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
         </div>
 
-        <!-- Right Column: Internal Announcements for Teachers -->
+        <!-- Right Column: Internal / Faculty Notices -->
         <div>
-            <div class="card" style="border-top: 4px solid var(--secondary);">
-                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
-                    <h2 class="card-title"> {{ __('messages.internal_announcements') }}</h2>
+            <div class="p2-surface">
+                <div class="p2-header">
+                    <h2 class="p2-title">{{ __('messages.internal_announcements') }}</h2>
                     <button type="button" class="btn btn-outline btn-sm" data-restore-hidden-ann style="display: none; font-size: 0.74rem; padding: 0.2rem 0.55rem;">
                         {{ __('messages.restore_hidden_announcements') }}
                     </button>
                 </div>
+
                 @if ($internalAnnouncements->isEmpty())
-                    <p style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+                    <div class="p2-body" style="text-align: center; color: #64748b; padding: 2rem 1rem;">
                         {{ __('messages.empty_data') }}
-                    </p>
+                    </div>
                 @else
-                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <div class="p2-feed">
                         @foreach ($internalAnnouncements as $ann)
-                            <div class="portal-announcement-item" data-dismissible-announcement="{{ $ann->id }}">
-                                <div class="portal-announcement-meta">
-                                    <span class="badge" style="background: #fef6e9; color: #b45309; font-size: 0.72rem;">{{ __('messages.internal_announcements') }}</span>
-                                    <button type="button" data-dismiss-ann="{{ $ann->id }}" title="{{ __('messages.dismiss_announcement') }}" aria-label="{{ __('messages.dismiss_announcement') }}" style="background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 2px 4px; border-radius: 4px; display: inline-flex; align-items: center; flex-shrink: 0;">
+                            <div class="p2-feed-item" data-dismissible-announcement="{{ $ann->id }}">
+                                <div class="p2-feed-top">
+                                    <span class="badge" style="background: #fffbeb; color: #b45309; font-size: 0.72rem; border-radius: 999px; padding: 0.16rem 0.58rem;">
+                                        {{ __('messages.internal_announcements') }}
+                                    </span>
+                                    <button type="button" data-dismiss-ann="{{ $ann->id }}" title="{{ __('messages.dismiss_announcement') }}" aria-label="{{ __('messages.dismiss_announcement') }}" style="background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 2px 4px; border-radius: 6px; display: inline-flex; align-items: center; flex-shrink: 0;">
                                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                                     </button>
                                 </div>
-                                <h4 style="font-size: 0.94rem; font-weight: 700; margin: 0 0 0.3rem 0; color: var(--dark); line-height: 1.45;">
-                                    {{ $ann->title }}
-                                </h4>
-                                <p style="font-size: 0.84rem; color: var(--text-main); margin-bottom: 0.45rem; white-space: pre-line; line-height: 1.55;">
-                                    {{ $ann->content }}
-                                </p>
-                                <span style="font-size: 0.74rem; color: var(--text-muted); display: block;">
-                                     {{ $ann->author->name ?? 'Admin' }} · {{ $ann->created_at->diffForHumans() }}
-                                </span>
+                                <h4 class="p2-feed-title">{{ $ann->title }}</h4>
+                                <p class="p2-feed-body">{{ $ann->content }}</p>
+                                <div class="p2-feed-meta">
+                                    <span>{{ $ann->author->name ?? 'Admin' }}</span>
+                                    <span>{{ $ann->created_at->diffForHumans() }}</span>
+                                </div>
                             </div>
                         @endforeach
                     </div>
@@ -343,13 +158,11 @@
 
 <!-- TAB 2: WEEKLY SCHEDULE (7 DAYS: MON TO SUN) -->
 <div id="tab-weekly" class="teacher-tab-content hidden" style="display: none;">
-    <div class="card">
-        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem;">
+    <div class="p2-surface">
+        <div class="p2-header">
             <div>
-                <h2 class="card-title"> {{ __('messages.weekly_schedule') }} (ច័ន្ទ - អាទិត្យ)</h2>
-                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">
-                    គ្របដណ្ដប់ទាំង ៧ ថ្ងៃក្នុងសប្ដាហ៍ ទាំងថ្នាក់ធម្មតា និងវគ្គបច្ចេកទេសចុងសប្ដាហ៍
-                </p>
+                <h2 class="p2-title">{{ __('messages.weekly_schedule') }} (ច័ន្ទ - អាទិត្យ)</h2>
+                <p class="p2-subtitle">គ្របដណ្ដប់ទាំង ៧ ថ្ងៃក្នុងសប្ដាហ៍ ទាំងថ្នាក់ធម្មតា និងវគ្គបច្ចេកទេសចុងសប្ដាហ៍</p>
             </div>
             <div class="portal-weekly-toolbar">
                 @if (isset($academicTerms) && $academicTerms->count() > 1)
@@ -369,130 +182,130 @@
                     <span>{{ __('messages.print_schedule') }}</span>
                 </a>
             </div>
-            <!-- Day Filter Pills -->
             <div class="day-pills">
                 <button type="button" class="day-pill active" data-day-filter="all">{{ __('messages.all_days') }}</button>
                 @foreach ($days as $dayKey)
-                    <button type="button" 
-                            class="day-pill {{ $dayKey === $today ? 'is-today' : '' }}" 
+                    <button type="button"
+                            class="day-pill {{ $dayKey === $today ? 'is-today' : '' }}"
                             data-day-filter="{{ $dayKey }}">
-                        {{ __('messages.' . $dayKey) }}
-                        @if($dayKey === $today)
-                            ({{ __('messages.today') }})
-                        @endif
+                        {{ __('messages.' . $dayKey) }}@if($dayKey === $today) ({{ __('messages.today') }})@endif
                     </button>
                 @endforeach
             </div>
         </div>
 
-        @if ($schedules->isEmpty())
-            <div style="text-align: center; color: var(--text-muted); padding: 3rem 1rem;">
-                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;"></div>
-                <p style="font-size: 1rem; font-weight: 500;">{{ __('messages.no_schedule_assigned') }}</p>
-            </div>
-        @else
-            @foreach ($days as $dayKey)
-                @php
-                    $dayItems = $schedulesByDay->get($dayKey, collect());
-                @endphp
-                <div class="schedule-day-block" data-day-section="{{ $dayKey }}">
-                    <div class="schedule-day-header">
-                        <div style="display: flex; align-items: center; gap: 0.5rem;">
-                            <span> {{ __('messages.' . $dayKey) }}</span>
-                            @if ($dayKey === $today)
-                                <span class="badge" style="background: #34a853; color: #ffffff; font-size: 0.75rem;">{{ __('messages.today') }}</span>
-                            @endif
-                        </div>
-                        <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: normal;">
-                            {{ $dayItems->count() }} ម៉ោងបង្រៀន
-                        </span>
-                    </div>
-
-                    @if ($dayItems->isEmpty())
-                        <div style="padding: 1.2rem; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
-                            គ្មានម៉ោងបង្រៀនសម្រាប់ {{ __('messages.' . $dayKey) }} ឡើយ។
-                        </div>
-                    @else
-                        <div class="schedule-card-list">
-                            @foreach ($dayItems as $sch)
-                                <div class="schedule-item-card is-teacher">
-                                    <div class="schedule-item-timecol">
-                                        @if($sch->start_time && $sch->end_time)
-                                            <span class="schedule-time-pill">{{ $sch->formatted_time_range }}</span>
-                                        @endif
-                                        <span class="schedule-shift-pill">{{ __('messages.shift_' . $sch->shift) }}</span>
-                                    </div>
-                                    <div class="schedule-item-main">
-                                        <div class="schedule-item-subject">{{ $sch->subject }}</div>
-                                        <div class="schedule-item-sub">
-                                            <span><strong>{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</strong></span>
-                                            <span>· {{ $sch->schoolClass->department->name_kh ?? $sch->schoolClass->department->name }}</span>
-                                        </div>
-                                    </div>
-                                    <div class="schedule-item-roomcol">
-                                        <span class="schedule-room-pill">{{ $sch->display_room }}</span>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
+        <div class="p2-body">
+            @if ($schedules->isEmpty())
+                <div style="text-align: center; color: #64748b; padding: 2.5rem 1rem;">
+                    <p style="font-size: 0.96rem; font-weight: 600; margin: 0;">{{ __('messages.no_schedule_assigned') }}</p>
                 </div>
-            @endforeach
-        @endif
+            @else
+                <div class="p2-day-list">
+                    @foreach ($days as $dayKey)
+                        @php $dayItems = $schedulesByDay->get($dayKey, collect()); @endphp
+                        @if ($dayItems->isEmpty())
+                            <div class="p2-day-empty" data-day-section="{{ $dayKey }}">
+                                <div>
+                                    <strong>{{ __('messages.' . $dayKey) }}</strong>
+                                    @if ($dayKey === $today)
+                                        <span class="badge" style="background: #10b981; color: #ffffff; font-size: 0.7rem; margin-left: 4px;">{{ __('messages.today') }}</span>
+                                    @endif
+                                </div>
+                                <span>គ្មានម៉ោងបង្រៀន</span>
+                            </div>
+                        @else
+                            <div class="p2-surface" data-day-section="{{ $dayKey }}">
+                                <div class="p2-header" style="background: #f8fafc; padding: 0.75rem 1.2rem;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <span style="font-weight: 700; color: #0f172a;">{{ __('messages.' . $dayKey) }}</span>
+                                        @if ($dayKey === $today)
+                                            <span class="badge" style="background: #10b981; color: #ffffff; font-size: 0.72rem;">{{ __('messages.today') }}</span>
+                                        @endif
+                                    </div>
+                                    <span class="p2-pill-date">{{ $dayItems->count() }} ម៉ោងបង្រៀន</span>
+                                </div>
+                                <div class="p2-timeline">
+                                    @foreach ($dayItems as $sch)
+                                        <div class="p2-slot is-teacher">
+                                            <div class="p2-slot-time">
+                                                @if($sch->start_time && $sch->end_time)
+                                                    <span class="p2-time-text">{{ $sch->formatted_time_range }}</span>
+                                                @endif
+                                                <span class="p2-shift-meta">
+                                                    <span class="p2-shift-dot is-{{ $sch->shift }}"></span>
+                                                    <span>{{ __('messages.shift_' . $sch->shift) }}</span>
+                                                </span>
+                                            </div>
+                                            <div class="p2-slot-main">
+                                                <div class="p2-slot-subject">{{ $sch->subject }}</div>
+                                                <div class="p2-slot-sub">
+                                                    <strong>{{ $sch->schoolClass->name_kh ?? $sch->schoolClass->name }}</strong>
+                                                    <span>· {{ $sch->schoolClass->department->name_kh ?? $sch->schoolClass->department->name }}</span>
+                                                </div>
+                                            </div>
+                                            <div class="p2-slot-room">
+                                                <span class="p2-room-pill">{{ $sch->display_room }}</span>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                    @endforeach
+                </div>
+            @endif
+        </div>
     </div>
 </div>
 
 <!-- TAB 3: ASSIGNED CLASSES & STUDENTS -->
 <div id="tab-classes" class="teacher-tab-content hidden" style="display: none;">
-    <div class="card">
-        <div class="card-header">
-            <h2 class="card-title"> {{ __('messages.assigned_classes') }} ({{ $classes->count() }})</h2>
+    <div class="p2-surface">
+        <div class="p2-header">
+            <h2 class="p2-title">{{ __('messages.assigned_classes') }} ({{ $classes->count() }})</h2>
         </div>
-
-        @if ($classes->isEmpty())
-            <div style="text-align: center; color: var(--text-muted); padding: 3rem 1rem;">
-                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;"></div>
-                <p style="font-size: 1rem; font-weight: 500;">{{ __('messages.no_classes_assigned') }}</p>
-            </div>
-        @else
-            <div class="classes-grid">
-                @foreach ($classes as $c)
-                    <div class="class-box">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem;">
+        <div class="p2-body">
+            @if ($classes->isEmpty())
+                <div style="text-align: center; color: #64748b; padding: 2.5rem 1rem;">
+                    <p style="font-size: 0.96rem; font-weight: 600; margin: 0;">{{ __('messages.no_classes_assigned') }}</p>
+                </div>
+            @else
+                <div class="p2-classes-grid">
+                    @foreach ($classes as $c)
+                        <div class="p2-class-card">
                             <div>
-                                <h3 style="font-size: 1.15rem; color: var(--dark); font-weight: 700;">
-                                    {{ $c->name_kh ?? $c->name }}
-                                </h3>
-                                <p style="font-size: 0.85rem; color: var(--text-muted);">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.45rem;">
+                                    <h3 style="font-size: 1.02rem; color: #0f172a; font-weight: 700; margin: 0; line-height: 1.35;">
+                                        {{ $c->name_kh ?? $c->name }}
+                                    </h3>
+                                    <span class="badge" style="background: #eff6ff; color: #1d4ed8; font-size: 0.72rem; border-radius: 999px; flex-shrink: 0;">
+                                        ឆ្នាំទី {{ $c->year }}
+                                    </span>
+                                </div>
+                                <p style="font-size: 0.82rem; color: #64748b; margin: 0 0 0.75rem 0;">
                                     {{ $c->department->name_kh ?? $c->department->name }}
                                 </p>
+                                <div class="p2-chip-row">
+                                    <span class="p2-soft-chip">{{ __('messages.shift_' . $c->shift) }}</span>
+                                    <span class="p2-soft-chip">{{ __('messages.room') }} {{ $c->room ?? 'N/A' }}</span>
+                                    <span class="p2-soft-chip">{{ $c->students_count }} នាក់</span>
+                                    @if($c->pivot->subject)
+                                        <span class="p2-soft-chip" style="background: #fffbeb; color: #b45309;">{{ $c->pivot->subject }}</span>
+                                    @endif
+                                </div>
                             </div>
-                            <span class="badge" style="background: #e8f0fe; color: var(--primary);">
-                                ឆ្នាំទី {{ $c->year }}
-                            </span>
-                        </div>
 
-                        <div style="margin-bottom: 1rem; font-size: 0.9rem; display: flex; flex-direction: column; gap: 0.3rem;">
-                            <div> {{ __('messages.shift') }}: <strong>{{ ucfirst($c->shift) }}</strong></div>
-                            <div> {{ __('messages.room') }}: <strong>{{ $c->room ?? 'N/A' }}</strong> ({{ __('messages.floor') }} {{ $c->floor ?? '-' }})</div>
-                            @if($c->pivot->subject)
-                                <div> {{ __('messages.subject') }}: <strong>{{ $c->pivot->subject }}</strong></div>
-                            @endif
-                            <div> {{ __('messages.students_count') }}: <strong>{{ $c->students_count }} នាក់</strong></div>
-                        </div>
-
-                        <div style="border-top: 1px solid var(--border); padding-top: 0.8rem;">
-                            <button type="button" 
-                                    class="btn btn-secondary btn-sm" 
+                            <button type="button"
+                                    class="btn btn-outline btn-sm"
                                     style="width: 100%; text-align: center;"
                                     data-announce-class-id="{{ $c->id }}">
-                                 {{ __('messages.post_announcement') }}
+                                {{ __('messages.post_announcement') }} →
                             </button>
                         </div>
-                    </div>
-                @endforeach
-            </div>
-        @endif
+                    @endforeach
+                </div>
+            @endif
+        </div>
     </div>
 </div>
 
@@ -504,45 +317,46 @@
     @endphp
 
     @if (is_array($quickShareAnnouncement) && !empty($quickShareAnnouncement['text']))
-        <div id="teacher-quick-share-card" class="card" style="background: #f0f9ff; border: 1px solid #7dd3fc; border-left: 4px solid #0284c7; margin-bottom: 1.25rem; max-width: 100%;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.65rem;">
-                <div style="min-width: 0;">
-                    <div style="font-size: 0.95rem; font-weight: 700; color: #0c4a6e;">
-                        {{ __('messages.quick_share_telegram_title') }}
-                        @if (!empty($quickShareAnnouncement['audience']))
-                            <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 0.75rem; margin-left: 6px;">
-                                {{ $quickShareAnnouncement['audience'] }}
-                            </span>
-                        @endif
+        <div id="teacher-quick-share-card" class="p2-surface" style="background: #f0f9ff; border-color: #7dd3fc; margin-bottom: 1.25rem; max-width: 100%;">
+            <div class="p2-body">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.65rem;">
+                    <div style="min-width: 0;">
+                        <div style="font-size: 0.95rem; font-weight: 700; color: #0c4a6e;">
+                            {{ __('messages.quick_share_telegram_title') }}
+                            @if (!empty($quickShareAnnouncement['audience']))
+                                <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 0.75rem; margin-left: 6px;">
+                                    {{ $quickShareAnnouncement['audience'] }}
+                                </span>
+                            @endif
+                        </div>
+                        <p style="font-size: 0.8rem; color: #0369a1; margin: 0.2rem 0 0 0;">
+                            {{ __('messages.quick_share_telegram_hint') }}
+                        </p>
                     </div>
-                    <p style="font-size: 0.8rem; color: #0369a1; margin: 0.2rem 0 0 0;">
-                        {{ __('messages.quick_share_telegram_hint') }}
-                    </p>
+                    <div style="display: inline-flex; flex-wrap: wrap; gap: 0.5rem;">
+                        <button type="button" class="btn btn-sm btn-secondary teacher-copy-ann-btn" data-share-text="{{ $quickShareAnnouncement['text'] }}">
+                            {{ __('messages.copy_message') }}
+                        </button>
+                        <button type="button" class="btn btn-sm teacher-telegram-ann-btn" style="background: #0088cc; color: #ffffff;" data-share-text="{{ $quickShareAnnouncement['text'] }}">
+                            {{ __('messages.open_telegram_share') }}
+                        </button>
+                    </div>
                 </div>
-                <div style="display: inline-flex; flex-wrap: wrap; gap: 0.5rem;">
-                    <button type="button" class="btn btn-sm btn-secondary teacher-copy-ann-btn" data-share-text="{{ $quickShareAnnouncement['text'] }}">
-                        {{ __('messages.copy_message') }}
-                    </button>
-                    <button type="button" class="btn btn-sm teacher-telegram-ann-btn" style="background: #0088cc; color: #ffffff;" data-share-text="{{ $quickShareAnnouncement['text'] }}">
-                        {{ __('messages.open_telegram_share') }}
-                    </button>
-                </div>
+                <pre style="margin: 0; padding: 0.7rem 0.85rem; background: #ffffff; border: 1px solid #bae6fd; border-radius: 10px; font-family: inherit; font-size: 0.8rem; color: #334155; max-height: 120px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;">{{ $quickShareAnnouncement['text'] }}</pre>
             </div>
-            <pre style="margin: 0; padding: 0.7rem 0.85rem; background: #ffffff; border: 1px solid #bae6fd; border-radius: 8px; font-family: inherit; font-size: 0.8rem; color: #334155; max-height: 120px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;">{{ $quickShareAnnouncement['text'] }}</pre>
         </div>
     @endif
 
-    <div class="two-col-grid">
+    <div class="p2-equal-col">
         <!-- Post Announcement Form -->
-        <div>
-            <div class="card" style="border-top: 4px solid var(--primary);">
-                <div class="card-header">
-                    <h2 class="card-title"> {{ __('messages.post_announcement') }}</h2>
-                </div>
-
+        <div class="p2-surface">
+            <div class="p2-header">
+                <h2 class="p2-title">{{ __('messages.post_announcement') }}</h2>
+            </div>
+            <div class="p2-body">
                 @if ($classes->isEmpty())
-                    <p style="color: var(--text-muted); padding: 1.5rem;">
-                         {{ __('messages.no_classes_assigned') }}
+                    <p style="color: #64748b; padding: 1rem 0; margin: 0;">
+                        {{ __('messages.no_classes_assigned') }}
                     </p>
                 @else
                     <form action="{{ route('teacher.announcements.store') }}" method="POST">
@@ -557,41 +371,41 @@
                                     </option>
                                 @endforeach
                             </select>
-                            <small style="color: var(--text-muted); font-size: 0.8rem;">
-                                 {{ __('messages.only_teaching_classes_allowed') }}
+                            <small style="color: #64748b; font-size: 0.78rem;">
+                                {{ __('messages.only_teaching_classes_allowed') }}
                             </small>
                         </div>
 
                         <div class="form-group">
                             <label for="announcement_title" class="form-label">{{ __('messages.announcement_title') }} *</label>
-                            <input type="text" 
-                                   name="title" 
-                                   id="announcement_title" 
-                                   class="form-control" 
-                                   required 
-                                   maxlength="255" 
+                            <input type="text"
+                                   name="title"
+                                   id="announcement_title"
+                                   class="form-control"
+                                   required
+                                   maxlength="255"
                                    placeholder="ឧ. ដំណឹងស្ដីពីការប្រគល់កិច្ចការផ្ទះ ឬការប្ដូរម៉ោងរៀន...">
                         </div>
 
                         <div class="form-group">
                             <label for="announcement_content" class="form-label">{{ __('messages.announcement_content') }} *</label>
-                            <textarea name="content" 
-                                      id="announcement_content" 
-                                      class="form-control" 
-                                      rows="5" 
-                                      required 
+                            <textarea name="content"
+                                      id="announcement_content"
+                                      class="form-control"
+                                      rows="5"
+                                      required
                                       placeholder="សរសេរខ្លឹមសារលម្អិតនៅទីនេះ..."></textarea>
-                            <small style="color: var(--text-muted); font-size: 0.8rem;">
-                                 កម្រិតការពារ Rate Limit: អនុញ្ញាតអតិបរមា ១០ ដង/ម៉ោង
+                            <small style="color: #64748b; font-size: 0.78rem;">
+                                កម្រិតការពារ Rate Limit: អនុញ្ញាតអតិបរមា ១០ ដង/ម៉ោង
                             </small>
                         </div>
 
-                        <div class="form-group" style="background: #f8fafc; padding: 0.85rem; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 0.5rem;">
-                            <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer; margin-bottom: 0.4rem;">
+                        <div class="form-group" style="background: #f8fafc; padding: 0.85rem; border-radius: 10px; border: 1px solid #e2e8f0; margin-top: 0.5rem;">
+                            <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer; margin-bottom: 0.45rem;">
                                 <input type="checkbox" name="send_telegram" value="1" checked style="margin-top: 3px;">
                                 <div>
-                                    <strong style="font-size: 0.88rem; color: #1e293b;">ផ្ញើការជូនដំណឹងបន្ទាន់ទៅកាន់ទូរស័ព្ទដៃតាម Telegram (Phone Alert)</strong>
-                                    <p style="font-size: 0.78rem; color: #64748b; margin: 0;">
+                                    <strong style="font-size: 0.86rem; color: #0f172a;">ផ្ញើការជូនដំណឹងបន្ទាន់ទៅកាន់ទូរស័ព្ទដៃតាម Telegram (Phone Alert)</strong>
+                                    <p style="font-size: 0.76rem; color: #64748b; margin: 0;">
                                         ប្រព័ន្ធនឹងផ្ញើសេចក្តីជូនដំណឹងនេះទៅកាន់ Telegram Channel/Group ដែលបន្លឺសំឡេងរោទិ៍ Push Notification ផ្ទាល់លើទូរស័ព្ទដៃសិស្សក្នុងថ្នាក់។
                                     </p>
                                 </div>
@@ -599,8 +413,8 @@
                             <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer;">
                                 <input type="checkbox" name="send_browser_alert" value="1" checked style="margin-top: 3px;">
                                 <div>
-                                    <strong style="font-size: 0.88rem; color: #1e293b;">បញ្ជូនការជូនដំណឹងលើ Browser & Computer (Web Notification Alert)</strong>
-                                    <p style="font-size: 0.78rem; color: #64748b; margin: 0;">
+                                    <strong style="font-size: 0.86rem; color: #0f172a;">បញ្ជូនការជូនដំណឹងលើ Browser & Computer (Web Notification Alert)</strong>
+                                    <p style="font-size: 0.76rem; color: #64748b; margin: 0;">
                                         បន្លឺសំឡេង និងលោតផ្ទាំង Alert លើ Browser កុំព្យូទ័រ ឬទូរស័ព្ទដៃរបស់សិស្សដែលកំពុងបើកប្រព័ន្ធ STIC Info។
                                     </p>
                                 </div>
@@ -617,189 +431,164 @@
                         </div>
 
                         <button type="submit" class="btn btn-primary" style="width: 100%;">
-                             {{ __('messages.publish') }}
+                            {{ __('messages.publish') }}
                         </button>
                     </form>
                 @endif
             </div>
         </div>
 
-        <!-- Sent Announcements History -->
-        <div>
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title"> {{ __('messages.sent_announcements') }}</h2>
-                </div>
-
-                @if ($sentAnnouncements->isEmpty())
-                    <p style="text-align: center; color: var(--text-muted); padding: 2rem 1rem;">
-                        {{ __('messages.no_announcements_sent') }}
-                    </p>
-                @else
-                    <div style="display: flex; flex-direction: column; gap: 0.8rem;">
-                        @foreach ($sentAnnouncements as $ann)
-                            @php
-                                $annClassObj = $teacherClassLookup->get($ann->target_id);
-                                $annClassLabel = $annClassObj ? ($annClassObj->name_kh ?? $annClassObj->name) : __('messages.classes');
-                                $annTimeStr = ($ann->created_at ?? now())->timezone('Asia/Phnom_Penh')->format('d/m/Y g:i A');
-                                $annShareText = "សេចក្ដីជូនដំណឹង — STIC Info\n"
-                                    . "--------------------\n"
-                                    . "ចំណងជើង៖ {$ann->title}\n"
-                                    . "គោលដៅ៖ {$annClassLabel}\n\n"
-                                    . strip_tags((string) $ann->content) . "\n\n"
-                                    . "--------------------\n"
-                                    . "ផ្សាយដោយ៖ {$user->name} · {$annTimeStr}";
-                            @endphp
-                            <div class="announcement-item" style="border-left-color: var(--primary);">
-                                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
-                                    <div style="min-width: 0;">
-                                        <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--dark);">
-                                            {{ $ann->title }}
-                                        </h4>
-                                        @if ($annClassObj)
-                                            <span class="badge" style="background: #e8f0fe; color: var(--primary); font-size: 0.72rem; margin-bottom: 0.35rem;">
-                                                {{ $annClassLabel }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                    <div style="display: inline-flex; flex-wrap: wrap; gap: 0.35rem; align-items: center;">
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm teacher-copy-ann-btn"
-                                            style="background: #e2e8f0; color: #1e293b; padding: 0.26rem 0.55rem; font-size: 0.76rem; white-space: nowrap;"
-                                            data-share-text="{{ $annShareText }}"
-                                        >
-                                            {{ __('messages.copy_message') }}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm teacher-telegram-ann-btn"
-                                            style="background: #0088cc; color: #ffffff; padding: 0.26rem 0.55rem; font-size: 0.76rem; white-space: nowrap;"
-                                            data-share-text="{{ $annShareText }}"
-                                        >
-                                            Telegram
-                                        </button>
-                                        <!-- Delete Button -->
-                                        <form action="{{ route('teacher.announcements.destroy', $ann) }}" 
-                                              method="POST" 
-                                              class="delete-announcement-form"
-                                              data-confirm="{{ __('messages.confirm_delete') }}">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" 
-                                                    class="btn btn-danger btn-sm" 
-                                                    style="display: inline-flex; align-items: center; gap: 4px; padding: 0.26rem 0.55rem; font-size: 0.76rem; white-space: nowrap;" 
-                                                    title="{{ __('messages.delete') }}">
-                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                                                <span>{{ __('messages.delete') }}</span>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                                <p style="font-size: 0.85rem; color: var(--text-main); margin-bottom: 0.4rem; white-space: pre-line;">
-                                    {{ $ann->content }}
-                                </p>
-                                <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">
-                                     {{ $ann->created_at->diffForHumans() }} · {{ $annTimeStr }}
-                                </span>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
+        <!-- Sent Announcements History Feed -->
+        <div class="p2-surface">
+            <div class="p2-header">
+                <h2 class="p2-title">{{ __('messages.sent_announcements') }}</h2>
             </div>
+
+            @if ($sentAnnouncements->isEmpty())
+                <div class="p2-body" style="text-align: center; color: #64748b; padding: 2rem 1rem;">
+                    {{ __('messages.no_announcements_sent') }}
+                </div>
+            @else
+                <div class="p2-feed">
+                    @foreach ($sentAnnouncements as $ann)
+                        @php
+                            $annClassObj = $teacherClassLookup->get($ann->target_id);
+                            $annClassLabel = $annClassObj ? ($annClassObj->name_kh ?? $annClassObj->name) : __('messages.classes');
+                            $annTimeStr = ($ann->created_at ?? now())->timezone('Asia/Phnom_Penh')->format('d/m/Y g:i A');
+                            $annShareText = "សេចក្ដីជូនដំណឹង — STIC Info\n"
+                                . "--------------------\n"
+                                . "ចំណងជើង៖ {$ann->title}\n"
+                                . "គោលដៅ៖ {$annClassLabel}\n\n"
+                                . strip_tags((string) $ann->content) . "\n\n"
+                                . "--------------------\n"
+                                . "ផ្សាយដោយ៖ {$user->name} · {$annTimeStr}";
+                        @endphp
+                        <div class="p2-feed-item">
+                            <div class="p2-feed-top" style="flex-wrap: wrap;">
+                                <div style="min-width: 0;">
+                                    @if ($annClassObj)
+                                        <span class="badge" style="background: #eff6ff; color: #1d4ed8; font-size: 0.72rem; border-radius: 999px;">
+                                            {{ $annClassLabel }}
+                                        </span>
+                                    @endif
+                                </div>
+                                <div style="display: inline-flex; flex-wrap: wrap; gap: 0.35rem; align-items: center;">
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm teacher-copy-ann-btn"
+                                        style="background: #f1f5f9; color: #1e293b; padding: 0.24rem 0.55rem; font-size: 0.75rem; white-space: nowrap;"
+                                        data-share-text="{{ $annShareText }}"
+                                    >
+                                        {{ __('messages.copy_message') }}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm teacher-telegram-ann-btn"
+                                        style="background: #0088cc; color: #ffffff; padding: 0.24rem 0.55rem; font-size: 0.75rem; white-space: nowrap;"
+                                        data-share-text="{{ $annShareText }}"
+                                    >
+                                        Telegram
+                                    </button>
+                                    <form action="{{ route('teacher.announcements.destroy', $ann) }}"
+                                          method="POST"
+                                          class="delete-announcement-form"
+                                          data-confirm="{{ __('messages.confirm_delete') }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm"
+                                                style="display: inline-flex; align-items: center; gap: 4px; padding: 0.24rem 0.55rem; font-size: 0.75rem; white-space: nowrap;"
+                                                title="{{ __('messages.delete') }}">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                            <span>{{ __('messages.delete') }}</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            <h4 class="p2-feed-title">{{ $ann->title }}</h4>
+                            <p class="p2-feed-body">{{ $ann->content }}</p>
+                            <div class="p2-feed-meta">
+                                <span>{{ $ann->created_at->diffForHumans() }} · {{ $annTimeStr }}</span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
         </div>
     </div>
 </div>
 
 <!-- TAB 5: PROFILE & SECURITY -->
 <div id="tab-profile" class="teacher-tab-content hidden" style="display: none;">
-    <div class="two-col-grid">
-        <!-- Contact & Profile Details -->
-        <div class="card">
-            <div class="card-header">
-                <h2 class="card-title"> {{ __('messages.profile') }}</h2>
+    <div class="p2-equal-col">
+        <!-- Digital Faculty ID & Phone Update -->
+        <div class="p2-surface">
+            <div class="p2-header">
+                <h2 class="p2-title">{{ __('messages.profile') }}</h2>
             </div>
-            
-            <form action="{{ route('teacher.profile.update') }}" method="POST">
-                @csrf
-                @method('PUT')
-                <div class="form-group">
-                    <label class="form-label">{{ __('messages.full_name') }}</label>
-                    <input type="text" class="form-control" value="{{ $user->name }}" readonly style="background: #f8f9fa;">
+            <div class="p2-body">
+                <div class="p2-id-list">
+                    <div class="p2-id-row">
+                        <span class="p2-id-label">{{ __('messages.full_name') }}</span>
+                        <span class="p2-id-value">{{ $user->name }}</span>
+                    </div>
+                    <div class="p2-id-row">
+                        <span class="p2-id-label">{{ __('messages.email') }}</span>
+                        <span class="p2-id-value">{{ $user->email }}</span>
+                    </div>
+                    <div class="p2-id-row">
+                        <span class="p2-id-label">{{ __('messages.departments') }}</span>
+                        <span class="p2-id-value">{{ $user->department->name_kh ?? $user->department->name ?? 'N/A' }}</span>
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label class="form-label">{{ __('messages.email') }}</label>
-                    <input type="email" class="form-control" value="{{ $user->email }}" readonly style="background: #f8f9fa;">
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">{{ __('messages.departments') }}</label>
-                    <input type="text" class="form-control" value="{{ $user->department->name_kh ?? $user->department->name ?? 'N/A' }}" readonly style="background: #f8f9fa;">
-                </div>
-
-                <div class="form-group">
-                    <label for="teacher_phone" class="form-label">{{ __('messages.phone') }}</label>
-                    <input type="text" 
-                           name="phone" 
-                           id="teacher_phone" 
-                           class="form-control" 
-                           value="{{ old('phone', $user->phone) }}" 
-                           placeholder="{{ __('messages.phone_placeholder') }}">
-                    <small style="color: var(--text-muted); font-size: 0.8rem;">
-                        ទម្រង់លេខទូរស័ព្ទត្រឹមត្រូវ (ឧ. 012 345 678)
-                    </small>
-                </div>
-
-                <button type="submit" class="btn btn-primary">
-                     {{ __('messages.save') }}
-                </button>
-            </form>
+                <form action="{{ route('teacher.profile.update') }}" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <div class="form-group">
+                        <label for="teacher_phone" class="form-label">{{ __('messages.phone') }}</label>
+                        <input type="text"
+                               name="phone"
+                               id="teacher_phone"
+                               class="form-control"
+                               value="{{ old('phone', $user->phone) }}"
+                               placeholder="{{ __('messages.phone_placeholder') }}">
+                        <small style="color: #64748b; font-size: 0.78rem;">
+                            ទម្រង់លេខទូរស័ព្ទត្រឹមត្រូវ (ឧ. 012 345 678)
+                        </small>
+                    </div>
+                    <button type="submit" class="btn btn-primary">{{ __('messages.save') }}</button>
+                </form>
+            </div>
         </div>
 
-        <!-- Change Password Card -->
-        <div class="card">
-            <div class="card-header">
-                <h2 class="card-title"> {{ __('messages.change_password') }}</h2>
+        <!-- Change Password -->
+        <div class="p2-surface">
+            <div class="p2-header">
+                <h2 class="p2-title">{{ __('messages.change_password') }}</h2>
             </div>
+            <div class="p2-body">
+                <form action="{{ route('password.change') }}" method="POST">
+                    @csrf
+                    <div class="form-group">
+                        <label for="teacher_current_password" class="form-label">{{ __('messages.current_password') }} *</label>
+                        <input type="password" name="current_password" id="teacher_current_password" class="form-control" required>
+                    </div>
 
-            <form action="{{ route('password.change') }}" method="POST">
-                @csrf
-                <div class="form-group">
-                    <label for="teacher_current_password" class="form-label">{{ __('messages.current_password') }} *</label>
-                    <input type="password" 
-                           name="current_password" 
-                           id="teacher_current_password" 
-                           class="form-control" 
-                           required>
-                </div>
+                    <div class="form-group">
+                        <label for="teacher_new_password" class="form-label">{{ __('messages.new_password') }} *</label>
+                        <input type="password" name="new_password" id="teacher_new_password" class="form-control" required minlength="8">
+                        <small style="color: #64748b; font-size: 0.78rem;">{{ __('messages.password_min') }}</small>
+                    </div>
 
-                <div class="form-group">
-                    <label for="teacher_new_password" class="form-label">{{ __('messages.new_password') }} *</label>
-                    <input type="password" 
-                           name="new_password" 
-                           id="teacher_new_password" 
-                           class="form-control" 
-                           required 
-                           minlength="8">
-                    <small style="color: var(--text-muted); font-size: 0.8rem;">
-                        {{ __('messages.password_min') }}
-                    </small>
-                </div>
+                    <div class="form-group">
+                        <label for="teacher_new_password_confirmation" class="form-label">{{ __('messages.new_password_confirmation') }} *</label>
+                        <input type="password" name="new_password_confirmation" id="teacher_new_password_confirmation" class="form-control" required>
+                    </div>
 
-                <div class="form-group">
-                    <label for="teacher_new_password_confirmation" class="form-label">{{ __('messages.new_password_confirmation') }} *</label>
-                    <input type="password" 
-                           name="new_password_confirmation" 
-                           id="teacher_new_password_confirmation" 
-                           class="form-control" 
-                           required>
-                </div>
-
-                <button type="submit" class="btn btn-warning" style="width: 100%;">
-                     {{ __('messages.change_password') }}
-                </button>
-            </form>
+                    <button type="submit" class="btn btn-warning" style="width: 100%;">{{ __('messages.change_password') }}</button>
+                </form>
+            </div>
         </div>
     </div>
 </div>

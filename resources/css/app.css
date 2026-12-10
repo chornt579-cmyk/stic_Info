@@ -2436,23 +2436,24 @@ nav[role="navigation"] svg {
     right: 0;
     height: var(--topbar-height);
     z-index: 100;
-    background: var(--stic-surface);
-    border-top: 3px solid var(--stic-primary);
-    border-bottom: 1px solid var(--stic-border);
-    box-shadow: var(--shadow-sm);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid #e6ebf2;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
     display: flex;
     align-items: center;
 }
 
 .portal-topbar-inner {
     width: 100%;
-    max-width: 1240px;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 0 1.25rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.6rem;
+    gap: 0.75rem;
 }
 
 .portal-brand {
@@ -2464,35 +2465,38 @@ nav[role="navigation"] svg {
 }
 
 .portal-brand img {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     border-radius: 8px;
     object-fit: contain;
 }
 
 .portal-brand-name {
-    font-size: 0.98rem;
+    font-size: 0.96rem;
     font-weight: 700;
-    color: var(--stic-primary-dark);
+    color: #0f172a;
     white-space: nowrap;
     line-height: 1.2;
 }
 
 .portal-brand-role {
     display: block;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 600;
-    color: var(--stic-muted);
+    color: #64748b;
 }
 
 .portal-nav-desktop {
     display: flex;
     align-items: center;
-    gap: 0.2rem;
+    gap: 0.15rem;
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
+    background: #f1f5f9;
+    padding: 0.24rem;
+    border-radius: 999px;
 }
 
 .portal-nav-desktop::-webkit-scrollbar {
@@ -2502,14 +2506,14 @@ nav[role="navigation"] svg {
 .portal-nav-btn {
     background: transparent;
     border: none;
-    padding: 0.42rem 0.68rem;
-    border-radius: 8px;
+    padding: 0.38rem 0.8rem;
+    border-radius: 999px;
     font-family: inherit;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    color: var(--stic-muted);
+    color: #475569;
     cursor: pointer;
-    transition: background 0.16s ease, color 0.16s ease;
+    transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
     white-space: nowrap;
     flex-shrink: 0;
     display: inline-flex;
@@ -2518,13 +2522,15 @@ nav[role="navigation"] svg {
 }
 
 .portal-nav-btn:hover {
-    background: var(--stic-surface-muted);
-    color: var(--stic-primary);
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.65);
 }
 
 .portal-nav-btn.active {
-    background: var(--stic-primary-soft);
+    background: #ffffff;
     color: var(--stic-primary);
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
 /* Official STIC Gold Warning / Action Button (e.g., Change Password) */
@@ -2552,9 +2558,9 @@ nav[role="navigation"] svg {
 .portal-main {
     flex: 1;
     width: 100%;
-    max-width: 1240px;
+    max-width: 1200px;
     margin: 0 auto;
-    padding: calc(var(--topbar-height) + 1.5rem) 1.25rem 2.5rem;
+    padding: calc(var(--topbar-height) + 1.4rem) 1.25rem 2.75rem;
 }
 
 @media (max-width: 1180px) {
@@ -2577,7 +2583,7 @@ nav[role="navigation"] svg {
     background: var(--stic-surface);
 }
 
-/* Mobile Bottom Navigation Bar (App-like PWA Nav) */
+/* Mobile Bottom Navigation Bar (Frosted App-like Nav) */
 .portal-bottom-nav {
     display: none;
     position: fixed;
@@ -2585,9 +2591,11 @@ nav[role="navigation"] svg {
     right: 0;
     bottom: 0;
     z-index: 100;
-    background: var(--stic-surface);
-    border-top: 1px solid var(--stic-border);
-    box-shadow: 0 -2px 10px rgba(32, 36, 58, 0.06);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid #e6ebf2;
+    box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.05);
     padding: 0.35rem 0.25rem calc(0.4rem + env(safe-area-inset-bottom));
     grid-template-columns: repeat(5, 1fr);
 }
@@ -2604,9 +2612,9 @@ nav[role="navigation"] svg {
     font-family: inherit;
     font-size: 0.68rem;
     font-weight: 600;
-    color: var(--stic-muted);
+    color: #64748b;
     cursor: pointer;
-    border-radius: 8px;
+    border-radius: 10px;
     transition: color 0.15s ease, background 0.15s ease;
     min-width: 0;
 }
@@ -2620,122 +2628,541 @@ nav[role="navigation"] svg {
 
 .portal-bottom-btn.active {
     color: var(--stic-primary);
-    background: var(--stic-primary-soft);
+    background: #eff4ff;
+    font-weight: 700;
 }
 
-/* Clean White Institutional Welcome Card (Desktop horizontal, Mobile compact) */
-.portal-welcome-card {
-    background: linear-gradient(135deg, #ffffff 0%, #f3f6ff 100%);
-    border: 1px solid #dbe4f8;
-    box-shadow: inset 4px 0 0 var(--stic-primary), var(--shadow-xs);
-    border-radius: 12px;
-    padding: 1.2rem 1.4rem;
-    margin-bottom: 1.35rem;
+/* ======================================================== */
+/* PORTAL V2: MINIMAL MODERN HERO & TIMELINE SYSTEM         */
+/* ======================================================== */
+.portal-hero {
+    background: linear-gradient(125deg, #1e2959 0%, #2a3b84 55%, #374fc7 100%);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 1.35rem 1.65rem;
+    margin-bottom: 1.45rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1.25rem;
+    box-shadow: 0 10px 26px rgba(30, 41, 89, 0.14);
 }
 
-.portal-welcome-card.is-teacher {
-    background: linear-gradient(135deg, #ffffff 0%, #fffbf0 100%);
-    border-color: #f3e2b3;
-    box-shadow: inset 4px 0 0 var(--stic-gold), var(--shadow-xs);
+.portal-hero.is-teacher {
+    background: linear-gradient(125deg, #0f172a 0%, #1e293b 62%, #334155 100%);
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
 }
 
-.portal-welcome-left {
+.portal-hero-left {
     display: flex;
     align-items: center;
-    gap: 0.95rem;
+    gap: 1rem;
     min-width: 0;
 }
 
-.portal-welcome-avatar {
-    width: 50px;
-    height: 50px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, var(--stic-primary) 0%, var(--stic-primary-light) 100%);
+.portal-hero-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
     color: #ffffff;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 3px 8px rgba(48, 58, 152, 0.2);
 }
 
-.portal-welcome-card.is-teacher .portal-welcome-avatar {
-    background: linear-gradient(135deg, var(--stic-gold-dark) 0%, var(--stic-gold) 100%);
-    color: #ffffff;
-    box-shadow: 0 3px 8px rgba(217, 154, 37, 0.24);
+.portal-hero.is-teacher .portal-hero-avatar {
+    background: rgba(245, 180, 61, 0.18);
+    border-color: rgba(245, 180, 61, 0.65);
+    color: #fcd34d;
 }
 
-.portal-welcome-title {
+.portal-hero-title {
     font-size: 1.18rem;
     font-weight: 700;
-    color: var(--stic-text);
-    margin: 0 0 0.3rem 0;
-    line-height: 1.4;
+    color: #ffffff;
+    margin: 0 0 0.35rem 0;
+    line-height: 1.35;
 }
 
-.portal-welcome-meta {
-    font-size: 0.85rem;
-    color: var(--stic-muted);
-    margin: 0;
+.portal-hero-tags {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.45rem;
+    gap: 0.4rem;
+    margin: 0;
 }
 
-.portal-welcome-chip {
+.portal-hero-tag {
     display: inline-flex;
     align-items: center;
-    background: #ffffff;
-    color: var(--stic-primary);
-    border: 1px solid #d5e0fa;
-    font-size: 0.77rem;
+    background: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 0.75rem;
     font-weight: 600;
-    padding: 0.18rem 0.6rem;
+    padding: 0.16rem 0.64rem;
     border-radius: 999px;
     white-space: nowrap;
 }
 
-.portal-welcome-metrics {
+.portal-hero-stats {
     display: flex;
-    align-items: stretch;
-    gap: 0.6rem;
+    align-items: center;
     flex-shrink: 0;
 }
 
-.portal-metric-item {
-    min-width: 82px;
-    padding: 0.55rem 0.9rem;
-    background: #ffffff;
-    border: 1px solid var(--stic-border-light);
-    border-radius: 10px;
+.portal-hero-stat {
+    padding: 0 1.1rem;
     text-align: center;
-    box-shadow: var(--shadow-xs);
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
 }
 
-.portal-metric-val {
+.portal-hero-stat:first-child {
+    border-left: none;
+    padding-left: 0;
+}
+
+.portal-hero-stat:last-child {
+    padding-right: 0;
+}
+
+.portal-hero-stat-val {
     display: block;
-    font-size: 1.25rem;
+    font-size: 1.42rem;
     font-weight: 700;
-    color: var(--stic-primary);
-    line-height: 1.25;
+    color: #ffffff;
+    line-height: 1.2;
 }
 
-.portal-metric-lbl {
+.portal-hero-stat-lbl {
     display: block;
-    font-size: 0.74rem;
-    color: var(--stic-muted);
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.76);
     margin-top: 2px;
     white-space: nowrap;
 }
 
-/* Weekly Toolbar & Announcements Meta Row */
+/* Airy Clean Surfaces */
+.p2-two-col {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.p2-equal-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.p2-surface {
+    background: #ffffff;
+    border: 1px solid #e6ebf2;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
+    overflow: hidden;
+    min-width: 0;
+}
+
+.p2-surface + .p2-surface {
+    margin-top: 1.15rem;
+}
+
+.p2-header {
+    padding: 1rem 1.3rem;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.p2-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+}
+
+.p2-subtitle {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin: 0.15rem 0 0 0;
+}
+
+.p2-body {
+    padding: 1.15rem 1.3rem;
+}
+
+.p2-pill-date {
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+/* Minimal Timeline Schedule Rows */
+.p2-timeline {
+    display: flex;
+    flex-direction: column;
+}
+
+.p2-slot {
+    padding: 0.92rem 1.3rem;
+    border-bottom: 1px solid #f1f5f9;
+    display: grid;
+    grid-template-columns: 165px 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    transition: background 0.14s ease;
+}
+
+.p2-slot:last-child {
+    border-bottom: none;
+}
+
+.p2-slot:hover {
+    background: #f8fafd;
+}
+
+.p2-slot-time {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.p2-time-text {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    white-space: nowrap;
+}
+
+.p2-slot.is-teacher .p2-time-text {
+    color: #0f172a;
+}
+
+.p2-shift-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.p2-shift-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3b82f6;
+    flex-shrink: 0;
+}
+
+.p2-shift-dot.is-afternoon {
+    background: #f59e0b;
+}
+
+.p2-shift-dot.is-evening {
+    background: #6366f1;
+}
+
+.p2-slot-main {
+    min-width: 0;
+}
+
+.p2-slot-subject {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.4;
+    margin-bottom: 0.12rem;
+}
+
+.p2-slot-sub {
+    font-size: 0.81rem;
+    color: #64748b;
+    line-height: 1.4;
+}
+
+.p2-slot-room {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.p2-room-pill {
+    display: inline-flex;
+    align-items: center;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.26rem 0.7rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+/* 7-Day Week Glance Strip */
+.p2-week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.45rem;
+    padding: 1rem 1.3rem 1.2rem;
+}
+
+.p2-week-day {
+    border: 1px solid #e6ebf2;
+    background: #fafbfd;
+    border-radius: 12px;
+    padding: 0.55rem 0.35rem;
+    text-align: center;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    min-width: 0;
+}
+
+.p2-week-day:hover {
+    border-color: #93c5fd;
+    background: #ffffff;
+    transform: translateY(-1px);
+}
+
+.p2-week-day.is-today {
+    border-color: #10b981;
+    background: #ecfdf5;
+}
+
+.p2-week-day-name {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.p2-week-day.is-today .p2-week-day-name {
+    color: #065f46;
+}
+
+.p2-week-day-count {
+    display: block;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #94a3b8;
+    margin-top: 2px;
+}
+
+.p2-week-day.has-slots .p2-week-day-count {
+    color: var(--stic-primary);
+}
+
+.p2-week-day.is-today .p2-week-day-count {
+    color: #047857;
+}
+
+/* Clean Minimal Notice Feed */
+.p2-feed {
+    display: flex;
+    flex-direction: column;
+}
+
+.p2-feed-item {
+    padding: 0.95rem 1.3rem;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.14s ease;
+}
+
+.p2-feed-item:last-child {
+    border-bottom: none;
+}
+
+.p2-feed-item:hover {
+    background: #fafcff;
+}
+
+.p2-feed-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+}
+
+.p2-feed-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 0.28rem 0;
+    line-height: 1.45;
+}
+
+.p2-feed-body {
+    font-size: 0.85rem;
+    color: #334155;
+    margin: 0 0 0.45rem 0;
+    white-space: pre-line;
+    line-height: 1.65;
+}
+
+.p2-feed-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.74rem;
+    color: #64748b;
+}
+
+/* Weekly Empty Day Slim Row */
+.p2-day-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.p2-day-empty {
+    padding: 0.65rem 1.15rem;
+    border-radius: 12px;
+    border: 1px dashed #dce3ee;
+    background: #fafbfd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    color: #94a3b8;
+    font-size: 0.83rem;
+}
+
+.p2-day-empty strong {
+    color: #475569;
+    font-weight: 600;
+}
+
+/* Digital ID Profile Summary List */
+.p2-id-list {
+    margin-bottom: 1.1rem;
+    border: 1px solid #eef2f6;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.p2-id-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.68rem 0.95rem;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.86rem;
+}
+
+.p2-id-row:last-child {
+    border-bottom: none;
+}
+
+.p2-id-label {
+    color: #64748b;
+    font-weight: 500;
+    flex-shrink: 0;
+}
+
+.p2-id-value {
+    color: #0f172a;
+    font-weight: 600;
+    text-align: right;
+    word-break: break-word;
+}
+
+/* Faculty Class Card Grid */
+.p2-classes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(275px, 100%), 1fr));
+    gap: 1rem;
+}
+
+.p2-class-card {
+    background: #ffffff;
+    border: 1px solid #e6ebf2;
+    border-radius: 14px;
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.85rem;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.p2-class-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+    transform: translateY(-1px);
+}
+
+.p2-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.p2-soft-chip {
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+}
+
+/* Classmate Minimal Cards */
+.p2-classmates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+    gap: 0.75rem;
+}
+
+.p2-classmate-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.78rem 0.9rem;
+    border: 1px solid #eef2f6;
+    border-radius: 12px;
+    background: #fafbfd;
+    min-width: 0;
+}
+
+.p2-classmate-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+    color: #1e3a8a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.92rem;
+    flex-shrink: 0;
+}
+
+/* Weekly Toolbar */
 .portal-weekly-toolbar {
     display: flex;
     align-items: center;
@@ -2750,143 +3177,59 @@ nav[role="navigation"] svg {
 
 .portal-term-select {
     width: 100%;
-    min-width: 220px;
+    min-width: 210px;
     font-size: 0.85rem;
 }
 
-.portal-announcement-item {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    box-shadow: inset 3px 0 0 var(--stic-gold);
-    border-radius: 10px;
-    padding: 0.85rem 0.95rem;
-    transition: border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.portal-announcement-item:hover {
-    border-color: #cbd5e1;
-    box-shadow: inset 3px 0 0 var(--stic-gold), var(--shadow-xs);
-}
-
-.portal-announcement-meta {
+.day-pills {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.4rem;
-}
-
-/* Schedule Cards (Desktop structured row, Mobile clean vertical card) */
-.schedule-card-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
-    padding: 0.85rem;
-}
-
-.schedule-item-card {
-    background: #fafbff;
-    border: 1px solid #e2e8f0;
-    box-shadow: inset 3px 0 0 var(--stic-primary);
-    border-radius: 10px;
-    padding: 0.9rem 1.05rem;
-    display: grid;
-    grid-template-columns: 165px 1fr auto;
-    align-items: center;
-    gap: 1rem;
-    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
-}
-
-.schedule-item-card:hover {
-    border-color: #c7d5f8;
-    box-shadow: inset 3px 0 0 var(--stic-primary), var(--shadow-sm);
-    transform: translateY(-1px);
-}
-
-.schedule-item-card.is-teacher {
-    background: #fffdf7;
-    box-shadow: inset 3px 0 0 var(--stic-gold);
-}
-
-.schedule-item-card.is-teacher:hover {
-    border-color: #eed48f;
-    box-shadow: inset 3px 0 0 var(--stic-gold), var(--shadow-sm);
-}
-
-.schedule-item-timecol {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.3rem;
-}
-
-.schedule-item-main {
-    min-width: 0;
-}
-
-.schedule-item-subject {
-    font-size: 0.98rem;
-    font-weight: 700;
-    color: var(--stic-text);
-    margin-bottom: 0.2rem;
-    line-height: 1.4;
-}
-
-.schedule-item-sub {
-    font-size: 0.84rem;
-    color: var(--stic-muted);
-    display: flex;
-    align-items: center;
     flex-wrap: wrap;
     gap: 0.4rem;
+    width: 100%;
 }
 
-.schedule-item-roomcol {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-}
-
-.schedule-time-pill {
-    display: inline-flex;
-    align-items: center;
-    background: var(--stic-primary-soft);
-    color: var(--stic-primary);
-    font-size: 0.8rem;
-    font-weight: 700;
-    padding: 0.25rem 0.65rem;
-    border-radius: 6px;
-    white-space: nowrap;
-}
-
-.schedule-room-pill {
-    display: inline-flex;
-    align-items: center;
-    background: var(--stic-surface-muted);
-    color: var(--stic-text);
-    border: 1px solid var(--stic-border);
-    font-size: 0.82rem;
-    font-weight: 600;
-    padding: 0.28rem 0.7rem;
-    border-radius: 8px;
-    white-space: nowrap;
-}
-
-.schedule-shift-pill {
-    display: inline-flex;
-    align-items: center;
-    background: var(--stic-success-soft);
-    color: var(--stic-success);
-    font-size: 0.74rem;
-    font-weight: 600;
-    padding: 0.18rem 0.55rem;
+.day-pill {
+    padding: 0.34rem 0.78rem;
     border-radius: 999px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+    transition: all 0.15s ease;
     white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.day-pill:hover {
+    border-color: var(--stic-primary);
+    color: var(--stic-primary);
+}
+
+.day-pill.is-today {
+    border-color: #10b981;
+    color: #065f46;
+    background: #ecfdf5;
+}
+
+.day-pill.active {
+    background: var(--stic-primary);
+    color: #ffffff;
+    border-color: var(--stic-primary);
 }
 
 /* ========================================== */
 /* MOBILE LAYOUT (< 900px) — DISTINCT PHONE UI */
 /* ========================================== */
+@media (max-width: 960px) {
+    .p2-two-col,
+    .p2-equal-col {
+        grid-template-columns: 1fr;
+    }
+}
+
 @media (max-width: 900px) {
     .portal-topbar {
         height: 58px;
@@ -2911,7 +3254,7 @@ nav[role="navigation"] svg {
         display: grid;
     }
     .portal-main {
-        padding: calc(58px + 0.85rem) 0.85rem 5.25rem;
+        padding: calc(58px + 0.9rem) 0.85rem 5.4rem;
     }
     .portal-main.portal-main-full {
         padding: 58px 0 0 0;
@@ -2959,79 +3302,97 @@ nav[role="navigation"] svg {
         display: none;
     }
 
-    /* Compact Phone Welcome Card */
-    .portal-welcome-card {
+    /* Compact Phone Hero Banner */
+    .portal-hero {
         flex-direction: column;
         align-items: stretch;
-        padding: 0.95rem 1rem;
-        gap: 0.85rem;
+        padding: 1rem 1.05rem;
+        gap: 0.9rem;
         margin-bottom: 1rem;
+        border-radius: 16px;
     }
-    .portal-welcome-avatar {
+    .portal-hero-avatar {
         width: 40px;
         height: 40px;
+        border-radius: 11px;
         font-size: 1rem;
     }
-    .portal-welcome-title {
+    .portal-hero-title {
         font-size: 1.02rem;
     }
-    .portal-welcome-meta {
-        font-size: 0.8rem;
-    }
-    .portal-welcome-metrics {
+    .portal-hero-stats {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 0.5rem 0.25rem;
+    }
+    .portal-hero-stat {
+        padding: 0.1rem 0.3rem;
+        border-left-color: rgba(255, 255, 255, 0.18);
+    }
+    .portal-hero-stat-val {
+        font-size: 1.12rem;
+    }
+    .portal-hero-stat-lbl {
+        font-size: 0.69rem;
+    }
+
+    .p2-header {
+        padding: 0.85rem 1rem;
+    }
+    .p2-body {
+        padding: 0.95rem 1rem;
+    }
+    .p2-feed-item {
+        padding: 0.85rem 1rem;
+    }
+
+    /* Compact 2-Line Airy Schedule Row on Phone */
+    .p2-slot {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "time room"
+            "main main";
+        align-items: center;
+        gap: 0.38rem 0.6rem;
+        padding: 0.85rem 1rem;
+    }
+    .p2-slot-time {
+        grid-area: time;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
         gap: 0.45rem;
     }
-    .portal-metric-item {
-        min-width: 0;
-        padding: 0.45rem 0.35rem;
+    .p2-slot-room {
+        grid-area: room;
     }
-    .portal-metric-val {
-        font-size: 1.08rem;
+    .p2-slot-main {
+        grid-area: main;
     }
-    .portal-metric-lbl {
-        font-size: 0.7rem;
+
+    .p2-week-strip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        padding: 0.85rem 1rem 1rem;
+    }
+
+    .day-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        padding-bottom: 2px;
+    }
+    .day-pills::-webkit-scrollbar {
+        display: none;
     }
     .portal-weekly-toolbar {
         width: 100%;
     }
     .portal-term-form {
         flex: 1 1 100%;
-    }
-
-    /* Phone Schedule Card Layout (Subject top, Time+Shift left & Room right on bottom row) */
-    .schedule-card-list {
-        padding: 0.65rem;
-        gap: 0.6rem;
-    }
-    .schedule-item-card {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        grid-template-areas:
-            "main main"
-            "time room";
-        align-items: center;
-        gap: 0.55rem 0.65rem;
-        padding: 0.85rem 0.9rem;
-    }
-    .schedule-item-main {
-        grid-area: main;
-    }
-    .schedule-item-timecol {
-        grid-area: time;
-        flex-direction: row;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-        border-top: 1px dashed #e2e8f0;
-        padding-top: 0.5rem;
-    }
-    .schedule-item-roomcol {
-        grid-area: room;
-        justify-content: flex-end;
-        border-top: 1px dashed #e2e8f0;
-        padding-top: 0.5rem;
     }
 }
 
