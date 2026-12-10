@@ -498,6 +498,40 @@
 
 <!-- TAB 4: CLASS ANNOUNCEMENTS -->
 <div id="tab-announcements" class="teacher-tab-content hidden" style="display: none;">
+    @php
+        $teacherClassLookup = $classes->keyBy('id');
+        $quickShareAnnouncement = session('quick_share_announcement');
+    @endphp
+
+    @if (is_array($quickShareAnnouncement) && !empty($quickShareAnnouncement['text']))
+        <div id="teacher-quick-share-card" class="card" style="background: #f0f9ff; border: 1px solid #7dd3fc; border-left: 4px solid #0284c7; margin-bottom: 1.25rem; max-width: 100%;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.65rem;">
+                <div style="min-width: 0;">
+                    <div style="font-size: 0.95rem; font-weight: 700; color: #0c4a6e;">
+                        {{ __('messages.quick_share_telegram_title') }}
+                        @if (!empty($quickShareAnnouncement['audience']))
+                            <span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 0.75rem; margin-left: 6px;">
+                                {{ $quickShareAnnouncement['audience'] }}
+                            </span>
+                        @endif
+                    </div>
+                    <p style="font-size: 0.8rem; color: #0369a1; margin: 0.2rem 0 0 0;">
+                        {{ __('messages.quick_share_telegram_hint') }}
+                    </p>
+                </div>
+                <div style="display: inline-flex; flex-wrap: wrap; gap: 0.5rem;">
+                    <button type="button" class="btn btn-sm btn-secondary teacher-copy-ann-btn" data-share-text="{{ $quickShareAnnouncement['text'] }}">
+                        {{ __('messages.copy_message') }}
+                    </button>
+                    <button type="button" class="btn btn-sm teacher-telegram-ann-btn" style="background: #0088cc; color: #ffffff;" data-share-text="{{ $quickShareAnnouncement['text'] }}">
+                        {{ __('messages.open_telegram_share') }}
+                    </button>
+                </div>
+            </div>
+            <pre style="margin: 0; padding: 0.7rem 0.85rem; background: #ffffff; border: 1px solid #bae6fd; border-radius: 8px; font-family: inherit; font-size: 0.8rem; color: #334155; max-height: 120px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;">{{ $quickShareAnnouncement['text'] }}</pre>
+        </div>
+    @endif
+
     <div class="two-col-grid">
         <!-- Post Announcement Form -->
         <div>
@@ -518,7 +552,7 @@
                             <select name="class_id" id="announcement_class_id" class="form-control" required>
                                 <option value="">-- {{ __('messages.select_class') }} --</option>
                                 @foreach ($classes as $c)
-                                    <option value="{{ $c->id }}">
+                                    <option value="{{ $c->id }}" data-class-name="{{ $c->name_kh ?? $c->name }}">
                                         {{ $c->name_kh ?? $c->name }} ({{ $c->department->name_kh ?? $c->department->name }})
                                     </option>
                                 @endforeach
@@ -573,6 +607,15 @@
                             </label>
                         </div>
 
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+                            <button type="button" id="teacher-ann-copy-btn" class="btn btn-outline btn-sm" style="flex: 1 1 130px;">
+                                {{ __('messages.copy_message') }}
+                            </button>
+                            <button type="button" id="teacher-ann-telegram-btn" class="btn btn-sm" style="flex: 1 1 150px; background: #0088cc; color: #ffffff;">
+                                {{ __('messages.open_telegram_share') }}
+                            </button>
+                        </div>
+
                         <button type="submit" class="btn btn-primary" style="width: 100%;">
                              {{ __('messages.publish') }}
                         </button>
@@ -595,32 +638,69 @@
                 @else
                     <div style="display: flex; flex-direction: column; gap: 0.8rem;">
                         @foreach ($sentAnnouncements as $ann)
+                            @php
+                                $annClassObj = $teacherClassLookup->get($ann->target_id);
+                                $annClassLabel = $annClassObj ? ($annClassObj->name_kh ?? $annClassObj->name) : __('messages.classes');
+                                $annTimeStr = ($ann->created_at ?? now())->timezone('Asia/Phnom_Penh')->format('d/m/Y g:i A');
+                                $annShareText = "សេចក្ដីជូនដំណឹង — STIC Info\n"
+                                    . "--------------------\n"
+                                    . "ចំណងជើង៖ {$ann->title}\n"
+                                    . "គោលដៅ៖ {$annClassLabel}\n\n"
+                                    . strip_tags((string) $ann->content) . "\n\n"
+                                    . "--------------------\n"
+                                    . "ផ្សាយដោយ៖ {$user->name} · {$annTimeStr}";
+                            @endphp
                             <div class="announcement-item" style="border-left-color: var(--primary);">
-                                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
-                                    <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 0.3rem; color: var(--dark);">
-                                        {{ $ann->title }}
-                                    </h4>
-                                    <!-- Delete Button -->
-                                    <form action="{{ route('teacher.announcements.destroy', $ann) }}" 
-                                          method="POST" 
-                                          class="delete-announcement-form"
-                                          data-confirm="{{ __('messages.confirm_delete') }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" 
-                                                class="btn btn-danger btn-sm" 
-                                                style="display: inline-flex; align-items: center; gap: 4px; padding: 0.28rem 0.65rem; font-size: 0.78rem; white-space: nowrap;" 
-                                                title="{{ __('messages.delete') }}">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                                            <span>{{ __('messages.delete') }}</span>
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
+                                    <div style="min-width: 0;">
+                                        <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--dark);">
+                                            {{ $ann->title }}
+                                        </h4>
+                                        @if ($annClassObj)
+                                            <span class="badge" style="background: #e8f0fe; color: var(--primary); font-size: 0.72rem; margin-bottom: 0.35rem;">
+                                                {{ $annClassLabel }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <div style="display: inline-flex; flex-wrap: wrap; gap: 0.35rem; align-items: center;">
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm teacher-copy-ann-btn"
+                                            style="background: #e2e8f0; color: #1e293b; padding: 0.26rem 0.55rem; font-size: 0.76rem; white-space: nowrap;"
+                                            data-share-text="{{ $annShareText }}"
+                                        >
+                                            {{ __('messages.copy_message') }}
                                         </button>
-                                    </form>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm teacher-telegram-ann-btn"
+                                            style="background: #0088cc; color: #ffffff; padding: 0.26rem 0.55rem; font-size: 0.76rem; white-space: nowrap;"
+                                            data-share-text="{{ $annShareText }}"
+                                        >
+                                            Telegram
+                                        </button>
+                                        <!-- Delete Button -->
+                                        <form action="{{ route('teacher.announcements.destroy', $ann) }}" 
+                                              method="POST" 
+                                              class="delete-announcement-form"
+                                              data-confirm="{{ __('messages.confirm_delete') }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" 
+                                                    class="btn btn-danger btn-sm" 
+                                                    style="display: inline-flex; align-items: center; gap: 4px; padding: 0.26rem 0.55rem; font-size: 0.76rem; white-space: nowrap;" 
+                                                    title="{{ __('messages.delete') }}">
+                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                                <span>{{ __('messages.delete') }}</span>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </div>
                                 <p style="font-size: 0.85rem; color: var(--text-main); margin-bottom: 0.4rem; white-space: pre-line;">
                                     {{ $ann->content }}
                                 </p>
                                 <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">
-                                     {{ $ann->created_at->diffForHumans() }}
+                                     {{ $ann->created_at->diffForHumans() }} · {{ $annTimeStr }}
                                 </span>
                             </div>
                         @endforeach
@@ -723,4 +803,132 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const teacherShareCfg = {
+        copiedLabel: {{ \Illuminate\Support\Js::from(__('messages.copied_message')) }},
+        fillFirstMsg: {{ \Illuminate\Support\Js::from(__('messages.fill_title_content_first')) }},
+        shareBaseUrl: {{ \Illuminate\Support\Js::from(route('home') . '#announcements') }},
+        teacherName: {{ \Illuminate\Support\Js::from($user->name) }},
+        defaultClassLabel: {{ \Illuminate\Support\Js::from(__('messages.classes')) }}
+    };
+
+    function fallbackCopyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand('copy');
+        } finally {
+            document.body.removeChild(ta);
+        }
+    }
+
+    function copyTextToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text).catch(function () {
+                return fallbackCopyText(text);
+            });
+        }
+        return Promise.resolve(fallbackCopyText(text));
+    }
+
+    function flashCopiedState(btn) {
+        if (!btn) return;
+        const originalText = btn.dataset.originalLabel || btn.textContent;
+        btn.dataset.originalLabel = originalText;
+        btn.textContent = teacherShareCfg.copiedLabel;
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(function () {
+            btn.textContent = originalText;
+        }, 1800);
+    }
+
+    function openTelegramAppWithText(text) {
+        copyTextToClipboard(text);
+        const shareText = text.length > 1400 ? text.slice(0, 1397) + '...' : text;
+        const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(teacherShareCfg.shareBaseUrl)}&text=${encodeURIComponent(shareText)}`;
+        window.open(tgUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    document.querySelectorAll('.teacher-copy-ann-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const text = btn.dataset.shareText || '';
+            if (!text) return;
+            copyTextToClipboard(text).then(function () {
+                flashCopiedState(btn);
+            });
+        });
+    });
+
+    document.querySelectorAll('.teacher-telegram-ann-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const text = btn.dataset.shareText || '';
+            if (!text) return;
+            openTelegramAppWithText(text);
+        });
+    });
+
+    function buildTeacherDraftShareText() {
+        const classEl = document.getElementById('announcement_class_id');
+        const titleEl = document.getElementById('announcement_title');
+        const contentEl = document.getElementById('announcement_content');
+        const title = titleEl ? titleEl.value.trim() : '';
+        const content = contentEl ? contentEl.value.trim() : '';
+
+        if (!title || !content) {
+            alert(teacherShareCfg.fillFirstMsg);
+            return null;
+        }
+
+        let classLabel = teacherShareCfg.defaultClassLabel;
+        if (classEl && classEl.value && classEl.selectedIndex >= 0) {
+            const opt = classEl.options[classEl.selectedIndex];
+            classLabel = opt.dataset.className || opt.textContent.trim();
+        }
+
+        return `សេចក្ដីជូនដំណឹង — STIC Info\n`
+            + `--------------------\n`
+            + `ចំណងជើង៖ ${title}\n`
+            + `គោលដៅ៖ ${classLabel}\n\n`
+            + `${content}\n\n`
+            + `--------------------\n`
+            + `ផ្សាយដោយ៖ ${teacherShareCfg.teacherName}`;
+    }
+
+    const teacherCopyDraftBtn = document.getElementById('teacher-ann-copy-btn');
+    if (teacherCopyDraftBtn) {
+        teacherCopyDraftBtn.addEventListener('click', function () {
+            const draft = buildTeacherDraftShareText();
+            if (!draft) return;
+            copyTextToClipboard(draft).then(function () {
+                flashCopiedState(teacherCopyDraftBtn);
+            });
+        });
+    }
+
+    const teacherTgDraftBtn = document.getElementById('teacher-ann-telegram-btn');
+    if (teacherTgDraftBtn) {
+        teacherTgDraftBtn.addEventListener('click', function () {
+            const draft = buildTeacherDraftShareText();
+            if (!draft) return;
+            openTelegramAppWithText(draft);
+        });
+    }
+
+    if (document.getElementById('teacher-quick-share-card')) {
+        setTimeout(function () {
+            const annTabBtn = document.querySelector('[data-teacher-tab="tab-announcements"]');
+            if (annTabBtn) {
+                annTabBtn.click();
+            }
+        }, 60);
+    }
+});
+</script>
 @endsection

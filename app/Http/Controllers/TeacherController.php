@@ -118,7 +118,8 @@ class TeacherController extends Controller
         ]);
 
         // Authorization check: Verify teacher actually teaches this class
-        if (!$user->teachingClasses()->where('classes.id', $validated['class_id'])->exists()) {
+        $targetClass = $user->teachingClasses()->where('classes.id', $validated['class_id'])->first();
+        if (!$targetClass) {
             return back()->with('error', __('messages.only_teaching_classes_allowed'));
         }
 
@@ -144,7 +145,26 @@ class TeacherController extends Controller
             SendTelegramNotificationJob::dispatch($announcement);
         }
 
-        return back()->with('success', __('messages.announcement_sent_success'));
+        $className = $targetClass->name_kh ?? $targetClass->name;
+        $timestamp = ($announcement->created_at ?? now())
+            ->timezone('Asia/Phnom_Penh')
+            ->format('d/m/Y g:i A');
+        $shareText = "សេចក្ដីជូនដំណឹង — STIC Info\n"
+            . "--------------------\n"
+            . "ចំណងជើង៖ {$announcement->title}\n"
+            . "គោលដៅ៖ {$className}\n\n"
+            . "{$announcement->content}\n\n"
+            . "--------------------\n"
+            . "ផ្សាយដោយ៖ {$user->name} · {$timestamp}";
+
+        return back()
+            ->with('success', __('messages.announcement_sent_success'))
+            ->with('quick_share_announcement', [
+                'id' => $announcement->id,
+                'title' => $announcement->title,
+                'audience' => $className,
+                'text' => $shareText,
+            ]);
     }
 
     /**

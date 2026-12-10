@@ -952,4 +952,39 @@ class StudentPromotionAndAcademicTermsTest extends TestCase
         $dash->assertSee('create-ann-copy-btn', false);
         $dash->assertSee('create-ann-telegram-btn', false);
     }
+
+    public function test_teacher_announcement_flashes_quick_share_and_renders_copy_telegram_controls(): void
+    {
+        Queue::fake();
+
+        $this->teacher->teachingClasses()->sync([
+            $this->itYear1->id => ['subject' => 'Web Programming'],
+        ]);
+
+        $res = $this->actingAs($this->teacher)->post(route('teacher.announcements.store'), [
+            'class_id' => $this->itYear1->id,
+            'title' => 'Homework Submission Reminder',
+            'content' => 'Please submit your Laravel lab report before Friday.',
+            'send_telegram' => 0,
+        ]);
+
+        $res->assertRedirect();
+        $res->assertSessionHas('quick_share_announcement', function (array $payload) {
+            return $payload['title'] === 'Homework Submission Reminder'
+                && $payload['audience'] === 'IT ឆ្នាំ១ ព្រឹក'
+                && str_contains($payload['text'], 'Please submit your Laravel lab report before Friday.')
+                && str_contains($payload['text'], $this->teacher->name);
+        });
+
+        $dash = $this->actingAs($this->teacher)
+            ->withSession(['quick_share_announcement' => session('quick_share_announcement')])
+            ->get(route('teacher.dashboard'));
+
+        $dash->assertStatus(200);
+        $dash->assertSee('teacher-quick-share-card', false);
+        $dash->assertSee('teacher-copy-ann-btn', false);
+        $dash->assertSee('teacher-telegram-ann-btn', false);
+        $dash->assertSee('teacher-ann-copy-btn', false);
+        $dash->assertSee('teacher-ann-telegram-btn', false);
+    }
 }
