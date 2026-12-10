@@ -2456,7 +2456,7 @@ nav[role="navigation"] svg {
     top: 0;
     left: 0;
     right: 0;
-    height: var(--topbar-height);
+    height: 70px;
     z-index: 100;
     background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(12px);
@@ -2469,41 +2469,41 @@ nav[role="navigation"] svg {
 
 .portal-topbar-inner {
     width: 100%;
-    max-width: 1200px;
+    max-width: 1380px;
     margin: 0 auto;
-    padding: 0 1.25rem;
+    padding: 0 1.5rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.9rem;
 }
 
 .portal-brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.65rem;
     text-decoration: none;
     flex-shrink: 0;
 }
 
 .portal-brand img {
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
     object-fit: contain;
 }
 
 .portal-brand-name {
-    font-size: 0.96rem;
+    font-size: 1.04rem;
     font-weight: 700;
     color: #0f172a;
     white-space: nowrap;
-    line-height: 1.2;
+    line-height: 1.25;
 }
 
 .portal-brand-role {
     display: block;
-    font-size: 0.7rem;
+    font-size: 0.74rem;
     font-weight: 600;
     color: #64748b;
 }
@@ -2511,13 +2511,13 @@ nav[role="navigation"] svg {
 .portal-nav-desktop {
     display: flex;
     align-items: center;
-    gap: 0.15rem;
+    gap: 0.2rem;
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
     background: #f1f5f9;
-    padding: 0.24rem;
+    padding: 0.28rem;
     border-radius: 999px;
 }
 
@@ -2528,10 +2528,10 @@ nav[role="navigation"] svg {
 .portal-nav-btn {
     background: transparent;
     border: none;
-    padding: 0.38rem 0.8rem;
+    padding: 0.44rem 0.92rem;
     border-radius: 999px;
     font-family: inherit;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     font-weight: 600;
     color: #475569;
     cursor: pointer;
@@ -2540,7 +2540,7 @@ nav[role="navigation"] svg {
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
 }
 
 .portal-nav-btn:hover {
@@ -2580,20 +2580,24 @@ nav[role="navigation"] svg {
 .portal-main {
     flex: 1;
     width: 100%;
-    max-width: 1200px;
+    max-width: 1380px;
     margin: 0 auto;
-    padding: calc(var(--topbar-height) + 1.4rem) 1.25rem 2.75rem;
+    padding: calc(70px + 1.5rem) 1.5rem 3rem;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1240px) {
     .portal-logout-label {
         display: none;
+    }
+    .portal-nav-btn {
+        padding: 0.38rem 0.72rem;
+        font-size: 0.8rem;
     }
 }
 
 .portal-main.portal-main-full {
     max-width: none;
-    padding: var(--topbar-height) 0 0 0;
+    padding: 70px 0 0 0;
 }
 
 .portal-footer {
@@ -3254,20 +3258,20 @@ nav[role="navigation"] svg {
 
 @media (max-width: 900px) {
     .portal-topbar {
-        height: 58px;
+        height: 62px;
     }
     .portal-topbar-inner {
-        padding: 0 0.85rem;
+        padding: 0 0.95rem;
     }
     .portal-brand img {
-        width: 30px;
-        height: 30px;
+        width: 36px;
+        height: 36px;
     }
     .portal-brand-name {
-        font-size: 0.92rem;
+        font-size: 1rem;
     }
     .portal-brand-role {
-        font-size: 0.66rem;
+        font-size: 0.72rem;
     }
     .portal-nav-desktop {
         display: none;
@@ -3276,10 +3280,10 @@ nav[role="navigation"] svg {
         display: grid;
     }
     .portal-main {
-        padding: calc(58px + 0.9rem) 0.85rem 5.4rem;
+        padding: calc(62px + 1rem) 0.95rem 5.4rem;
     }
     .portal-main.portal-main-full {
-        padding: 58px 0 0 0;
+        padding: 62px 0 0 0;
     }
     .portal-footer {
         display: none;
