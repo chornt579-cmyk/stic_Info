@@ -4960,14 +4960,14 @@ a:focus-visible {
 .portal-dashboard-avatar {
     display: grid;
     place-items: center;
-    flex: 0 0 58px;
-    width: 58px;
-    height: 58px;
-    border: 1px solid color-mix(in srgb, var(--portal-accent) 18%, white);
-    border-radius: 18px;
+    flex: 0 0 76px;
+    width: 76px;
+    height: 76px;
+    border: 2px solid color-mix(in srgb, var(--portal-accent) 24%, white);
+    border-radius: 22px;
     background: var(--portal-accent-soft);
     color: var(--portal-accent);
-    font-size: 1.45rem;
+    font-size: 1.75rem;
     font-weight: 800;
     padding: 0;
     overflow: hidden;
@@ -5262,11 +5262,11 @@ html[data-theme="dark"] .portal-bottom-nav.is-teacher .portal-bottom-btn.active 
     }
 
     .portal-dashboard-avatar {
-        flex-basis: 48px;
-        width: 48px;
-        height: 48px;
-        border-radius: 15px;
-        font-size: 1.2rem;
+        flex-basis: 72px;
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        font-size: 1.65rem;
     }
 
     .portal-dashboard-intro-aside {
@@ -5287,6 +5287,28 @@ html[data-theme="dark"] .portal-bottom-nav.is-teacher .portal-bottom-btn.active 
 }
 
 @media (max-width: 600px) {
+    .portal-dashboard-intro-main {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.75rem;
+    }
+
+    .portal-dashboard-avatar {
+        flex-basis: 92px;
+        width: 92px;
+        height: 92px;
+        border-radius: 50%;
+        border-width: 2.5px;
+        font-size: 2rem;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
+    }
+
+    .portal-dashboard-date,
+    .portal-dashboard-context {
+        justify-content: center;
+    }
+
     .portal-dashboard-intro-aside {
         grid-template-columns: minmax(0, 1fr);
     }
