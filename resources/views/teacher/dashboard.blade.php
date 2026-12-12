@@ -5,7 +5,13 @@
 @section('content')
 <section class="portal-dashboard-intro portal-dashboard-intro--teacher" aria-label="{{ __('messages.teacher_dashboard_title') }}">
     <div class="portal-dashboard-intro-main">
-        <div class="portal-dashboard-avatar" aria-hidden="true">{{ mb_substr($user->name, 0, 1) }}</div>
+        <button type="button" class="portal-dashboard-avatar" data-teacher-tab="tab-profile" title="{{ __('messages.profile_photo') }}" aria-label="{{ __('messages.profile_photo') }}">
+            @if ($user->avatar)
+                <img src="{{ $user->avatar }}" alt="{{ $user->name }}" class="portal-hero-avatar-img">
+            @else
+                {{ mb_substr($user->name, 0, 1) }}
+            @endif
+        </button>
         <div class="portal-dashboard-intro-copy">
             <p class="portal-dashboard-date">
                 <span>{{ __('messages.today') }}</span>
@@ -545,9 +551,10 @@
                     </div>
                 </div>
 
-                <form action="{{ route('teacher.profile.update') }}" method="POST">
+                <form action="{{ route('teacher.profile.update') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
+                    @include('layouts.partials.avatar-upload', ['user' => $user, 'inputId' => 'teacher_avatar'])
                     <div class="form-group">
                         <label for="teacher_phone" class="form-label">{{ __('messages.phone') }}</label>
                         <input type="text"

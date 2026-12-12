@@ -136,4 +136,68 @@ document.addEventListener('DOMContentLoaded', function () {
             }, 240);
         });
     });
+
+    // 5. Profile Avatar Client-Side Crop/Resize & Live Preview
+    document.querySelectorAll('[data-avatar-uploader]').forEach(function (uploader) {
+        const fileInput = uploader.querySelector('[data-avatar-input]');
+        const dataInput = uploader.querySelector('[data-avatar-data]');
+        const removeCheckbox = uploader.querySelector('[data-avatar-remove]');
+        const previewBox = uploader.querySelector('[data-avatar-preview]');
+        if (!fileInput || !dataInput || !previewBox) return;
+
+        const originalMarkup = previewBox.innerHTML;
+
+        function setPreviewImage(src) {
+            previewBox.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = 'Preview';
+            img.className = 'p2-avatar-preview-img';
+            previewBox.appendChild(img);
+        }
+
+        if (removeCheckbox) {
+            removeCheckbox.addEventListener('change', function () {
+                if (removeCheckbox.checked) {
+                    fileInput.value = '';
+                    dataInput.value = '';
+                    previewBox.innerHTML = originalMarkup;
+                }
+            });
+        }
+
+        fileInput.addEventListener('change', function () {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) {
+                dataInput.value = '';
+                return;
+            }
+            if (removeCheckbox) {
+                removeCheckbox.checked = false;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                const img = new Image();
+                img.onload = function () {
+                    const size = 256;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    if (ctx) {
+                        const minSide = Math.min(img.width, img.height);
+                        const sx = (img.width - minSide) / 2;
+                        const sy = (img.height - minSide) / 2;
+                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                        const resized = canvas.toDataURL('image/jpeg', 0.85);
+                        dataInput.value = resized;
+                        setPreviewImage(resized);
+                    }
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    });
 });

@@ -195,27 +195,31 @@ class TeacherController extends Controller
     }
 
     /**
-     * Update teacher profile contact info.
+     * Update teacher profile contact info and optional profile photo.
      */
     public function updateProfile(Request $request)
     {
-        $validated = $request->validate([
-            'phone' => ['nullable', 'string', 'regex:/^[0-9+\s-]{8,20}$/'],
-        ]);
+        $validated = $request->validate(User::profileUpdateRules());
 
         /** @var User $user */
         $user = Auth::user();
         $oldPhone = $user->phone;
-        $user->phone = $validated['phone'];
+        $user->phone = $validated['phone'] ?? $user->phone;
+        $avatarChange = $user->applyAvatarUpdate(
+            $request->file('avatar'),
+            $validated['avatar_data'] ?? null,
+            $request->boolean('remove_avatar')
+        );
         $user->save();
 
         AuditLog::record(
             'teacher_update_profile',
             $user,
-            [
+            array_filter([
                 'old_phone' => $oldPhone,
                 'new_phone' => $user->phone,
-            ],
+                'avatar_change' => $avatarChange,
+            ], static fn ($value) => $value !== null),
             $user->id
         );
 

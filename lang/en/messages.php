@@ -371,5 +371,9 @@ return [
     'theme_toggle_label' => 'Switch Day / Night Theme',
     'theme_light' => 'Day',
     'theme_dark' => 'Night',
+    'profile_photo' => 'Profile Photo',
+    'choose_photo' => 'Choose Photo',
+    'remove_photo' => 'Remove Photo',
+    'photo_upload_hint' => 'JPG, PNG, or WebP (max 2MB)',
 ];
 

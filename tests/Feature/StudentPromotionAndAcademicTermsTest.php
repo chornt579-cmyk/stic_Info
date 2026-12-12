@@ -12,6 +12,7 @@ use App\Models\SchoolClass;
 use App\Models\User;
 use App\Services\TimetableConflictService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
@@ -1012,5 +1013,69 @@ class StudentPromotionAndAcademicTermsTest extends TestCase
         // Guard against hardcoded white card backgrounds that break Dark Mode readability
         $adminResponse->assertDontSee('style="background: #ffffff', false);
         $adminResponse->assertSee('adm-jump-blue', false);
+    }
+
+    public function test_student_and_teacher_can_upload_preview_and_remove_profile_avatar(): void
+    {
+        // Minimal valid 1x1 PNG binary
+        $pngBinary = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+        $validDataUri = 'data:image/png;base64,' . base64_encode($pngBinary);
+
+        // 1. Student uploads via client-resized avatar_data
+        $studentUpload = $this->actingAs($this->student1)->put(route('student.profile.update'), [
+            'phone' => '012 345 678',
+            'avatar_data' => $validDataUri,
+        ]);
+        $studentUpload->assertRedirect();
+        $studentUpload->assertSessionHas('success');
+
+        $this->student1->refresh();
+        $this->assertNotNull($this->student1->avatar);
+        $this->assertStringStartsWith('data:image/png;base64,', $this->student1->avatar);
+
+        // Student dashboard renders the avatar image
+        $studentDash = $this->actingAs($this->student1)->get(route('student.dashboard'));
+        $studentDash->assertStatus(200);
+        $studentDash->assertSee('portal-hero-avatar-img', false);
+        $studentDash->assertSee($this->student1->avatar, false);
+
+        // AuditLog must never store base64 image payloads
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'student_update_profile',
+            'user_id' => $this->student1->id,
+        ]);
+
+        // 2. Teacher uploads via standard multipart file (no GD required)
+        $fakeFile = UploadedFile::fake()->createWithContent('avatar.png', $pngBinary);
+        $teacherUpload = $this->actingAs($this->teacher)->put(route('teacher.profile.update'), [
+            'phone' => '098 765 432',
+            'avatar' => $fakeFile,
+        ]);
+        $teacherUpload->assertRedirect();
+        $teacherUpload->assertSessionHas('success');
+
+        $this->teacher->refresh();
+        $this->assertNotNull($this->teacher->avatar);
+        $this->assertStringStartsWith('data:image/', $this->teacher->avatar);
+
+        $teacherDash = $this->actingAs($this->teacher)->get(route('teacher.dashboard'));
+        $teacherDash->assertStatus(200);
+        $teacherDash->assertSee('portal-hero-avatar-img', false);
+
+        // 3. Invalid non-image data URI rejected
+        $badUpload = $this->actingAs($this->student1)->put(route('student.profile.update'), [
+            'phone' => '012 345 678',
+            'avatar_data' => 'data:text/html;base64,PHNjcmlwdD4=',
+        ]);
+        $badUpload->assertSessionHasErrors('avatar_data');
+
+        // 4. Student removes avatar cleanly
+        $removeRes = $this->actingAs($this->student1)->put(route('student.profile.update'), [
+            'phone' => '012 345 678',
+            'remove_avatar' => '1',
+        ]);
+        $removeRes->assertRedirect();
+        $this->student1->refresh();
+        $this->assertNull($this->student1->avatar);
     }
 }

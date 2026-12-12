@@ -2693,8 +2693,8 @@ nav[role="navigation"] svg {
 }
 
 .portal-hero-avatar {
-    width: 48px;
-    height: 48px;
+    width: 52px;
+    height: 52px;
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.16);
     border: 1.5px solid rgba(255, 255, 255, 0.28);
@@ -2705,6 +2705,25 @@ nav[role="navigation"] svg {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.portal-hero-avatar:hover {
+    transform: scale(1.04);
+    border-color: rgba(255, 255, 255, 0.65);
+}
+
+.portal-hero-avatar-img,
+.p2-classmate-avatar-img,
+.p2-avatar-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
 .portal-hero.is-teacher .portal-hero-avatar {
@@ -3192,6 +3211,75 @@ nav[role="navigation"] svg {
     font-weight: 700;
     font-size: 0.92rem;
     flex-shrink: 0;
+    overflow: hidden;
+}
+
+.p2-avatar-upload-box {
+    background: var(--stic-surface-muted);
+    border: 1px solid var(--stic-border);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+}
+
+.p2-avatar-upload-row {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 0.45rem;
+}
+
+.p2-avatar-preview-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: var(--stic-primary-soft);
+    border: 1.5px solid var(--stic-border);
+    color: var(--stic-primary);
+    font-size: 1.25rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.p2-avatar-controls {
+    min-width: 0;
+    flex: 1;
+}
+
+.p2-avatar-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.p2-avatar-file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.p2-avatar-remove-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--stic-danger);
+    cursor: pointer;
+}
+
+.p2-avatar-hint {
+    display: block;
+    color: var(--stic-muted);
+    font-size: 0.76rem;
+    margin-top: 0.35rem;
 }
 
 /* Weekly Toolbar */
@@ -4881,6 +4969,16 @@ a:focus-visible {
     color: var(--portal-accent);
     font-size: 1.45rem;
     font-weight: 800;
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.portal-dashboard-avatar:hover {
+    transform: scale(1.04);
+    border-color: var(--portal-accent);
 }
 
 .portal-dashboard-intro-copy {

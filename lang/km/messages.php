@@ -371,5 +371,9 @@ return [
     'theme_toggle_label' => 'ប្ដូរពន្លឺ ថ្ងៃ / យប់',
     'theme_light' => 'ពេលថ្ងៃ',
     'theme_dark' => 'ពេលយប់',
+    'profile_photo' => 'រូបភាពប្រវត្តិរូប (Profile Photo)',
+    'choose_photo' => 'ជ្រើសរូបភាព',
+    'remove_photo' => 'លុបរូបភាព',
+    'photo_upload_hint' => 'ប្រភេទ JPG, PNG ឬ WebP (ទំហំអតិបរមា 2MB)',
 ];
 
