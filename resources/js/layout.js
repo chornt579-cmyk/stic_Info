@@ -200,4 +200,37 @@ document.addEventListener('DOMContentLoaded', function () {
             reader.readAsDataURL(file);
         });
     });
+
+    // 6. Auto-Dismiss Flash Success Alerts Smoothly
+    document.querySelectorAll('.alert.alert-success[role="alert"]').forEach(function (alertEl) {
+        let dismissTimer = null;
+
+        function fadeAndRemove() {
+            if (alertEl.dataset.dismissing === '1') return;
+            alertEl.dataset.dismissing = '1';
+            alertEl.style.maxHeight = alertEl.offsetHeight + 'px';
+            // Force reflow before collapsing height
+            void alertEl.offsetHeight;
+            alertEl.classList.add('is-fading-out');
+            setTimeout(function () {
+                if (alertEl.parentNode) {
+                    alertEl.parentNode.removeChild(alertEl);
+                }
+            }, 380);
+        }
+
+        function startTimer() {
+            clearTimeout(dismissTimer);
+            dismissTimer = setTimeout(fadeAndRemove, 4000);
+        }
+
+        alertEl.style.cursor = 'pointer';
+        alertEl.addEventListener('mouseenter', function () {
+            clearTimeout(dismissTimer);
+        });
+        alertEl.addEventListener('mouseleave', startTimer);
+        alertEl.addEventListener('click', fadeAndRemove);
+
+        startTimer();
+    });
 });
