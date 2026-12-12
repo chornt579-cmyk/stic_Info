@@ -71,12 +71,12 @@ class HomePageTest extends TestCase
         // Khmer
         $responseKm = $this->get('/?lang=km');
         $responseKm->assertStatus(200);
-        $responseKm->assertSee('វិទ្យាស្ថានពហុបច្ចេកទេសភូមិភាគតេជោសែន សៀមរាប');
+        $responseKm->assertSee('វិទ្យាស្ថានពហុបច្ចេកទេសភូមិភាគតេជោសែនសៀមរាប');
 
         // English
         $responseEn = $this->get('/?lang=en');
         $responseEn->assertStatus(200);
-        $responseEn->assertSee('Techo Sen Regional Polytechnic Institute of Siem Reap');
+        $responseEn->assertSee('Regional Polytechnic Institute Techo Sen Siem Reap');
     }
 
     public function test_homepage_has_zero_decorative_emojis(): void

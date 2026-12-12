@@ -211,8 +211,8 @@ return [
 
     // Institutional Homepage Redesign
     'official_platform' => 'ប្រព័ន្ធគ្រប់គ្រងព័ត៌មាន និងកាលវិភាគសិក្សាផ្លូវការ',
-    'hero_title' => 'វិទ្យាស្ថានពហុបច្ចេកទេសភូមិភាគតេជោសែន សៀមរាប',
-    'hero_subtitle' => 'TECHO SEN REGIONAL POLYTECHNIC INSTITUTE OF SIEM REAP',
+    'hero_title' => 'វិទ្យាស្ថានពហុបច្ចេកទេសភូមិភាគតេជោសែនសៀមរាប',
+    'hero_subtitle' => 'REGIONAL POLYTECHNIC INSTITUTE TECHO SEN SIEM REAP',
     'hero_tagline' => 'STIC INFORMATION & TIMETABLE PLATFORM',
     'hero_desc' => 'ប្រព័ន្ធឌីជីថលកណ្តាលសម្រាប់គ្រប់គ្រងកាលវិភាគសិក្សា កាលវិភាគបង្រៀន ដេប៉ាតឺម៉ង់ និងការជូនដំណឹងផ្លូវការ ប្រកបដោយភាពច្បាស់លាស់ សុវត្ថិភាព និងប្រសិទ្ធភាពខ្ពស់។',
     'about_institute' => 'អំពីវិទ្យាស្ថាន',

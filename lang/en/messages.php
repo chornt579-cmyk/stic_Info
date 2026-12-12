@@ -4,7 +4,7 @@ return [
     // App
     'app_name' => 'STIC Info',
     'app_title' => 'STIC Information & Timetable Management System',
-    'institute_name' => 'Techo Sen Regional Polytechnic Institute of Siem Reap',
+    'institute_name' => 'Regional Polytechnic Institute Techo Sen Siem Reap',
     'institute_short' => 'STIC Siem Reap',
 
     // Navigation & Common
@@ -211,8 +211,8 @@ return [
 
     // Institutional Homepage Redesign
     'official_platform' => 'Official Information & Timetable Platform',
-    'hero_title' => 'Techo Sen Regional Polytechnic Institute of Siem Reap',
-    'hero_subtitle' => 'TECHO SEN REGIONAL POLYTECHNIC INSTITUTE OF SIEM REAP',
+    'hero_title' => 'Regional Polytechnic Institute Techo Sen Siem Reap',
+    'hero_subtitle' => 'REGIONAL POLYTECHNIC INSTITUTE TECHO SEN SIEM REAP',
     'hero_tagline' => 'STIC INFORMATION & TIMETABLE PLATFORM',
     'hero_desc' => 'Centralized digital platform for academic schedules, teaching timetables, departments, and official broadcasts with precision, integrity, and efficiency.',
     'about_institute' => 'About STIC',
