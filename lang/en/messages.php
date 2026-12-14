@@ -375,5 +375,11 @@ return [
     'choose_photo' => 'Choose Photo',
     'remove_photo' => 'Remove Photo',
     'photo_upload_hint' => 'JPG, PNG, or WebP (max 2MB)',
+    'pwa_install_title' => 'Install STIC Info on Home Screen',
+    'pwa_install_desc' => 'Open like a native app without typing the URL',
+    'pwa_install_btn' => 'Install',
+    'pwa_dismiss_btn' => 'Later',
+    'pwa_ios_safari_guide' => 'On iPhone/iPad: tap Share below → select "Add to Home Screen" → tap Add',
+    'pwa_ios_other_browser_guide' => 'On iPhone/iPad: open this link in Safari, then tap Share → "Add to Home Screen"',
 ];
 

@@ -561,18 +561,24 @@
         @include('layouts.partials.footer')
     @endauth
 
-    <!-- PWA Institutional Mobile Install Banner (A2HS) -->
+    <!-- PWA Institutional Mobile Install Banner (A2HS for Android & iOS) -->
     <aside id="pwa-install-banner" class="pwa-install-banner hidden" style="display: none;" role="region" aria-label="Install STIC Info Mobile Web App">
         <div class="pwa-banner-content">
             <img src="{{ asset('images/stic-logo.png') }}" alt="STIC Logo" class="pwa-banner-logo">
             <div class="pwa-banner-text">
-                <span class="pwa-banner-title">ដំឡើង STIC Info លើអេក្រង់ទូរស័ព្ទ</span>
-                <span class="pwa-banner-desc">បើកប្រើប្រាស់ដូច App ធម្មតា ដោយមិនបាច់វាយ Link</span>
+                <span class="pwa-banner-title">{{ __('messages.pwa_install_title') }}</span>
+                <span class="pwa-banner-desc" id="pwa-banner-desc">{{ __('messages.pwa_install_desc') }}</span>
+                <span class="pwa-ios-guide hidden" id="pwa-ios-guide" style="display: none;"
+                      data-ios-safari-text="{{ __('messages.pwa_ios_safari_guide') }}"
+                      data-ios-other-text="{{ __('messages.pwa_ios_other_browser_guide') }}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+                    <span id="pwa-ios-guide-text">{{ __('messages.pwa_ios_safari_guide') }}</span>
+                </span>
             </div>
         </div>
         <div class="pwa-banner-actions">
-            <button type="button" id="pwa-install-btn" class="btn btn-sm btn-primary">ដំឡើង (Install)</button>
-            <button type="button" id="pwa-dismiss-btn" class="btn btn-sm btn-outline" style="border: none; color: var(--stic-muted);">ពេលក្រោយ</button>
+            <button type="button" id="pwa-install-btn" class="btn btn-sm btn-primary">{{ __('messages.pwa_install_btn') }}</button>
+            <button type="button" id="pwa-dismiss-btn" class="btn btn-sm btn-outline" style="border: none; color: var(--stic-muted);">{{ __('messages.pwa_dismiss_btn') }}</button>
         </div>
     </aside>
 

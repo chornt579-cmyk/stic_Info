@@ -375,5 +375,11 @@ return [
     'choose_photo' => 'ជ្រើសរូបភាព',
     'remove_photo' => 'លុបរូបភាព',
     'photo_upload_hint' => 'ប្រភេទ JPG, PNG ឬ WebP (ទំហំអតិបរមា 2MB)',
+    'pwa_install_title' => 'ដំឡើង STIC Info លើអេក្រង់ទូរស័ព្ទ',
+    'pwa_install_desc' => 'បើកប្រើប្រាស់ដូច App ធម្មតា ដោយមិនបាច់វាយ Link',
+    'pwa_install_btn' => 'ដំឡើង (Install)',
+    'pwa_dismiss_btn' => 'ពេលក្រោយ',
+    'pwa_ios_safari_guide' => 'សម្រាប់ iPhone/iPad៖ ចុចរូប Share នៅខាងក្រោម → ជ្រើស «Add to Home Screen» → ចុច Add',
+    'pwa_ios_other_browser_guide' => 'សម្រាប់ iPhone/iPad៖ សូមបើកតំណនេះក្នុងកម្មវិធី Safari រួចចុច Share → «Add to Home Screen»',
 ];
 
