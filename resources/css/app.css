@@ -4571,7 +4571,18 @@ html[data-theme="dark"] .announcement-card:hover {
     border-color: #3b4f73;
 }
 
-html[data-theme="dark"] .tab-btn.tab-active,
+html[data-theme="dark"] .auth-tabs {
+    background: #0f172a;
+    border-color: #26354f;
+}
+
+html[data-theme="dark"] .auth-tabs .tab-btn.tab-active {
+    background: #25365a;
+    color: #ffffff;
+    border: 1px solid rgba(129, 140, 248, 0.38);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.38);
+}
+
 html[data-theme="dark"] .admin-tab-btn.tab-active,
 html[data-theme="dark"] .role-pill {
     background: #1e2b44;
