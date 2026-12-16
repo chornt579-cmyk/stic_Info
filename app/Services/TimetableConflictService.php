@@ -2,7 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\Room;
 use App\Models\Schedule;
+use App\Models\SchoolClass;
+use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -18,18 +22,19 @@ class TimetableConflictService
      */
     public function createScheduleSafely(array $data, ?int $ignoreScheduleId = null): Schedule
     {
-        return DB::transaction(function () use ($data, $ignoreScheduleId) {
-            $this->validateTimeRange($data);
+        try {
+            return DB::transaction(function () use ($data, $ignoreScheduleId) {
+                $this->validateTimeRange($data);
+                $this->acquireConcurrencyLocks($data);
 
-            // Pessimistic row locking on schedules for this day of week and term to prevent race conditions
-            $lockQuery = Schedule::where('day_of_week', $data['day_of_week']);
-            $this->applyTermScope($lockQuery, $data['academic_term_id'] ?? null);
-            $lockQuery->lockForUpdate()->get();
+                $this->detectConflicts($data, $ignoreScheduleId);
 
-            $this->detectConflicts($data, $ignoreScheduleId);
-
-            return Schedule::create($data);
-        });
+                return Schedule::create($data);
+            });
+        } catch (QueryException $e) {
+            $this->rethrowExclusionViolation($e);
+            throw $e;
+        }
     }
 
     /**
@@ -42,22 +47,101 @@ class TimetableConflictService
      */
     public function updateScheduleSafely(Schedule $schedule, array $data): Schedule
     {
-        return DB::transaction(function () use ($schedule, $data) {
-            $this->validateTimeRange($data);
+        try {
+            return DB::transaction(function () use ($schedule, $data) {
+                $this->validateTimeRange($data);
 
-            if (!array_key_exists('academic_term_id', $data)) {
-                $data['academic_term_id'] = $schedule->academic_term_id;
+                if (!array_key_exists('academic_term_id', $data)) {
+                    $data['academic_term_id'] = $schedule->academic_term_id;
+                }
+
+                $this->acquireConcurrencyLocks($data);
+
+                $this->detectConflicts($data, $schedule->id);
+
+                $schedule->update($data);
+                return $schedule;
+            });
+        } catch (QueryException $e) {
+            $this->rethrowExclusionViolation($e);
+            throw $e;
+        }
+    }
+
+    /**
+     * Acquire deterministic pessimistic locks on parent entities (teacher, class, room),
+     * PostgreSQL transaction-scoped advisory locks, and existing schedule rows so even
+     * concurrent first-time inserts on an empty day/term serialize cleanly without races.
+     */
+    protected function acquireConcurrencyLocks(array $data): void
+    {
+        $teacherId = isset($data['teacher_id']) ? (int) $data['teacher_id'] : null;
+        $classId = isset($data['class_id']) ? (int) $data['class_id'] : null;
+        $roomId = !empty($data['room_id']) ? (int) $data['room_id'] : null;
+        $termKey = (int) ($data['academic_term_id'] ?? 0);
+        $dayOfWeek = (string) ($data['day_of_week'] ?? '');
+
+        if (DB::getDriverName() === 'pgsql') {
+            $lockKeys = [];
+            if ($teacherId) {
+                $lockKeys[] = "sched:t:{$termKey}:{$dayOfWeek}:{$teacherId}";
             }
+            if ($classId) {
+                $lockKeys[] = "sched:c:{$termKey}:{$dayOfWeek}:{$classId}";
+            }
+            if ($roomId) {
+                $lockKeys[] = "sched:r:{$termKey}:{$dayOfWeek}:{$roomId}";
+            }
+            sort($lockKeys);
+            foreach ($lockKeys as $key) {
+                DB::statement('SELECT pg_advisory_xact_lock(hashtext(?))', [$key]);
+            }
+        }
 
-            $lockQuery = Schedule::where('day_of_week', $data['day_of_week']);
-            $this->applyTermScope($lockQuery, $data['academic_term_id']);
-            $lockQuery->lockForUpdate()->get();
+        // Lock always-existing parent rows in deterministic order (User -> SchoolClass -> Room)
+        // so concurrent inserts on an empty schedule table cannot slip past empty row locks.
+        if ($teacherId) {
+            User::where('id', $teacherId)->lockForUpdate()->first();
+        }
+        if ($classId) {
+            SchoolClass::where('id', $classId)->lockForUpdate()->first();
+        }
+        if ($roomId) {
+            Room::where('id', $roomId)->lockForUpdate()->first();
+        }
 
-            $this->detectConflicts($data, $schedule->id);
+        $lockQuery = Schedule::where('day_of_week', $dayOfWeek);
+        $this->applyTermScope($lockQuery, $data['academic_term_id'] ?? null);
+        $lockQuery->lockForUpdate()->get();
+    }
 
-            $schedule->update($data);
-            return $schedule;
-        });
+    /**
+     * Convert PostgreSQL exclusion constraint violations (SQLSTATE 23P01) into user-friendly ValidationExceptions.
+     *
+     * @throws ValidationException
+     */
+    protected function rethrowExclusionViolation(QueryException $e): void
+    {
+        $sqlState = (string) ($e->errorInfo[0] ?? $e->getCode());
+        if ($sqlState !== '23P01') {
+            return;
+        }
+
+        $msg = $e->getMessage();
+        if (str_contains($msg, 'no_class_overlap')) {
+            throw ValidationException::withMessages([
+                'class_id' => [__('messages.schedule_conflict_class')],
+            ]);
+        }
+        if (str_contains($msg, 'no_room_overlap')) {
+            throw ValidationException::withMessages([
+                'room' => [__('messages.schedule_conflict_room')],
+            ]);
+        }
+
+        throw ValidationException::withMessages([
+            'teacher_id' => [__('messages.schedule_conflict_teacher')],
+        ]);
     }
 
     /**
@@ -77,15 +161,20 @@ class TimetableConflictService
      */
     protected function validateTimeRange(array $data): void
     {
-        $start = $data['start_time'] ?? null;
-        $end = $data['end_time'] ?? null;
+        $start = isset($data['start_time']) && trim((string) $data['start_time']) !== '' ? trim((string) $data['start_time']) : null;
+        $end = isset($data['end_time']) && trim((string) $data['end_time']) !== '' ? trim((string) $data['end_time']) : null;
 
-        if ($start && $end) {
-            if ($start >= $end) {
-                throw ValidationException::withMessages([
-                    'end_time' => [__('messages.time_end_before_start') ?? 'ម៉ោងបញ្ចប់ត្រូវតែធំជាងម៉ោងចាប់ផ្ដើម! (End time must be after start time)'],
-                ]);
-            }
+        if (($start !== null) xor ($end !== null)) {
+            $missingField = $start === null ? 'start_time' : 'end_time';
+            throw ValidationException::withMessages([
+                $missingField => [__('messages.time_range_incomplete')],
+            ]);
+        }
+
+        if ($start !== null && $end !== null && $start >= $end) {
+            throw ValidationException::withMessages([
+                'end_time' => [__('messages.time_end_before_start') ?? 'ម៉ោងបញ្ចប់ត្រូវតែធំជាងម៉ោងចាប់ផ្ដើម! (End time must be after start time)'],
+            ]);
         }
     }
 

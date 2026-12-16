@@ -381,5 +381,9 @@ return [
     'pwa_dismiss_btn' => 'ពេលក្រោយ',
     'pwa_ios_safari_guide' => 'សម្រាប់ iPhone/iPad៖ ចុចរូប Share នៅខាងក្រោម → ជ្រើស «Add to Home Screen» → ចុច Add',
     'pwa_ios_other_browser_guide' => 'សម្រាប់ iPhone/iPad៖ សូមបើកតំណនេះក្នុងកម្មវិធី Safari រួចចុច Share → «Add to Home Screen»',
+    'time_range_incomplete' => 'សូមបញ្ចូលទាំងម៉ោងចាប់ផ្ដើម និងម៉ោងបញ្ចប់ឱ្យពេញគូ!',
+    'class_duplicate_exists' => 'មានថ្នាក់រៀនឈ្មោះដូចគ្នារួចហើយក្នុងដេប៉ាតឺម៉ង់ ឆ្នាំ ឆមាស និងវេនសិក្សានេះ!',
+    'class_capacity_full' => 'ថ្នាក់រៀន :class ពេញចំនួនកំណត់ហើយ (អតិបរមា :capacity នាក់)!',
+    'class_capacity_exceeded_promote' => 'មិនអាចផ្ទេរសិស្ស :count នាក់ចូលថ្នាក់ :class បានទេ ព្រោះនៅសល់កៅអីទំនេរតែ :available ក្នុងចំណោម :capacity នាក់ប៉ុណ្ណោះ!',
 ];
 

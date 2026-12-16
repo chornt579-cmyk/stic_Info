@@ -381,5 +381,9 @@ return [
     'pwa_dismiss_btn' => 'Later',
     'pwa_ios_safari_guide' => 'On iPhone/iPad: tap Share below → select "Add to Home Screen" → tap Add',
     'pwa_ios_other_browser_guide' => 'On iPhone/iPad: open this link in Safari, then tap Share → "Add to Home Screen"',
+    'time_range_incomplete' => 'Both start time and end time must be provided together.',
+    'class_duplicate_exists' => 'A class with the same name already exists in this department, year, semester, and shift.',
+    'class_capacity_full' => 'The selected class (:class) has reached its maximum capacity (:capacity students).',
+    'class_capacity_exceeded_promote' => 'Cannot promote :count student(s) into :class: only :available seat(s) remaining out of :capacity.',
 ];
 

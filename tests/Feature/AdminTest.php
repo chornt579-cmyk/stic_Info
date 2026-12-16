@@ -142,7 +142,7 @@ class AdminTest extends TestCase
         $response = $this->actingAs($this->admin)->delete("/admin/departments/{$emptyDept->id}");
 
         $response->assertSessionHas('success');
-        $this->assertDatabaseMissing('departments', ['id' => $emptyDept->id]);
+        $this->assertSoftDeleted('departments', ['id' => $emptyDept->id]);
 
         $this->assertDatabaseHas('audit_logs', [
             'action' => 'department.deleted',
@@ -203,7 +203,7 @@ class AdminTest extends TestCase
         $response = $this->actingAs($this->admin)->delete("/admin/classes/{$emptyClass->id}");
 
         $response->assertSessionHas('success');
-        $this->assertDatabaseMissing('classes', ['id' => $emptyClass->id]);
+        $this->assertSoftDeleted('classes', ['id' => $emptyClass->id]);
 
         $this->assertDatabaseHas('audit_logs', [
             'action' => 'class.deleted',

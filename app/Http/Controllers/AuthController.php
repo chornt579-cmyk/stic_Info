@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -42,6 +43,10 @@ class AuthController extends Controller
      */
     public function login(Request $request)
     {
+        if ($request->has('email')) {
+            $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
+        }
+
         $request->validate([
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
@@ -125,6 +130,10 @@ class AuthController extends Controller
             return back();
         }
 
+        if ($request->has('email')) {
+            $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
+        }
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => [
@@ -132,7 +141,12 @@ class AuthController extends Controller
                 'string',
                 'email',
                 'max:255',
-                Rule::unique('users')->whereNull('deleted_at'), // Respect soft deletes
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    $normalized = mb_strtolower(trim((string) $value));
+                    if (User::whereRaw('LOWER(email) = ?', [$normalized])->exists()) {
+                        $fail(__('validation.unique', ['attribute' => $attribute]));
+                    }
+                },
             ],
             'password' => [
                 'required',
@@ -142,12 +156,12 @@ class AuthController extends Controller
             ],
             'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9\s\-\+\(\)]{8,20}$/'],
             'role' => ['required', Rule::in(['student', 'teacher'])],
-            'department_id' => ['required', 'exists:departments,id'],
+            'department_id' => ['required', Rule::exists('departments', 'id')->whereNull('deleted_at')],
             'class_id' => [
                 'nullable',
                 'required_if:role,student',
                 Rule::exists('classes', 'id')->where(function ($query) use ($request) {
-                    return $query->where('department_id', $request->department_id);
+                    return $query->where('department_id', $request->department_id)->whereNull('deleted_at');
                 }),
             ],
         ]);
@@ -155,18 +169,41 @@ class AuthController extends Controller
         $status = ($request->role === 'teacher') ? 'pending' : 'active';
         $approvedAt = ($request->role === 'student') ? now() : null;
 
-        $user = new User([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'phone' => $request->phone,
-            'department_id' => $request->department_id,
-            'class_id' => ($request->role === 'student') ? $request->class_id : null,
-        ]);
-        $user->role = $request->role;
-        $user->status = $status;
-        $user->approved_at = $approvedAt;
-        $user->save();
+        $user = DB::transaction(function () use ($request, $status, $approvedAt) {
+            if ($request->role === 'student' && $request->filled('class_id')) {
+                $targetClass = SchoolClass::where('id', $request->class_id)->lockForUpdate()->firstOrFail();
+
+                if ($targetClass->capacity > 0) {
+                    $currentCount = User::where('role', 'student')
+                        ->where('class_id', $targetClass->id)
+                        ->count();
+
+                    if ($currentCount >= (int) $targetClass->capacity) {
+                        throw ValidationException::withMessages([
+                            'class_id' => [__('messages.class_capacity_full', [
+                                'class' => $targetClass->name_kh ?? $targetClass->name,
+                                'capacity' => $targetClass->capacity,
+                            ])],
+                        ]);
+                    }
+                }
+            }
+
+            $newUser = new User([
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'phone' => $request->phone,
+                'department_id' => $request->department_id,
+                'class_id' => ($request->role === 'student') ? $request->class_id : null,
+            ]);
+            $newUser->role = $request->role;
+            $newUser->status = $status;
+            $newUser->approved_at = $approvedAt;
+            $newUser->save();
+
+            return $newUser;
+        });
 
         AuditLog::record('auth.registered', $user, [
             'role' => $user->role,
@@ -253,6 +290,10 @@ class AuthController extends Controller
      */
     public function sendResetLink(Request $request)
     {
+        if ($request->has('email')) {
+            $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
+        }
+
         $request->validate([
             'email' => ['required', 'string', 'email'],
         ]);
@@ -331,6 +372,10 @@ class AuthController extends Controller
      */
     public function resetPassword(Request $request)
     {
+        if ($request->has('email')) {
+            $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
+        }
+
         $request->validate([
             'token' => ['required', 'string'],
             'email' => ['required', 'email', 'exists:users,email'],

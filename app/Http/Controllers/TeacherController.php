@@ -147,7 +147,7 @@ class TeacherController extends Controller
         $user = Auth::user();
 
         $validated = $request->validate([
-            'class_id' => ['required', 'integer', 'exists:classes,id'],
+            'class_id' => ['required', 'integer', \Illuminate\Validation\Rule::exists('classes', 'id')->whereNull('deleted_at')],
             'title' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string', 'max:5000'],
         ]);

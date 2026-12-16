@@ -249,7 +249,17 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'name_kh' => ['nullable', 'string', 'max:255'],
-            'code' => ['required', 'string', 'max:10', 'unique:departments,code'],
+            'code' => [
+                'required',
+                'string',
+                'max:10',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    $normalized = mb_strtolower(trim((string) $value));
+                    if (Department::whereRaw('LOWER(code) = ?', [$normalized])->exists()) {
+                        $fail(__('validation.unique', ['attribute' => $attribute]));
+                    }
+                },
+            ],
             'description' => ['nullable', 'string'],
         ]);
 
@@ -275,7 +285,17 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'name_kh' => ['nullable', 'string', 'max:255'],
-            'code' => ['required', 'string', 'max:10', Rule::unique('departments', 'code')->ignore($department->id)],
+            'code' => [
+                'required',
+                'string',
+                'max:10',
+                function (string $attribute, mixed $value, \Closure $fail) use ($department) {
+                    $normalized = mb_strtolower(trim((string) $value));
+                    if (Department::where('id', '!=', $department->id)->whereRaw('LOWER(code) = ?', [$normalized])->exists()) {
+                        $fail(__('validation.unique', ['attribute' => $attribute]));
+                    }
+                },
+            ],
             'description' => ['nullable', 'string'],
         ]);
 
@@ -317,7 +337,7 @@ class AdminController extends Controller
     public function storeClass(Request $request)
     {
         $validated = $request->validate([
-            'department_id' => ['required', 'exists:departments,id'],
+            'department_id' => ['required', Rule::exists('departments', 'id')->whereNull('deleted_at')],
             'name' => ['required', 'string', 'max:255'],
             'name_kh' => ['nullable', 'string', 'max:255'],
             'year' => ['required', 'integer', 'min:1', 'max:5'],
@@ -325,10 +345,24 @@ class AdminController extends Controller
             'shift' => ['required', 'in:morning,afternoon,evening'],
             'room' => ['nullable', 'string', 'max:50'],
             'floor' => ['nullable', 'string', 'max:20'],
-            'capacity' => ['nullable', 'integer', 'min:1'],
+            'capacity' => ['nullable', 'integer', 'min:1', 'max:500'],
         ]);
 
+        $validated['name'] = trim($validated['name']);
         $validated['semester'] = (int) ($validated['semester'] ?? 1);
+
+        $duplicateExists = SchoolClass::where('department_id', $validated['department_id'])
+            ->where('year', $validated['year'])
+            ->where('semester', $validated['semester'])
+            ->where('shift', $validated['shift'])
+            ->whereRaw('LOWER(name) = ?', [mb_strtolower($validated['name'])])
+            ->exists();
+
+        if ($duplicateExists) {
+            return $this->backToTab('classes')
+                ->withErrors(['name' => __('messages.class_duplicate_exists')])
+                ->withInput();
+        }
 
         $class = SchoolClass::create($validated);
 
@@ -350,7 +384,7 @@ class AdminController extends Controller
     public function updateClass(Request $request, SchoolClass $class)
     {
         $validated = $request->validate([
-            'department_id' => ['required', 'exists:departments,id'],
+            'department_id' => ['required', Rule::exists('departments', 'id')->whereNull('deleted_at')],
             'name' => ['required', 'string', 'max:255'],
             'name_kh' => ['nullable', 'string', 'max:255'],
             'year' => ['required', 'integer', 'min:1', 'max:5'],
@@ -358,10 +392,25 @@ class AdminController extends Controller
             'shift' => ['required', 'in:morning,afternoon,evening'],
             'room' => ['nullable', 'string', 'max:50'],
             'floor' => ['nullable', 'string', 'max:20'],
-            'capacity' => ['nullable', 'integer', 'min:1'],
+            'capacity' => ['nullable', 'integer', 'min:1', 'max:500'],
         ]);
 
+        $validated['name'] = trim($validated['name']);
         $validated['semester'] = (int) ($validated['semester'] ?? $class->semester ?? 1);
+
+        $duplicateExists = SchoolClass::where('id', '!=', $class->id)
+            ->where('department_id', $validated['department_id'])
+            ->where('year', $validated['year'])
+            ->where('semester', $validated['semester'])
+            ->where('shift', $validated['shift'])
+            ->whereRaw('LOWER(name) = ?', [mb_strtolower($validated['name'])])
+            ->exists();
+
+        if ($duplicateExists) {
+            return $this->backToTab('classes')
+                ->withErrors(['name' => __('messages.class_duplicate_exists')])
+                ->withInput();
+        }
 
         $class->update($validated);
 
@@ -519,13 +568,13 @@ class AdminController extends Controller
     public function bulkStudentClassAction(Request $request)
     {
         $rules = [
-            'class_id' => ['required', 'integer', 'exists:classes,id'],
+            'class_id' => ['required', 'integer', Rule::exists('classes', 'id')->whereNull('deleted_at')],
             'action' => ['required', 'in:suspend,activate,archive,promote'],
-            'target_class_id' => ['nullable', 'integer', 'exists:classes,id'],
+            'target_class_id' => ['nullable', 'integer', Rule::exists('classes', 'id')->whereNull('deleted_at')],
         ];
 
         if ($request->input('action') === 'promote') {
-            $rules['target_class_id'] = ['required', 'integer', 'exists:classes,id', 'different:class_id'];
+            $rules['target_class_id'] = ['required', 'integer', Rule::exists('classes', 'id')->whereNull('deleted_at'), 'different:class_id'];
         }
 
         $validated = $request->validate($rules);
@@ -537,13 +586,37 @@ class AdminController extends Controller
             : null;
 
         $result = DB::transaction(function () use ($class, $action, $targetClass) {
+            if ($action === 'promote' && $targetClass) {
+                $targetClass = SchoolClass::with('department')->where('id', $targetClass->id)->lockForUpdate()->firstOrFail();
+            }
+
             $students = User::where('role', 'student')
                 ->where('class_id', $class->id)
                 ->lockForUpdate()
                 ->get();
 
             if ($students->isEmpty()) {
-                return ['count' => 0, 'ids' => []];
+                return ['count' => 0, 'ids' => [], 'error' => null];
+            }
+
+            if ($action === 'promote' && $targetClass && $targetClass->capacity > 0) {
+                $currentTargetCount = User::where('role', 'student')
+                    ->where('class_id', $targetClass->id)
+                    ->count();
+                $available = max(0, (int) $targetClass->capacity - $currentTargetCount);
+
+                if ($currentTargetCount + $students->count() > (int) $targetClass->capacity) {
+                    return [
+                        'count' => 0,
+                        'ids' => [],
+                        'error' => __('messages.class_capacity_exceeded_promote', [
+                            'count' => $students->count(),
+                            'class' => $targetClass->name_kh ?? $targetClass->name,
+                            'available' => $available,
+                            'capacity' => $targetClass->capacity,
+                        ]),
+                    ];
+                }
             }
 
             $studentIds = $students->pluck('id')->all();
@@ -597,8 +670,12 @@ class AdminController extends Controller
                 ]);
             }
 
-            return ['count' => count($studentIds), 'ids' => $studentIds];
+            return ['count' => count($studentIds), 'ids' => $studentIds, 'error' => null];
         });
+
+        if (!empty($result['error'])) {
+            return $this->backToTab('students')->with('error', $result['error']);
+        }
 
         if ($result['count'] === 0) {
             return $this->backToTab('students')->with('error', __('messages.bulk_students_empty'));
@@ -630,7 +707,7 @@ class AdminController extends Controller
     public function transferStudentClass(Request $request, User $user)
     {
         $validated = $request->validate([
-            'class_id' => ['required', 'integer', 'exists:classes,id'],
+            'class_id' => ['required', 'integer', Rule::exists('classes', 'id')->whereNull('deleted_at')],
         ]);
 
         return DB::transaction(function () use ($validated, $user) {
@@ -641,10 +718,23 @@ class AdminController extends Controller
                 return $this->backToTab('students')->with('error', __('messages.user_not_student'));
             }
 
-            $targetClass = SchoolClass::with('department')->findOrFail($validated['class_id']);
+            $targetClass = SchoolClass::with('department')->where('id', $validated['class_id'])->lockForUpdate()->firstOrFail();
 
             if ((int) $lockedStudent->class_id === (int) $targetClass->id) {
                 return $this->backToTab('students')->with('error', __('messages.student_already_in_class'));
+            }
+
+            if ($targetClass->capacity > 0) {
+                $currentCount = User::where('role', 'student')
+                    ->where('class_id', $targetClass->id)
+                    ->count();
+
+                if ($currentCount >= (int) $targetClass->capacity) {
+                    return $this->backToTab('students')->with('error', __('messages.class_capacity_full', [
+                        'class' => $targetClass->name_kh ?? $targetClass->name,
+                        'capacity' => $targetClass->capacity,
+                    ]));
+                }
             }
 
             $oldClassId = $lockedStudent->class_id;
@@ -868,16 +958,23 @@ class AdminController extends Controller
     public function storeSchedule(Request $request, TimetableConflictService $conflictService)
     {
         $validated = $request->validate([
-            'academic_term_id' => 'nullable|integer|exists:academic_terms,id',
-            'class_id' => 'required|exists:classes,id',
-            'teacher_id' => 'required|exists:users,id',
+            'academic_term_id' => ['nullable', 'integer', Rule::exists('academic_terms', 'id')->whereNull('deleted_at')],
+            'class_id' => ['required', 'integer', Rule::exists('classes', 'id')->whereNull('deleted_at')],
+            'teacher_id' => [
+                'required',
+                'integer',
+                Rule::exists('users', 'id')
+                    ->where('role', 'teacher')
+                    ->where('status', 'active')
+                    ->whereNull('deleted_at'),
+            ],
             'subject' => 'required|string|max:255',
             'day_of_week' => 'required|in:monday,tuesday,wednesday,thursday,friday,saturday,sunday',
             'shift' => 'required|in:morning,afternoon,evening',
-            'room_id' => 'nullable|exists:rooms,id',
+            'room_id' => ['nullable', 'integer', Rule::exists('rooms', 'id')->whereNull('deleted_at')],
             'room' => 'nullable|string|max:100',
-            'start_time' => 'nullable|date_format:H:i',
-            'end_time' => 'nullable|date_format:H:i',
+            'start_time' => ['nullable', 'date_format:H:i', 'required_with:end_time'],
+            'end_time' => ['nullable', 'date_format:H:i', 'required_with:start_time', 'after:start_time'],
         ]);
 
         if (empty($validated['academic_term_id'])) {
@@ -921,16 +1018,23 @@ class AdminController extends Controller
         TelegramService $telegramService
     ) {
         $validated = $request->validate([
-            'academic_term_id' => 'nullable|integer|exists:academic_terms,id',
-            'class_id' => 'required|exists:classes,id',
-            'teacher_id' => 'required|exists:users,id',
+            'academic_term_id' => ['nullable', 'integer', Rule::exists('academic_terms', 'id')->whereNull('deleted_at')],
+            'class_id' => ['required', 'integer', Rule::exists('classes', 'id')->whereNull('deleted_at')],
+            'teacher_id' => [
+                'required',
+                'integer',
+                Rule::exists('users', 'id')
+                    ->where('role', 'teacher')
+                    ->where('status', 'active')
+                    ->whereNull('deleted_at'),
+            ],
             'subject' => 'required|string|max:255',
             'day_of_week' => 'required|in:monday,tuesday,wednesday,thursday,friday,saturday,sunday',
             'shift' => 'required|in:morning,afternoon,evening',
-            'room_id' => 'nullable|exists:rooms,id',
+            'room_id' => ['nullable', 'integer', Rule::exists('rooms', 'id')->whereNull('deleted_at')],
             'room' => 'nullable|string|max:100',
-            'start_time' => 'nullable|date_format:H:i',
-            'end_time' => 'nullable|date_format:H:i',
+            'start_time' => ['nullable', 'date_format:H:i', 'required_with:end_time'],
+            'end_time' => ['nullable', 'date_format:H:i', 'required_with:start_time', 'after:start_time'],
             'notify_telegram' => 'nullable|boolean',
         ]);
 
@@ -1037,13 +1141,25 @@ class AdminController extends Controller
     public function storeRoom(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:50|unique:rooms,name',
+            'name' => [
+                'required',
+                'string',
+                'max:50',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    $normalized = mb_strtolower(trim((string) $value));
+                    if (Room::whereRaw('LOWER(name) = ?', [$normalized])->exists()) {
+                        $fail(__('validation.unique', ['attribute' => $attribute]));
+                    }
+                },
+            ],
             'name_kh' => 'nullable|string|max:100',
             'building' => 'nullable|string|max:50',
             'floor' => 'nullable|string|max:20',
             'capacity' => 'nullable|integer|min:1|max:500',
             'room_type' => 'required|string|max:100',
         ]);
+
+        $validated['name'] = trim($validated['name']);
 
         $room = Room::create($validated);
 
@@ -1066,13 +1182,25 @@ class AdminController extends Controller
     public function updateRoom(Request $request, Room $room)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:50', Rule::unique('rooms', 'name')->ignore($room->id)->whereNull('deleted_at')],
+            'name' => [
+                'required',
+                'string',
+                'max:50',
+                function (string $attribute, mixed $value, \Closure $fail) use ($room) {
+                    $normalized = mb_strtolower(trim((string) $value));
+                    if (Room::where('id', '!=', $room->id)->whereRaw('LOWER(name) = ?', [$normalized])->exists()) {
+                        $fail(__('validation.unique', ['attribute' => $attribute]));
+                    }
+                },
+            ],
             'name_kh' => 'nullable|string|max:100',
             'building' => 'nullable|string|max:50',
             'floor' => 'nullable|string|max:20',
             'capacity' => 'nullable|integer|min:1|max:500',
             'room_type' => 'required|string|max:100',
         ]);
+
+        $validated['name'] = trim($validated['name']);
 
         DB::transaction(function () use ($room, $validated) {
             $before = [
@@ -1170,22 +1298,45 @@ class AdminController extends Controller
             . "ផ្សាយដោយ៖ {$authorName} · {$timestamp}";
     }
 
-    public function storeAnnouncement(Request $request)
+    /**
+     * Validate announcement payload including strict target_id existence for class/department audiences.
+     */
+    private function validateAnnouncementPayload(Request $request): array
     {
+        $targetType = (string) $request->input('target_type');
+
+        $targetIdRules = ['nullable', 'integer'];
+        if ($targetType === 'class') {
+            $targetIdRules = ['required', 'integer', Rule::exists('classes', 'id')->whereNull('deleted_at')];
+        } elseif (in_array($targetType, ['dept_students', 'dept_teachers'], true)) {
+            $targetIdRules = ['required', 'integer', Rule::exists('departments', 'id')->whereNull('deleted_at')];
+        }
+
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'required|string',
             'target_type' => 'required|in:public,all_students,class,dept_students,all_teachers,dept_teachers',
-            'target_id' => 'nullable|integer',
+            'target_id' => $targetIdRules,
             'send_telegram' => 'nullable|boolean',
         ]);
+
+        $validated['target_id'] = in_array($validated['target_type'], ['public', 'all_students', 'all_teachers'], true)
+            ? null
+            : (int) $validated['target_id'];
+
+        return $validated;
+    }
+
+    public function storeAnnouncement(Request $request)
+    {
+        $validated = $this->validateAnnouncementPayload($request);
 
         $announcement = Announcement::create([
             'author_id' => Auth::id(),
             'title' => strip_tags($validated['title']),
             'content' => strip_tags($validated['content']),
             'target_type' => $validated['target_type'],
-            'target_id' => $validated['target_id'] ?? null,
+            'target_id' => $validated['target_id'],
             'is_telegram_sent' => false,
         ]);
 
@@ -1221,13 +1372,7 @@ class AdminController extends Controller
 
     public function updateAnnouncement(Request $request, Announcement $announcement)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'content' => 'required|string',
-            'target_type' => 'required|in:public,all_students,class,dept_students,all_teachers,dept_teachers',
-            'target_id' => 'nullable|integer',
-            'send_telegram' => 'nullable|boolean',
-        ]);
+        $validated = $this->validateAnnouncementPayload($request);
 
         $before = [
             'title' => $announcement->title,
@@ -1235,15 +1380,11 @@ class AdminController extends Controller
             'target_id' => $announcement->target_id,
         ];
 
-        $targetId = in_array($validated['target_type'], ['public', 'all_students', 'all_teachers'], true)
-            ? null
-            : ($validated['target_id'] ?? null);
-
         $announcement->update([
             'title' => strip_tags($validated['title']),
             'content' => strip_tags($validated['content']),
             'target_type' => $validated['target_type'],
-            'target_id' => $targetId,
+            'target_id' => $validated['target_id'],
         ]);
 
         AuditLog::record('announcement.updated', $announcement, [

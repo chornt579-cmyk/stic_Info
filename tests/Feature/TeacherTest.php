@@ -204,7 +204,7 @@ class TeacherTest extends TestCase
         $response->assertRedirect();
         $response->assertSessionHas('success');
 
-        $this->assertDatabaseMissing('announcements', [
+        $this->assertSoftDeleted('announcements', [
             'id' => $announcement->id,
         ]);
 
