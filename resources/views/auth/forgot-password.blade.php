@@ -23,7 +23,7 @@
             </div>
         @endif
 
-        @if (session('dev_reset_url'))
+        @if (app()->environment(['local', 'testing']) && session('dev_reset_url'))
             <div class="alert alert-warning" style="font-size: 0.85rem; margin-bottom: 1.25rem; word-break: break-all;" role="note">
                 <div>
                     <strong>Development Reset Link:</strong><br>

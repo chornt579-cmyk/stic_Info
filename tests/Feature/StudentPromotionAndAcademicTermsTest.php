@@ -1078,4 +1078,106 @@ class StudentPromotionAndAcademicTermsTest extends TestCase
         $this->student1->refresh();
         $this->assertNull($this->student1->avatar);
     }
+
+    public function test_teacher_classes_and_subjects_auto_sync_from_active_term_schedules_and_allow_announcements(): void
+    {
+        Queue::fake();
+
+        $term1 = AcademicTerm::create([
+            'academic_year' => '2026-2027',
+            'semester' => 1,
+            'name' => '2026-2027 — Semester 1',
+            'name_kh' => 'ឆ្នាំសិក្សា 2026-2027 — ឆមាសទី ១',
+        ]);
+        AcademicTerm::activateTerm($term1);
+
+        $term2 = AcademicTerm::create([
+            'academic_year' => '2026-2027',
+            'semester' => 2,
+            'name' => '2026-2027 — Semester 2',
+            'name_kh' => 'ឆ្នាំសិក្សា 2026-2027 — ឆមាសទី ២',
+        ]);
+
+        // Ensure teacher has NO manual teacher_classes assignment
+        $this->teacher->teachingClasses()->detach();
+
+        // Schedule teacher for Programming 1 in Sem 1 (itYear1) and Programming 2 in Sem 2 (itYear2)
+        Schedule::create([
+            'academic_term_id' => $term1->id,
+            'class_id' => $this->itYear1->id,
+            'teacher_id' => $this->teacher->id,
+            'room_id' => $this->room1->id,
+            'room' => $this->room1->name,
+            'subject' => 'Programming 1',
+            'day_of_week' => 'monday',
+            'shift' => 'morning',
+            'start_time' => '08:00',
+            'end_time' => '10:00',
+        ]);
+
+        Schedule::create([
+            'academic_term_id' => $term2->id,
+            'class_id' => $this->itYear2->id,
+            'teacher_id' => $this->teacher->id,
+            'room_id' => $this->room1->id,
+            'room' => $this->room1->name,
+            'subject' => 'Programming 2',
+            'day_of_week' => 'tuesday',
+            'shift' => 'afternoon',
+            'start_time' => '13:30',
+            'end_time' => '15:30',
+        ]);
+
+        // In Semester 1 (active), teacher automatically sees itYear1 + Programming 1 and can announce to itYear1
+        $sem1Dash = $this->actingAs($this->teacher)->get(route('teacher.dashboard'));
+        $sem1Dash->assertStatus(200);
+        $sem1Dash->assertSee('Programming 1');
+        $sem1Dash->assertSee($this->itYear1->name_kh);
+
+        $sem1Ann = $this->actingAs($this->teacher)->post(route('teacher.announcements.store'), [
+            'class_id' => $this->itYear1->id,
+            'title' => 'Sem 1 Notice',
+            'content' => 'Welcome to Programming 1.',
+            'send_telegram' => 0,
+        ]);
+        $sem1Ann->assertRedirect();
+        $sem1Ann->assertSessionHas('success');
+
+        // Activate Semester 2 -> teacher automatically sees itYear2 + Programming 2 and can announce to itYear2
+        AcademicTerm::activateTerm($term2);
+
+        $sem2Dash = $this->actingAs($this->teacher)->get(route('teacher.dashboard'));
+        $sem2Dash->assertStatus(200);
+        $sem2Dash->assertSee('Programming 2');
+        $sem2Dash->assertSee($this->itYear2->name_kh);
+
+        $sem2Ann = $this->actingAs($this->teacher)->post(route('teacher.announcements.store'), [
+            'class_id' => $this->itYear2->id,
+            'title' => 'Sem 2 Notice',
+            'content' => 'Welcome to Programming 2.',
+            'send_telegram' => 0,
+        ]);
+        $sem2Ann->assertRedirect();
+        $sem2Ann->assertSessionHas('success');
+    }
+
+    public function test_password_reset_hides_dev_reset_url_in_production_environment(): void
+    {
+        $originalEnv = app()->environment();
+        app()->detectEnvironment(static fn () => 'production');
+
+        try {
+            $response = $this->withSession(['_token' => 'test-csrf-token'])
+                ->post(route('password.email'), [
+                    '_token' => 'test-csrf-token',
+                    'email' => $this->student1->email,
+                ]);
+
+            $response->assertRedirect();
+            $response->assertSessionHas('status');
+            $response->assertSessionMissing('dev_reset_url');
+        } finally {
+            app()->detectEnvironment(static fn () => $originalEnv);
+        }
+    }
 }

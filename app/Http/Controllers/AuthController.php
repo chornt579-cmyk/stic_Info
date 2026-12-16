@@ -11,6 +11,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -274,8 +276,37 @@ class AuthController extends Controller
 
             $resetUrl = route('password.reset', ['token' => $token, 'email' => $request->email]);
 
-            return back()->with('status', __('messages.reset_link_sent'))
-                ->with('dev_reset_url', $resetUrl);
+            // Send real password reset email whenever an external mailer (SMTP/Resend/etc.) is configured
+            $mailer = (string) config('mail.default', 'log');
+            if (! in_array($mailer, ['log', 'array'], true)) {
+                try {
+                    $mailBody = "STIC Info — Password Reset\n\n"
+                        . "សួស្ដី {$user->name},\n"
+                        . "សូមចុចលើតំណភ្ជាប់ខាងក្រោម ដើម្បីកំណត់លេខសម្ងាត់ថ្មី (មានសុពលភាព ៦០ នាទី)៖\n"
+                        . "{$resetUrl}\n\n"
+                        . "If you did not request a password reset, you can safely ignore this email.";
+
+                    Mail::raw($mailBody, function ($message) use ($user) {
+                        $message->to($user->email, $user->name)
+                            ->subject(__('messages.forgot_password') . ' — STIC Info');
+                    });
+                } catch (\Throwable $e) {
+                    Log::error('Failed to send password reset email.', [
+                        'user_id' => $user->id,
+                        'mailer' => $mailer,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+
+            $response = back()->with('status', __('messages.reset_link_sent'));
+
+            // Strictly restrict on-screen reset URL to local/testing environments only (never production)
+            if (app()->environment(['local', 'testing'])) {
+                $response->with('dev_reset_url', $resetUrl);
+            }
+
+            return $response;
         }
 
         AuditLog::record('auth.password_reset_unregistered_attempt', null, [

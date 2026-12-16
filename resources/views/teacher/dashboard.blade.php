@@ -299,9 +299,9 @@
                                     <span class="p2-soft-chip">{{ __('messages.shift_' . $c->shift) }}</span>
                                     <span class="p2-soft-chip">{{ __('messages.room') }} {{ $c->room ?? 'N/A' }}</span>
                                     <span class="p2-soft-chip">{{ $c->students_count }} នាក់</span>
-                                    @if($c->pivot->subject)
-                                        <span class="p2-soft-chip is-gold">{{ $c->pivot->subject }}</span>
-                                    @endif
+                                    @foreach ($c->active_subjects ?? array_filter([$c->pivot->subject ?? null]) as $subj)
+                                        <span class="p2-soft-chip is-gold">{{ $subj }}</span>
+                                    @endforeach
                                 </div>
                             </div>
 

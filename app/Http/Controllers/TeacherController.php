@@ -56,11 +56,46 @@ class TeacherController extends Controller
         $todaySchedules = $schedules->where('day_of_week', $today);
         $schedulesByDay = $schedules->groupBy('day_of_week');
 
-        // Assigned teaching classes with department and enrolled student count
-        $classes = $user->teachingClasses()
+        // Combine manually assigned classes with classes taught in the selected/active term schedules
+        // so switching semesters automatically surfaces new classes and subjects (e.g. Programming 1 -> Programming 2).
+        $scheduleSubjectsByClass = $schedules
+            ->groupBy('class_id')
+            ->map(fn ($items) => $items->pluck('subject')->filter()->unique()->values()->all());
+
+        $manualClasses = $user->teachingClasses()
             ->with(['department'])
             ->withCount('students')
-            ->get();
+            ->get()
+            ->keyBy('id');
+
+        $extraClassIds = $scheduleSubjectsByClass->keys()
+            ->diff($manualClasses->keys())
+            ->values()
+            ->all();
+
+        $extraClasses = empty($extraClassIds)
+            ? collect()
+            : SchoolClass::whereIn('id', $extraClassIds)
+                ->with(['department'])
+                ->withCount('students')
+                ->get();
+
+        $classes = $manualClasses->values()
+            ->concat($extraClasses)
+            ->map(function (SchoolClass $schoolClass) use ($scheduleSubjectsByClass) {
+                $termSubjects = $scheduleSubjectsByClass->get($schoolClass->id, []);
+                if (! empty($termSubjects)) {
+                    $schoolClass->setAttribute('active_subjects', $termSubjects);
+                } elseif (! empty($schoolClass->pivot?->subject)) {
+                    $schoolClass->setAttribute('active_subjects', [$schoolClass->pivot->subject]);
+                } else {
+                    $schoolClass->setAttribute('active_subjects', []);
+                }
+
+                return $schoolClass;
+            })
+            ->sortBy('name')
+            ->values();
 
         $totalStudentsTaught = $classes->sum('students_count');
 
@@ -117,9 +152,21 @@ class TeacherController extends Controller
             'content' => ['required', 'string', 'max:5000'],
         ]);
 
-        // Authorization check: Verify teacher actually teaches this class
+        // Authorization check: Verify teacher is assigned to this class OR actively teaches it in the current term
         $targetClass = $user->teachingClasses()->where('classes.id', $validated['class_id'])->first();
-        if (!$targetClass) {
+        if (! $targetClass) {
+            $activeTerm = AcademicTerm::active();
+            $teachesInActiveTerm = Schedule::where('teacher_id', $user->id)
+                ->where('class_id', $validated['class_id'])
+                ->forTerm($activeTerm?->id)
+                ->exists();
+
+            if ($teachesInActiveTerm) {
+                $targetClass = SchoolClass::find($validated['class_id']);
+            }
+        }
+
+        if (! $targetClass) {
             return back()->with('error', __('messages.only_teaching_classes_allowed'));
         }
 
